@@ -1473,7 +1473,7 @@ function suRender(){
   const prog=`<div class="prog">${[0,1,2].map(i=>`<i class="${i<=SU.step?'on':''}"></i>`).join('')}</div>`;
   const head=`<div class="ph"><a class="mark" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 37V18a13 13 0 0 1 26 0v19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 37V22a6 6 0 0 1 12 0v15z" fill="#d99a1e"/></svg>وِفادة</a><span class="note">الخطوة ${SU.step+1} من 3</span></div>`;
   let body='';
-  if(SU.step===0)body=`<div><h2>وش نوع نشاطك؟</h2><p class="note" style="margin-top:6px">نجهز لك قالب بالأقسام وطريقة الطلب المناسبة، وتقدر تغيره بعدين.</p></div>
+  if(SU.step===0)body=`${isAdmin()?'<p class="note" style="margin-bottom:10px"><a href="#dash-admin">← رجوع لإدارة المنصة</a></p>':''}<div><h2>وش نوع نشاطك؟</h2><p class="note" style="margin-top:6px">نجهز لك قالب بالأقسام وطريقة الطلب المناسبة، وتقدر تغيره بعدين.</p></div>
     <div class="tpick">${Object.entries(TYPES).map(([k,t],n)=>`<button data-su-t="${k}" aria-pressed="${SU.type===k}"><span class="a"><img src="img/s/${TPL[k].cover}.webp" alt="" loading="lazy"></span>${t.label}<span class="note" style="font-weight:400">${t.desc}</span></button>`).join('')}</div>`;
   if(SU.step===1)body=`<div><h2>عرّفنا على نشاطك</h2><p class="note" style="margin-top:6px">هذي البيانات تظهر لزبائنك أعلى الواجهة.</p></div>
     <label class="f">اسم النشاط<input class="in" id="su-name" value="${esc(SU.name)}" placeholder="مثال: ${esc(T.name)}" maxlength="40"></label>
@@ -2034,7 +2034,7 @@ $('#lgF').addEventListener('submit',async e=>{e.preventDefault();
   lgBusy(true);
   if(FB){try{
       if(LM==='up'){const c=await FB.au.createUserWithEmailAndPassword(FB.auth,em,pw);const nm=$('#lgName').value.trim();if(nm)await FB.au.updateProfile(c.user,{displayName:nm});AFTER='start';toast('تم إنشاء حسابك، خلنا نجهز واجهتك')}
-      else{await FB.au.signInWithEmailAndPassword(FB.auth,em,pw);toast('أهلاً بعودتك')}
+      else{await FB.au.signInWithEmailAndPassword(FB.auth,em,pw);toast(em.trim().toLowerCase()===ADMIN_EMAIL?'لدخول إدارة المنصة استخدم زر المتابعة بحساب Google':'أهلاً بعودتك')}
     }catch(x){if(x&&x.code==='auth/email-already-in-use'&&LM==='up'){lgMode('in');$('#lgEmail').value=em}fail(authMsg(x))}lgBusy(false);return}
   const h=await hashPw(pw);lgBusy(false);
   if(LM==='up'){if(ACC[em])return fail('هذا البريد مسجل من قبل، سجّل دخول');ACC[em]={name:$('#lgName').value.trim(),pw:h,state:null,created:Date.now()};signIn(em);toast('تم إنشاء حسابك، خلنا نجهز واجهتك');location.hash='start';return}
@@ -2049,7 +2049,7 @@ $('#dmTabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');
 
 /* ---------- ROUTER ---------- */
 let READY=false;
-function navAuth(){const inn=!!(ME&&S);$$('[data-auth]').forEach(a=>{a.textContent=inn?'لوحتي':'تسجيل الدخول';a.setAttribute('href',inn?'#dash':'#login')});$$('[data-anon]').forEach(x=>x.hidden=inn)}
+function navAuth(){const inn=!!(ME&&(S||isAdmin()));$$('[data-auth]').forEach(a=>{a.textContent=inn?'لوحتي':'تسجيل الدخول';a.setAttribute('href',inn?'#dash':'#login')});$$('[data-anon]').forEach(x=>x.hidden=inn)}
 function route(){
   if(!READY)return;
   let h=(location.hash||'#home').slice(1)||'home';
@@ -2059,7 +2059,7 @@ function route(){
   if((v==='v-dash'||v==='v-menu')&&!S){if(isAdmin()){if(h!=='dash-admin'){location.hash='dash-admin';return}}else{location.hash='start';return}}
   if(v==='v-dash'&&STAFF&&!canSee(h)){location.hash=STAFF_PAGES[STAFF.role][0];return}
   if(v==='v-start'&&STAFF){location.hash=STAFF_PAGES[STAFF.role][0];return}
-  if((v==='v-login'||v==='v-start')&&ME&&S){location.hash=STAFF?STAFF_PAGES[STAFF.role][0]:AFTER&&PAGES[AFTER]?AFTER:'dash';return}
+  if(v==='v-login'&&ME&&!S&&isAdmin()){location.hash='dash-admin';return}if((v==='v-login'||v==='v-start')&&ME&&S){location.hash=STAFF?STAFF_PAGES[STAFF.role][0]:AFTER&&PAGES[AFTER]?AFTER:'dash';return}
   $$('body>div[id^="v-"]').forEach(x=>x.hidden=x.id!==v);
   if(v==='v-home'){heroRender();renderPlansHome();navAuth()}
   if(v==='v-start'){suRender();window.scrollTo(0,0)}
@@ -2090,7 +2090,7 @@ function startFb(){if(FBSTART)return FBSTART;READY=false;FBSTART=(async()=>{
   let first=true;
   FB.au.onAuthStateChanged(FB.auth,async u=>{
     try{if(u)localStorage.setItem('wf-auth','1');else localStorage.removeItem('wf-auth')}catch(e){}
-    if(u){SRC='fb';UID=u.uid;ME=u.email||u.displayName||'';try{STAFF=null;S=await loadStore(u.uid);if(!S){const sf=await staffLookup(u);if(sf){const st2=await loadStore(sf.uid);if(st2){STAFF=sf;UID=sf.uid;S=st2}}}if(S){if(!STAFF||STAFF.role==='manager')await loadExtras(UID);await ensureSub()}}catch(e){S=null;toast('تعذر تحميل بياناتك، حدّث الصفحة')}if(S&&!S.biz._claimed)S.biz._claimed=S.biz.slug;if(!first&&/^(#login|#start|#?)$/.test(location.hash||'')){location.hash=S?AFTER:'start'}}
+    if(u){SRC='fb';UID=u.uid;ME=u.email||u.displayName||'';try{STAFF=null;S=await loadStore(u.uid);if(!S){const sf=await staffLookup(u);if(sf){const st2=await loadStore(sf.uid);if(st2){STAFF=sf;UID=sf.uid;S=st2}}}if(S){if(!STAFF||STAFF.role==='manager')await loadExtras(UID);await ensureSub()}}catch(e){S=null;toast('تعذر تحميل بياناتك، حدّث الصفحة')}if(S&&!S.biz._claimed)S.biz._claimed=S.biz.slug;if(!first&&/^(#login|#start|#?)$/.test(location.hash||'')){location.hash=S?AFTER:(isAdmin()?'dash-admin':'start')}}
     else if(SRC==='fb'){UID=null;ME=null;S=null;SRC='local'}
     first=false;READY=true;route();
   });

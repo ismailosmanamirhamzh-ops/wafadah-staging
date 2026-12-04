@@ -167,7 +167,7 @@ textarea.in{min-height:96px;resize:vertical}
 .otype button{border:1px solid var(--m-line);background:var(--m-card);color:var(--m-ink);border-radius:12px;padding:8px 4px;font-size:12px;cursor:pointer}
 .otype button.on{border-color:var(--acc);color:var(--acc);font-weight:700;box-shadow:0 0 0 1px var(--acc) inset}
 .mn input,.mn textarea{width:100%;border:1px solid var(--m-line);background:var(--m-card);color:var(--m-ink);border-radius:12px;padding:10px;font-size:16px}
-.tot{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:15px}.cpn{display:flex;gap:8px}.cpn input{flex:1;min-width:0;text-transform:uppercase}.cpn button{border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;font:inherit;font-weight:700}.sum{display:grid;gap:6px;font-size:13px;opacity:.85}.sum>div{display:flex;justify-content:space-between}.sum .dsc{color:#1f8a4c}.minw{margin:0;font-size:12.5px;color:#b4462f;text-align:center}.mn-add.off{opacity:.5;pointer-events:auto;filter:grayscale(.3)}.cprow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,1fr) auto auto;gap:8px;align-items:center}@media(max-width:520px){.cprow{grid-template-columns:1fr 1fr;}.cprow .sw{justify-self:start}}
 .tot span:last-child{color:var(--acc)}
 .mn-hero{height:190px}
 .mn-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#0006)}
@@ -1241,9 +1241,9 @@ function schedHTML(b){const sc=b.sched||defSched();return `<div class="pnl"><div
 let CURLANG='ar';
 const hasEn=st=>!!(st&&st.biz&&(st.biz.langs||[]).includes('en'));
 const N=(o,f='name')=>CURLANG==='en'&&o&&o[f+'_en']?o[f+'_en']:(o?o[f]:'');
-const EN_EXACT={'مفتوح الآن':'Open now','مغلق حالياً':'Closed now','الأكثر طلباً':'Most ordered','الأكثر حجزاً':'Most booked','الأكثر مبيعاً':'Best sellers','قيّم تجربتك':'Rate your experience','رأيك يهمنا ويساعدنا نصير أفضل':'Your feedback helps us get better','القائمة قيد التجهيز':'Coming soon','ما لقينا نتائج':'No results','جرّب كلمة ثانية':'Try another word','عرض الطلب':'View order','مجاناً':'Free','جديد':'New','حار':'Spicy','توصية الشيف':"Chef's pick",'نباتي':'Vegetarian','للمشاركة':'To share','توصية المحمصة':"Roaster's pick",'عرض خاص':'Special offer','استشارة مجانية':'Free consultation','توصيتنا':'Our pick','يمنح ختم':'Earns a stamp','يتحضر خلال 15 إلى 20 دقيقة':'Ready in 15–20 min','إضافات اختيارية':'Optional extras','أضف للطلب':'Add to order','أضف للسلة':'Add to cart','احجز موعد عبر واتساب':'Book via WhatsApp','اطلب حجز عبر واتساب':'Request booking via WhatsApp','احجز الآن عبر واتساب':'Book now via WhatsApp','طلبك':'Your order','في المطعم':'Dine-in','في الكوفي':'Dine-in','استلام':'Pickup','توصيل':'Delivery','شحن':'Shipping','استلام من المحل':'Store pickup','الإجمالي':'Total','أرسل الطلب عبر واتساب':'Send order via WhatsApp','مبروك! طلبك يستاهل توصيل مجاني':'Your order qualifies for free delivery!','مبروك، التوصيل مجاني':'Free delivery unlocked','الأسعار بالريال السعودي وتشمل ضريبة القيمة المضافة':'Prices in Saudi Riyal, VAT included','واجهة من وِفادة':'Powered by Wafadah','أرسل التقييم':'Submit rating','شكراً لك':'Thank you','وصلنا تقييمك، ونقدّر وقتك.':'We received your rating. Thank you!','تم':'Done','أضف':'Add','للحصول على توصيل مجاني':'more for free delivery','زبون':'Guest',
+const EN_EXACT={'عندك كود خصم؟':'Have a promo code?','تطبيق':'Apply','تم ✓':'Applied ✓','المجموع':'Subtotal','رسوم التوصيل':'Delivery fee','تم تطبيق الخصم':'Discount applied','الكود غير صحيح أو منتهي':'Invalid or expired code','مفتوح الآن':'Open now','مغلق حالياً':'Closed now','الأكثر طلباً':'Most ordered','الأكثر حجزاً':'Most booked','الأكثر مبيعاً':'Best sellers','قيّم تجربتك':'Rate your experience','رأيك يهمنا ويساعدنا نصير أفضل':'Your feedback helps us get better','القائمة قيد التجهيز':'Coming soon','ما لقينا نتائج':'No results','جرّب كلمة ثانية':'Try another word','عرض الطلب':'View order','مجاناً':'Free','جديد':'New','حار':'Spicy','توصية الشيف':"Chef's pick",'نباتي':'Vegetarian','للمشاركة':'To share','توصية المحمصة':"Roaster's pick",'عرض خاص':'Special offer','استشارة مجانية':'Free consultation','توصيتنا':'Our pick','يمنح ختم':'Earns a stamp','يتحضر خلال 15 إلى 20 دقيقة':'Ready in 15–20 min','إضافات اختيارية':'Optional extras','أضف للطلب':'Add to order','أضف للسلة':'Add to cart','احجز موعد عبر واتساب':'Book via WhatsApp','اطلب حجز عبر واتساب':'Request booking via WhatsApp','احجز الآن عبر واتساب':'Book now via WhatsApp','طلبك':'Your order','في المطعم':'Dine-in','في الكوفي':'Dine-in','استلام':'Pickup','توصيل':'Delivery','شحن':'Shipping','استلام من المحل':'Store pickup','الإجمالي':'Total','أرسل الطلب عبر واتساب':'Send order via WhatsApp','مبروك! طلبك يستاهل توصيل مجاني':'Your order qualifies for free delivery!','مبروك، التوصيل مجاني':'Free delivery unlocked','الأسعار بالريال السعودي وتشمل ضريبة القيمة المضافة':'Prices in Saudi Riyal, VAT included','واجهة من وِفادة':'Powered by Wafadah','أرسل التقييم':'Submit rating','شكراً لك':'Thank you','وصلنا تقييمك، ونقدّر وقتك.':'We received your rating. Thank you!','تم':'Done','أضف':'Add','للحصول على توصيل مجاني':'more for free delivery','زبون':'Guest',
  'ابحث في المنيو...':'Search the menu...','ابحث في الخدمات...':'Search services...','ابحث في المنتجات...':'Search products...','ملاحظة للطلب (اختياري)':'Order note (optional)','ملاحظة للحجز (اختياري)':'Booking note (optional)','رقم الطاولة':'Table number','ملاحظة الاستلام':'Pickup note','العنوان أو الحي':'Address or district','اسمك':'Your name','رقم جوالك':'Mobile number','اسمك (اختياري)':'Your name (optional)','اكتب رأيك (اختياري)':'Write your feedback (optional)','إغلاق':'Close','مشاركة':'Share','بحث':'Search','مسح البحث':'Clear search','الأقسام':'Sections','أقل':'Less','أكثر':'More','التفاصيل':'Details','ملاحظة':'Note','رأيك':'Feedback','التقييم':'Rating','اللغة':'Language','إنستقرام':'Instagram','سناب شات':'Snapchat','تيك توك':'TikTok','الموقع على الخريطة':'Location on map'};
-const EN_RE=[[/^([\d,.]+) ر\.س$/,'$1 SAR'],[/^\+([\d,.]+) ر\.س$/,'+$1 SAR'],[/^وفّر ([\d,.]+) ر\.س$/,'Save $1 SAR'],[/^توصيل مجاني فوق ([\d,.]+) ر\.س$/,'Free delivery over $1 SAR'],[/^اجمع (\d+) أختام واحصل على (.+)$/,'Collect $1 stamps, get $2'],[/^طاولة (\d+)$/,'Table $1'],[/^(\d[\d,.]*) سعرة( حرارية)?$/,'$1 kcal'],[/^(\d+) دقيقة$/,'$1 min'],[/^(\d+) دقائق$/,'$1 min'],[/^(\d+) ساعة$/,'$1 hr'],[/^(\d+) ليلة$/,'$1 night'],[/^كيف كانت تجربتك مع (.+)؟$/,'How was your experience with $1?'],[/^(الطلب|الحجز) أونلاين غير متاح حالياً\. تقدر تتواصل مع (.+) مباشرة\.$/,'Online ordering is unavailable right now. Please contact $2 directly.'],[/^صورة (\d+)$/,'Image $1'],[/^(\d) من 5$/,'$1 of 5'],[/^نضيف (أصنافنا|خدماتنا) قريباً$/,"We're adding items soon"]];
+const EN_RE=[[/^([\d,.]+) ر\.س$/,'$1 SAR'],[/^خصم ([A-Z0-9_-]+)$/,'Discount $1'],[/^− ([\d,.]+) ر\.س$/,'− $1 SAR'],[/^الحد الأدنى لطلب التوصيل ([\d,.]+) ر\.س، أضف ([\d,.]+) ر\.س$/,'Minimum delivery order $1 SAR, add $2 SAR'],[/^\+([\d,.]+) ر\.س$/,'+$1 SAR'],[/^وفّر ([\d,.]+) ر\.س$/,'Save $1 SAR'],[/^توصيل مجاني فوق ([\d,.]+) ر\.س$/,'Free delivery over $1 SAR'],[/^اجمع (\d+) أختام واحصل على (.+)$/,'Collect $1 stamps, get $2'],[/^طاولة (\d+)$/,'Table $1'],[/^(\d[\d,.]*) سعرة( حرارية)?$/,'$1 kcal'],[/^(\d+) دقيقة$/,'$1 min'],[/^(\d+) دقائق$/,'$1 min'],[/^(\d+) ساعة$/,'$1 hr'],[/^(\d+) ليلة$/,'$1 night'],[/^كيف كانت تجربتك مع (.+)؟$/,'How was your experience with $1?'],[/^(الطلب|الحجز) أونلاين غير متاح حالياً\. تقدر تتواصل مع (.+) مباشرة\.$/,'Online ordering is unavailable right now. Please contact $2 directly.'],[/^صورة (\d+)$/,'Image $1'],[/^(\d) من 5$/,'$1 of 5'],[/^نضيف (أصنافنا|خدماتنا) قريباً$/,"We're adding items soon"]];
 function enStr(s){const t=s.trim();if(!t||!/[؀-ۿ]/.test(t))return s;let r=EN_EXACT[t];if(r===undefined)for(const [re,to] of EN_RE){if(re.test(t)){r=t.replace(re,to);break}}if(r===undefined)return s;return s.replace(t,r)}
 function applyLang(m){if(!m)return;const ctx=m.dataset.ctx,en=CTX[ctx]&&hasEn(CTX[ctx])&&(UIS[ctx]||{}).lang==='en';m.setAttribute('dir',en?'ltr':'rtl');m.setAttribute('lang',en?'en':'ar');if(!en)return;
   const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('[data-keep]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){const v=enStr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
@@ -1265,6 +1265,10 @@ let CURPRO=true;const OPENCTX={};
 function badgesHTML(it,st){const out=it.badges.map(x=>{const c=BCLS(x);return `<span class="${c}">${BICO[c]||''}${esc(x)}</span>`});if(it.old>it.price&&it.price>0)out.push(`<span class="b-sv">${BICO['b-sv']}وفّر ${fmt(it.old-it.price)} ${SAR}</span>`);if(CURPRO&&st&&st.loyalty.on&&TYPES[st.biz.type].mode==='cart'&&it.price>0)out.push(`<span class="b-st">${IC.stamp}يمنح ختم</span>`);return out.length?`<span class="bd">${out.join('')}</span>`:''}
 function metaHTML(it,st){if(!it.meta)return '';const cal=TYPES[st.biz.type].meta==='cal';return `<em class="kc ${cal?'':'du'}">${cal?IC.flame:IC.clock}${esc(it.meta)}</em>`}
 function slidesOf(b){return [b.cover,...(b.slides||[])].map(imgSrc).filter(Boolean).slice(0,5)}
+function cpnOf(st,code){code=String(code||'').trim().toUpperCase();if(!code)return null;return (st.biz.cpns||[]).find(c=>c.on!==false&&String(c.c).toUpperCase()===code&&+c.v>0)||null}
+function priceCalc(st,ctx,t,u){const T=TYPES[st.biz.type],ot=(T.ot||['استلام'])[u.ot]||'',isDel=/توصيل|شحن/.test(ot);const cp=isPro(PLANCTX[ctx]||'pro')?cpnOf(st,u.cpn):null;
+  let disc=0;if(cp)disc=Math.min(t,cp.k==='amt'?+cp.v:Math.round(t*Math.min(100,+cp.v))/100);const fdv=freeDel(st),fee=isDel&&+st.biz.delFee>0&&!(fdv>0&&t>=fdv)?+st.biz.delFee:0;
+  const min=isDel?+st.biz.minOrder||0:0;return{sub:t,disc,fee,cp,isDel,min,short:min>0&&t<min?min-t:0,total:Math.max(0,t-disc+fee)}}
 function freeDel(st){const T=TYPES[st.biz.type];if(T.mode!=='cart'||!(T.ot||[]).some(o=>/توصيل|شحن/.test(o)))return 0;const v=st.biz.freeDel;return v===undefined||v===''?FREE_DEL:+v||0}
 function menuHTML(st,ctx){
   CTX[ctx]=st;CART[ctx]=CART[ctx]||{};UIS[ctx]=UIS[ctx]||{ot:0,promo:true};
@@ -1358,20 +1362,24 @@ function cartSheet(ctx){
   const st=CTX[ctx],T=TYPES[st.biz.type],{t,lines}=cartInfo(ctx),u=UIS[ctx];CURLANG=hasEn(st)&&u.lang==='en'?'en':'ar';
   if(!lines.length){closeSheet(ctx);return}
   const ot=T.ot||['استلام'];const fdv=freeDel(st),isDel=fdv>0&&/توصيل|شحن/.test(ot[u.ot]);
-  const left=Math.max(0,fdv-t);
+  const left=Math.max(0,fdv-t),pc=priceCalc(st,ctx,t,u);
   sheet(ctx,`<div class="bdy"><div class="row" style="justify-content:space-between"><h4>طلبك</h4><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div>
   ${lines.map(l=>`<div class="cl-row"><span class="th">${thumb(l.it)}</span><div class="n">${esc(N(l.it))}<small>${l.op.length?esc(l.op.map(o=>o.n).join('، '))+' · ':''}${fmt(l.unit)} ${SAR}</small></div><div class="qty"><button data-a="c-" data-id="${esc(l.key)}" aria-label="أقل">−</button><span>${l.q}</span><button data-a="c+" data-id="${esc(l.key)}" aria-label="أكثر">+</button></div></div>`).join('')}
   <div class="otype">${ot.map((o,k)=>`<button data-a="ot" data-k="${k}" class="${u.ot===k?'on':''}">${o}</button>`).join('')}</div>
   ${isDel?`<div class="fdel"><span>${left?`أضف <strong>${fmt(left)} ${SAR}</strong> للحصول على توصيل مجاني`:'مبروك، التوصيل مجاني'}</span><i><b style="width:${Math.min(100,t/fdv*100)}%"></b></i></div>`:''}
   <input data-f="where" placeholder="${u.ot===0&&st.biz.type!=='store'?'رقم الطاولة':u.ot===0?'ملاحظة الاستلام':'العنوان أو الحي'}" value="${esc(u.where||'')}" aria-label="التفاصيل" maxlength="80">
   <div class="cust"><input data-f="nm" placeholder="اسمك" value="${esc(u.nm||custMem().nm||'')}" aria-label="اسمك" maxlength="40" autocomplete="name"><input data-f="ph" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(u.ph||custMem().ph||'')}" aria-label="رقم جوالك" maxlength="15" autocomplete="tel"></div>
-  <div class="tot"><span>الإجمالي</span><span>${fmt(t)} ${SAR}</span></div>
-  <a class="mn-add" data-a="send" href="#" target="_blank" rel="noopener"><span>أرسل الطلب عبر واتساب</span><span>${fmt(t)} ${SAR}</span></a>
+  ${(st.biz.cpns||[]).some(c=>c.on!==false)&&isPro(PLANCTX[ctx]||'pro')?`<div class="cpn"><input data-f="cpn" placeholder="عندك كود خصم؟" value="${esc(u.cpnIn||u.cpn||'')}" aria-label="كود الخصم" maxlength="20" dir="ltr" autocapitalize="characters"><button data-a="cpn" type="button">${pc.cp?'تم ✓':'تطبيق'}</button></div>`:''}
+  ${pc.disc||pc.fee?`<div class="sum"><div><span>المجموع</span><span>${fmt(t)} ${SAR}</span></div>${pc.disc?`<div class="dsc"><span>خصم ${esc(pc.cp.c)}</span><span>− ${fmt(pc.disc)} ${SAR}</span></div>`:''}${pc.fee?`<div><span>رسوم التوصيل</span><span>${fmt(pc.fee)} ${SAR}</span></div>`:''}</div>`:''}
+  <div class="tot"><span>الإجمالي</span><span>${fmt(pc.total)} ${SAR}</span></div>
+  ${pc.short?`<p class="minw">الحد الأدنى لطلب التوصيل ${fmt(pc.min)} ${SAR}، أضف ${fmt(pc.short)} ${SAR}</p>`:''}
+  <a class="mn-add${pc.short?' off':''}" data-a="send" href="#" target="_blank" rel="noopener" ${pc.short?'aria-disabled="true"':''}><span>أرسل الطلب عبر واتساب</span><span>${fmt(pc.total)} ${SAR}</span></a>
   </div>`);
 }
 function mnSearch(m,raw){const v=String(raw||'').trim().toLowerCase();let any=0;$$('.mn-sec[data-sec] .mi',m).forEach(c=>{const ok=!v||c.dataset.n.includes(v);c.hidden=!ok;if(ok)any++});$$('.mn-sec[data-sec]',m).forEach(s=>s.hidden=!$$('.mi:not([hidden])',s).length);['.mn-feat','.mn-pills','.mn-promo','.mn-loy'].forEach(sel=>{const x=$(sel,m);if(x)x.hidden=!!v});const nn=$('[data-none]',m);if(nn)nn.hidden=!v||!!any;const qx=$('[data-a="qx"]',m);if(qx)qx.hidden=!v;mnSpy($('.mn-sc',m))}
 document.addEventListener('input',e=>{
   const f=e.target.closest('.mn [data-f="where"]');if(f){UIS[f.closest('.mn').dataset.ctx].where=f.value;return}
+  const cpi=e.target.closest('.mn [data-f="cpn"]');if(cpi){UIS[cpi.closest('.mn').dataset.ctx].cpnIn=cpi.value;return}
   const cf=e.target.closest('.mn [data-f="nm"],.mn [data-f="ph"]');if(cf){UIS[cf.closest('.mn').dataset.ctx][cf.dataset.f]=cf.value;return}
   const q=e.target.closest('.mn [data-f="q"]');if(q){mnSearch(q.closest('.mn'),q.value);return}
 });
@@ -1401,19 +1409,21 @@ document.addEventListener('click',e=>{
   if(act==='cart'){cartSheet(ctx);return}
   if(act==='c+'||act==='c-'){CART[ctx][id]=Math.max(0,(CART[ctx][id]||0)+(act==='c+'?1:-1));updBar(ctx);cartSheet(ctx);return}
   if(act==='ot'){UIS[ctx].ot=+a.dataset.k;cartSheet(ctx);return}
+  if(act==='cpn'){const u=UIS[ctx],v=String(u.cpnIn||'').trim();if(!v){u.cpn='';cartSheet(ctx);return}if(cpnOf(st,v)){u.cpn=v;u.cpnIn=v;cartSheet(ctx);toast('تم تطبيق الخصم')}else{u.cpn='';toast('الكود غير صحيح أو منتهي')}return}
   if(act==='send'){
-    const T=TYPES[st.biz.type],{t,lines}=cartInfo(ctx),u=UIS[ctx],ot=(T.ot||['استلام'])[u.ot];
+    const T=TYPES[st.biz.type],{t,lines}=cartInfo(ctx),u=UIS[ctx],ot=(T.ot||['استلام'])[u.ot],pc=priceCalc(st,ctx,t,u);
+    if(pc.short){e.preventDefault();toast(`الحد الأدنى لطلب التوصيل ${fmt(pc.min)} ${SAR}`);return}
     const nm=String(u.nm||custMem().nm||'').trim().slice(0,40),ph=normPh(u.ph||custMem().ph||'').slice(0,15);
     if(ph&&!/^9665\d{8}$/.test(ph)&&ph.length<9){toast('اكتب رقم جوال صحيح أو خلّه فاضي');a.removeAttribute('href');e.preventDefault();return}
     try{if(nm||ph)localStorage.setItem('wf-cust',JSON.stringify({nm,ph}))}catch(er){}
-    const txt=`طلب جديد من واجهة ${st.biz.name}${nm?`\nالاسم: ${nm}`:''}\n${lines.map(l=>`• ${l.it.name}${l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''} × ${l.q} = ${fmt(l.unit*l.q)} ${SAR}`).join('\n')}\nنوع الطلب: ${ot}${u.where?` (${u.where})`:''}${u.notes&&u.notes.length?`\nملاحظات: ${u.notes.join('، ')}`:''}\nالإجمالي: ${fmt(t)} ${SAR}`;
+    const txt=`طلب جديد من واجهة ${st.biz.name}${nm?`\nالاسم: ${nm}`:''}\n${lines.map(l=>`• ${l.it.name}${l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''} × ${l.q} = ${fmt(l.unit*l.q)} ${SAR}`).join('\n')}\nنوع الطلب: ${ot}${u.where?` (${u.where})`:''}${u.notes&&u.notes.length?`\nملاحظات: ${u.notes.join('، ')}`:''}${pc.disc?`\nالمجموع: ${fmt(t)} ${SAR}\nخصم (${pc.cp.c}): −${fmt(pc.disc)} ${SAR}`:''}${pc.fee?`\nرسوم التوصيل: ${fmt(pc.fee)} ${SAR}`:''}\nالإجمالي: ${fmt(pc.total)} ${SAR}`;
     a.href=waLink(st,txt);
-    const od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:ot,who:String(u.where||nm||'زبون').slice(0,80),nm,ph,total:t,lines:lines.map(l=>({n:l.it.name+(l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''),q:l.q,p:l.unit}))};
+    const od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:ot,who:String(u.where||nm||'زبون').slice(0,80),nm,ph,total:pc.total,lines:lines.map(l=>({n:l.it.name+(l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''),q:l.q,p:l.unit})).concat(pc.disc?[{n:`خصم ${pc.cp.c}`,q:1,p:-pc.disc}]:[],pc.fee?[{n:'رسوم التوصيل',q:1,p:pc.fee}]:[])};
     const target=ctx==='pub'?PUBUID:(ctx==='live'&&SRC==='fb'?UID:null);
     if(target&&FB){FB.fs.addDoc(fsc('stores',target,'orders'),od).then(r=>{if(ctx==='live'){S.orders.unshift({id:r.id,...od})}}).catch(()=>{})}
     else if(ctx==='live'){S.orders.unshift({id:uid(),...od});save()}
     if(ctx==='live')toast('انحفظ الطلب في لوحة التحكم وانفتح واتساب');if(ctx==='pub')toast('تم إرسال طلبك، أكمل الإرسال في واتساب')
-    CART[ctx]={};UIS[ctx].notes=[];updBar(ctx);setTimeout(()=>closeSheet(ctx),300);return}
+    CART[ctx]={};UIS[ctx].notes=[];UIS[ctx].cpn='';UIS[ctx].cpnIn='';updBar(ctx);setTimeout(()=>closeSheet(ctx),300);return}
   if(act==='book'&&(ctx==='live'||ctx==='pub')){const it=st.items.find(i=>i.id===id);const od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:'حجز',who:'عبر واتساب',total:it.price,lines:[{n:it.name,q:1,p:it.price}]};const target=ctx==='pub'?PUBUID:(SRC==='fb'?UID:null);if(target&&FB){FB.fs.addDoc(fsc('stores',target,'orders'),od).then(r=>{if(ctx==='live')S.orders.unshift({id:r.id,...od})}).catch(()=>{})}else if(ctx==='live'){S.orders.unshift({id:uid(),...od});save()}}
 });
 function mnSpy(sc){const m=sc.closest('.mn'),pills=$('.mn-pills',m);if(!pills||pills.hidden)return;let cur=null;$$('.mn-sec[data-sec]:not([hidden])',sc).forEach(s=>{if(s.offsetTop-pills.offsetHeight-10<=sc.scrollTop)cur=s.dataset.sec});if(!cur){const f=$('.mn-sec[data-sec]',sc);cur=f&&f.dataset.sec}if(!cur)return;$$('.mn-pills button',m).forEach(b=>{const on=b.dataset.id===cur;if(on&&!b.classList.contains('on'))b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});b.classList.toggle('on',on)})}
@@ -1449,8 +1459,8 @@ $('#leadF').addEventListener('submit',e=>{e.preventDefault();const n=$('#ld-n').
   const g=$('#ld-go');g.href=url;g.hidden=false;window.open(url,'_blank');toast('شكراً، انفتحت محادثة واتساب مع فريقنا')});
 
 const PLANS=[
- {k:'basic',n:'الأساسية',m:49,y:490,d:'لنشاط واحد يبي يبدأ صح',f:['عناصر وأقسام غير محدودة','رابط وباركود للطاولات','طلبات وحجوزات على واتساب','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات']},
- {k:'pro',n:'الاحترافية',m:89,y:890,d:'للأنشطة اللي تستقبل طلبات يومياً',hot:1,f:['كل مزايا الأساسية','لوحة طلبات بالحالات','بطاقة ولاء وأختام','عرض خاص أعلى الواجهة','إضافات الأصناف والملاحظات','إدارة الطاولات والعملاء والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة']},
+ {k:'basic',n:'الأساسية',m:49,y:490,d:'لنشاط واحد يبي يبدأ صح',f:['عناصر وأقسام غير محدودة','رابط وباركود للطاولات','طلبات وحجوزات على واتساب','رسوم توصيل وحد أدنى للطلب','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات']},
+ {k:'pro',n:'الاحترافية',m:89,y:890,d:'للأنشطة اللي تستقبل طلبات يومياً',hot:1,f:['كل مزايا الأساسية','لوحة طلبات لحظية بتنبيه صوتي','بطاقة ولاء وأختام','أكواد خصم وعرض خاص أعلى الواجهة','حسابات موظفين بصلاحيات','إضافات الأصناف والملاحظات','إدارة الطاولات والعملاء والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة']},
  {k:'gold',n:'وفادة الذهبية',m:0,y:1990,d:'نجهزها عنك من الألف للياء',gold:1,f:['كل مزايا الاحترافية','تصوير الأصناف في موقعك','كتابة الأوصاف وإدخال القائمة','ربط الدومين عنك','حملة إعلانية أولى مدروسة']}];
 let bill='y';
 function plansHTML(cur){
@@ -1650,6 +1660,9 @@ function pLoyalty(){
     <div class="g2"><label class="f">عدد الأختام<select class="in" data-d="loy-n">${[5,6,7,8,10].map(n=>`<option ${+L.n===n?'selected':''}>${n}</option>`).join('')}</select></label><label class="f">المكافأة<input class="in" data-d="loy-r" value="${esc(L.reward)}"></label></div>${hasEn(S)?`<label class="f">المكافأة بالإنجليزي<input class="in" dir="ltr" data-d="loy-re" value="${esc(L.reward_en||'')}" placeholder="Free coffee"></label>`:''}</div>
   <div class="pnl"><div class="lr"><div><h3>عرض خاص أعلى الواجهة</h3><span>يظهر أول ما يفتح الزبون واجهتك.</span></div><label class="sw"><input type="checkbox" data-d="pro-on" ${P.on?'checked':''} aria-label="تفعيل العرض"><span></span></label></div>
     <label class="f">عنوان العرض<input class="in" data-d="pro-t" value="${esc(P.title)}"></label><label class="f">التفاصيل<input class="in" data-d="pro-x" value="${esc(P.text)}"></label>${hasEn(S)?`<div class="g2"><label class="f">العنوان بالإنجليزي<input class="in" dir="ltr" data-d="pro-te" value="${esc(P.title_en||'')}"></label><label class="f">التفاصيل بالإنجليزي<input class="in" dir="ltr" data-d="pro-xe" value="${esc(P.text_en||'')}"></label></div>`:''}</div>
+  <div class="pnl"><div><h3>أكواد الخصم</h3><span class="note">اعطِ زبائنك كود يكتبونه في السلة، مثل RAMADAN10. يطبق على مجموع الطلب.</span></div>
+    ${(S.biz.cpns||[]).map((c,k)=>`<div class="cprow"><input class="in" dir="ltr" data-cp="c" data-k="${k}" value="${esc(c.c)}" maxlength="20" aria-label="الكود"><input class="in" type="number" min="1" inputmode="numeric" data-cp="v" data-k="${k}" value="${esc(c.v)}" aria-label="القيمة"><select class="in" data-cp="k" data-k="${k}" aria-label="النوع"><option value="pct" ${c.k!=='amt'?'selected':''}>٪ نسبة</option><option value="amt" ${c.k==='amt'?'selected':''}>${SAR} مبلغ</option></select><label class="sw"><input type="checkbox" data-cp="on" data-k="${k}" ${c.on!==false?'checked':''} aria-label="مفعّل"><span></span></label><button class="btn gh sm" data-d="cp-del" data-k="${k}" aria-label="حذف الكود">حذف</button></div>`).join('')}
+    ${(S.biz.cpns||[]).length<20?`<button class="btn gh" data-d="cp-new" style="justify-self:start">+ أضف كود خصم</button>`:''}</div>
   </div><div class="sticky"><div class="phone" id="pvPhone"></div></div></div>`;
 }
 function pPlan(){
@@ -1678,6 +1691,7 @@ function pInfo(){
   <div class="g2"><label class="f">إنستقرام<input class="in" data-b="insta" dir="ltr" value="${esc(b.insta)}" placeholder="@username"></label><label class="f">سناب شات<input class="in" data-b="snap" dir="ltr" value="${esc(b.snap)}" placeholder="@username"></label></div>
   <label class="f">تيك توك<input class="in" data-b="tiktok" dir="ltr" value="${esc(b.tiktok||'')}" placeholder="@username"></label>
   ${freeDel(S)||(TYPES[b.type].mode==='cart'&&(TYPES[b.type].ot||[]).some(o=>/توصيل|شحن/.test(o)))?`<label class="f">التوصيل المجاني للطلبات فوق (${SAR})<small>اكتب 0 لإخفاء شريط التوصيل المجاني</small><input class="in" data-b="freeDel" type="number" min="0" inputmode="numeric" value="${esc(b.freeDel===undefined?FREE_DEL:b.freeDel)}"></label>`:''}
+  ${TYPES[b.type].mode==='cart'&&(TYPES[b.type].ot||[]).some(o=>/توصيل|شحن/.test(o))?`<div class="g2"><label class="f">رسوم التوصيل (${SAR})<small>0 يعني بدون رسوم</small><input class="in" data-b="delFee" type="number" min="0" inputmode="numeric" value="${esc(b.delFee||0)}"></label><label class="f">الحد الأدنى لطلب التوصيل (${SAR})<small>0 يعني بدون حد أدنى</small><input class="in" data-b="minOrder" type="number" min="0" inputmode="numeric" value="${esc(b.minOrder||0)}"></label></div>`:''}
   <label class="f">رابط موقعك في خرائط قوقل<input class="in" data-b="maps" dir="ltr" value="${esc(b.maps)}"></label>
   <div class="f" style="font-weight:600;font-size:14px">لغات الواجهة<div class="ckb"><label><input type="checkbox" checked disabled> العربية</label><label><input type="checkbox" data-d="lang-en" ${b.langs.includes('en')?'checked':''}> English</label></div></div>
   ${hasEn(S)?`<div class="g2"><label class="f">اسم النشاط بالإنجليزي<input class="in" dir="ltr" data-b="name_en" value="${esc(b.name_en||'')}" maxlength="40"></label><label class="f">الوصف بالإنجليزي<input class="in" dir="ltr" data-b="tag_en" value="${esc(b.tag_en||'')}" maxlength="80"></label></div><div class="g2"><label class="f">المدينة بالإنجليزي<input class="in" dir="ltr" data-b="city_en" value="${esc(b.city_en||'')}"></label><label class="f">أوقات العمل بالإنجليزي<input class="in" dir="ltr" data-b="hours_en" value="${esc(b.hours_en||'')}" placeholder="Daily 12 PM – 1 AM"></label></div><p class="note">زبونك يبدّل اللغة من زر EN أعلى الواجهة. الأصناف والأقسام اكتب لها أسماء إنجليزية من شاشة التعديل، واللي ما له ترجمة يظهر بالعربي.</p>`:''}
@@ -1971,6 +1985,7 @@ $('#v-dash').addEventListener('click',e=>{
   if(d==='sd'){UI.sd=+v;rerender();return}
   if(d==='tb-print'){window.print();return}
   if(d==='tb-copy'){const t=(S.tables||[]).find(x=>x.id===id);if(t)copy(tLink(t));return}
+  if(d==='cp-new'){(S.biz.cpns=S.biz.cpns||[]).push({c:'WAFADAH10',v:10,k:'pct',on:true});save();rerender();return}if(d==='cp-del'){(S.biz.cpns||[]).splice(+a.dataset.k,1);save();rerender();return}
   if(d==='tb-del'){const t=(S.tables||[]).find(x=>x.id===id);if(t)confirmM(`حذف «${esc(t.n)}»؟ الباركود المطبوع لها يظل يفتح الواجهة بدون رقم طاولة.`,()=>{S.tables=S.tables.filter(x=>x.id!==id);save();rerender()});return}
   if(d==='cu-csv'){const rows=[['الاسم','الجوال','عدد الطلبات','المجموع','آخر طلب']].concat(customers().map(c=>[c.nm,c.ph?'+'+c.ph:'',c.n,Math.round(c.t),new Date(c.last).toLocaleDateString('en-CA')]));const csv='\ufeff'+rows.map(r=>r.map(x=>{x=String(x);if(/^[=+\-@]/.test(x)&&!/^\+\d+$/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a2.download=`عملاء-${S.biz.slug||'wafadah'}.csv`;a2.click();setTimeout(()=>URL.revokeObjectURL(a2.href),2000);return}
   if(d==='rv-hide'||d==='rv-del'){const r=revList().find(x=>x.id===id);if(!r)return;
@@ -1999,6 +2014,7 @@ $('#v-dash').addEventListener('input',e=>{
   if(t.dataset.b){let v=t.value;if(t.dataset.b==='slug')v=v.toLowerCase().replace(/[^a-z0-9-]/g,'');if(t.dataset.b==='whats')v=waNum(v);S.biz[t.dataset.b]=v;save();sidebar(curPage);return}
   const d=t.dataset.d;
   if(d==='acc-pick'){S.look.acc=t.value;persist();return}
+  if(t.dataset.cp&&t.dataset.cp!=='on'&&t.dataset.cp!=='k'){const c=(S.biz.cpns||[])[+t.dataset.k];if(c){c[t.dataset.cp]=t.dataset.cp==='c'?t.value.toUpperCase().replace(/[^A-Z0-9_-]/g,'').slice(0,20):Math.max(0,+t.value||0);persist()}return}
   if(d==='loy-r'){S.loyalty.reward=t.value;persist();return}
   if(d==='pro-t'){S.promo.title=t.value;persist();return}
   if(d==='pro-x'){S.promo.text=t.value;persist();return}
@@ -2008,6 +2024,8 @@ $('#v-dash').addEventListener('input',e=>{
 });
 $('#v-dash').addEventListener('change',async e=>{
   if(e.target.dataset.tbn){rerender();return}
+  if(e.target.dataset.cp==='on'||e.target.dataset.cp==='k'){const c=(S.biz.cpns||[])[+e.target.dataset.k];if(c){if(e.target.dataset.cp==='on')c.on=e.target.checked;else c.k=e.target.value;persist()}return}
+  if(e.target.dataset.cp==='c'){rerender();return}
   const t=e.target,d=t.dataset.d;
   if(d==='toggle'){const it=S.items.find(i=>i.id===t.dataset.id);it.on=t.checked;save();toast(it.on?'العنصر معروض للزبائن':'العنصر مخفي عن الزبائن');return}
   if(d==='acc-pick'){rerender();return}

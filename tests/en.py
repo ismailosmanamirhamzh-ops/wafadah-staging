@@ -1,0 +1,31 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        pg=await b.new_page(viewport={'width':390,'height':844})
+        errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.route('**/*',lambda r:r.abort() if not r.request.url.startswith('file') else r.continue_())
+        await pg.goto(''+__import__('pathlib').Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri()+'');await pg.wait_for_timeout(400)
+        await pg.evaluate("localStorage.clear()");await pg.reload();await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('[data-sandbox]').click()");await pg.wait_for_timeout(300)
+        await pg.evaluate("location.hash='dash-info'");await pg.wait_for_timeout(300)
+        await pg.evaluate("const c=document.querySelector('[data-d=lang-en]');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))");await pg.wait_for_timeout(300)
+        for k,v in [('name_en','Deerat Al-Shiwaa'),('tag_en','Charcoal grills & Saudi home-style dishes'),('city_en','Makkah'),('hours_en','Daily 12 PM – 1 AM')]:
+            await pg.evaluate(f"const e=document.querySelector('[data-b={k}]');e.value={v!r};e.dispatchEvent(new Event('input',{{bubbles:true}}))")
+        await pg.evaluate("const S=__wf.S;S.items[0].name_en='Hashi Lamb Mandi';S.items[0].desc_en='Slow-cooked young camel with mandi rice';S.secs[0].name_en='Mains';S.items[1].name_en='Mixed Grill'")
+        await pg.evaluate("location.hash='menu'");await pg.wait_for_timeout(500)
+        await pg.evaluate("[...document.querySelectorAll('#fullM [data-a=lang]')][0].click()");await pg.wait_for_timeout(400)
+        await pg.screenshot(path='en1.png')
+        await pg.evaluate("document.querySelectorAll('.mn-sc').forEach(s=>{if(s.offsetParent)s.scrollTop=560})");await pg.wait_for_timeout(300)
+        await pg.screenshot(path='en2.png')
+        await pg.evaluate("[...document.querySelectorAll('#fullM .mi')][0].click()");await pg.wait_for_timeout(300)
+        await pg.screenshot(path='en3.png')
+        await pg.evaluate("[...document.querySelectorAll('#fullM [data-a=add]')].find(x=>x.offsetParent).click()");await pg.wait_for_timeout(300)
+        await pg.evaluate("[...document.querySelectorAll('#fullM .mn-bar')][0].click()");await pg.wait_for_timeout(300)
+        await pg.screenshot(path='en4.png')
+        ar=await pg.evaluate("[...document.querySelectorAll('#fullM *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&/[\\u0600-\\u06FF]/.test(n.nodeValue))).map(e=>e.textContent.trim().slice(0,40)).slice(0,40)")
+        print('remaining arabic:',ar)
+        print('ERR',errs)
+        await b.close()
+asyncio.run(main())

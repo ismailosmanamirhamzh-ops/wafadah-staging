@@ -46,7 +46,7 @@ async def run_type(b,typ,w,h):
     hasx=await pg.evaluate("!!document.querySelector('#f-x')")
     if hasx: await setv(pg,'#f-x','جبن إضافي - 3\nصوص - 0')
     await pg.set_input_files('#itImg','e2e/photo.jpg');await pg.wait_for_timeout(700)
-    await pg.evaluate("const c=document.querySelector('#itf .ckb input');if(c)c.checked=true")
+    await pg.evaluate("const c=document.querySelector('#itf .ckb input:not(.alg)');if(c)c.checked=true")
     await pg.evaluate("document.querySelector('#itf').requestSubmit()");await pg.wait_for_timeout(400)
     it=await pg.evaluate("__wf.S.items[0]")
     ok(f'{tag} add item with price/old/meta/badge/image',it and it['price']==50 and it['old']==60 and it['img'].startswith('data:image/jpeg') and len(it['badges'])==1,str(it)[:160] if it else 'none')

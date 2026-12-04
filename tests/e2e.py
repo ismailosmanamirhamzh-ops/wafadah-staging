@@ -1,6 +1,6 @@
 import asyncio,sys,json,time
 from playwright.async_api import async_playwright
-URL=''+__import__('pathlib').Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri()+''
+URL='file:///home/claude/wafadah/index.html'
 RES=[];ERRS=[]
 def ok(name,cond,info=''):
     RES.append((name,bool(cond),info));print(('PASS ' if cond else 'FAIL ')+name+(' — '+str(info) if info and not cond else ''),flush=True)
@@ -45,7 +45,7 @@ async def run_type(b,typ,w,h):
     await setv(pg,'#f-n','صنف تجريبي');await setv(pg,'#f-d','وصف الصنف');await setv(pg,'#f-p','50');await setv(pg,'#f-o','60');await setv(pg,'#f-m','300')
     hasx=await pg.evaluate("!!document.querySelector('#f-x')")
     if hasx: await setv(pg,'#f-x','جبن إضافي - 3\nصوص - 0')
-    await pg.set_input_files('#itImg',str(__import__('pathlib').Path(__file__).resolve().parent/'photo.jpg'));await pg.wait_for_timeout(700)
+    await pg.set_input_files('#itImg','e2e/photo.jpg');await pg.wait_for_timeout(700)
     await pg.evaluate("const c=document.querySelector('#itf .ckb input');if(c)c.checked=true")
     await pg.evaluate("document.querySelector('#itf').requestSubmit()");await pg.wait_for_timeout(400)
     it=await pg.evaluate("__wf.S.items[0]")
@@ -61,9 +61,9 @@ async def run_type(b,typ,w,h):
     # look
     await go(pg,'dash-look');await click(pg,'[data-d=theme][data-v=night]');await click(pg,'[data-d=layout][data-v=grid]')
     ok(f'{tag} theme+layout',await pg.evaluate("__wf.S.look.theme==='night'&&__wf.S.look.layout==='grid'"))
-    await pg.set_input_files('input[data-up=logo]',str(__import__('pathlib').Path(__file__).resolve().parent/'photo.jpg'));await pg.wait_for_timeout(600)
-    await pg.set_input_files('input[data-up=cover]',str(__import__('pathlib').Path(__file__).resolve().parent/'photo.jpg'));await pg.wait_for_timeout(600)
-    await pg.set_input_files('input[data-up=slide]',str(__import__('pathlib').Path(__file__).resolve().parent/'photo.jpg'));await pg.wait_for_timeout(600)
+    await pg.set_input_files('input[data-up=logo]','e2e/photo.jpg');await pg.wait_for_timeout(600)
+    await pg.set_input_files('input[data-up=cover]','e2e/photo.jpg');await pg.wait_for_timeout(600)
+    await pg.set_input_files('input[data-up=slide]','e2e/photo.jpg');await pg.wait_for_timeout(600)
     ok(f'{tag} logo/cover/slide upload',await pg.evaluate("__wf.S.biz.logo.startsWith('data:')&&__wf.S.biz.cover.startsWith('data:')&&__wf.S.biz.slides.length===1"))
     # info
     await go(pg,'dash-info');await setv(pg,'[data-b=tag]','وصف قصير');await setv(pg,'[data-b=city]','جدة');await setv(pg,'[data-b=insta]','@myshop')
@@ -128,7 +128,7 @@ async def run_type(b,typ,w,h):
     # ---- plans ----
     async def gate(label,plan,days,expect_pro,expect_order):
         await pg.evaluate(f"__wf.setSub({json.dumps(plan)},{days})");await go(pg,'dash-loyalty');t=await txt(pg)
-        locked='من مزايا الباقة الاحترافية' in t
+        locked=('من مزايا الباقة الاحترافية' in t) or ('لين تجدّد اشتراكك' in t)
         ok(f'{tag} plan {label}: dashboard pro features {"open" if expect_pro else "locked"}',locked!=expect_pro,t[:90])
         await go(pg,'menu',600);m=await txt(pg,'#fullM')
         ok(f'{tag} plan {label}: menu loyalty {"shown" if expect_pro else "hidden"}',('اجمع' in m)==expect_pro)

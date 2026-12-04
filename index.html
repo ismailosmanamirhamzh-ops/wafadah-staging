@@ -398,7 +398,7 @@ textarea.in{min-height:96px;resize:vertical}
 .sh h2{font-size:clamp(30px,4vw,48px);line-height:1.35}
 .sh .kick{margin-bottom:2px}
 .sh p{color:var(--mut);font-size:17px}
-.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(min-width:720px){.types{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1080px){.types{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .ty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px;cursor:pointer;text-align:right}
 .ty:hover{border-color:var(--pl)}
 .ty .a{height:150px;border-radius:14px;overflow:hidden}
@@ -767,7 +767,7 @@ footer.site a{color:#e9d3da}
     <a class="btn gh" href="#dash" data-sandbox style="margin-top:10px;width:100%">جرّب لوحة تجريبية بدون حساب</a></div>
     <p class="note" id="lgNote"></p>
   </form></div>
-  <div class="art"><img src="img/r_cover.jpg" alt=""><h2>كل نشاط يبدأ بواجهة فاضية، وتصير له</h2><p>بعد ما تسجل، تختار نوع نشاطك وتبدأ تضيف صورك وأسعارك بحرية كاملة.</p></div>
+  <div class="art"><img src="https://images.unsplash.com/photo-1748540459503-19efc015143b?auto=format&fit=crop&w=1200&q=78" alt=""><h2>كل نشاط يبدأ بواجهة فاضية، وتصير له</h2><p>بعد ما تسجل، تختار نوع نشاطك وتبدأ تضيف صورك وأسعارك بحرية كاملة.</p></div>
 </div>
 </div>
 
@@ -1438,7 +1438,7 @@ function heroRender(){
 }
 matchMedia('(min-width:981px)').addEventListener('change',()=>{if(!$('#v-home').hidden)heroRender()});
 $('#heroTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;heroType=b.dataset.ht;heroRender()});
-$('#typeCards').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<button class="ty" data-pick="${k}"><span class="a"><img src="img/s/${TPL[k].cover}.webp" alt="" loading="lazy" decoding="async" width="240" height="240"></span><b>${t.label}</b><span>${t.desc}</span></button>`).join('');
+$('#typeCards').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<button class="ty" data-pick="${k}"><span class="a"><img src="${imgSrc('img/'+TPL[k].cover+'.jpg',1)}" alt="" loading="lazy" decoding="async" width="240" height="240"></span><b>${t.label}</b><span>${t.desc}</span></button>`).join('');
 $('#typeCards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;heroType=b.dataset.pick;heroRender();$('.stage').scrollIntoView({behavior:'smooth',block:'start'})});
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#mmenu').hidden=true;$('#burger').setAttribute('aria-expanded','false');document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'})}));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gocontact]');if(g){e.preventDefault();document.getElementById('contact').scrollIntoView({behavior:'smooth'})}});
@@ -1485,7 +1485,7 @@ function suRender(){
   const head=`<div class="ph"><a class="mark" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 37V18a13 13 0 0 1 26 0v19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 37V22a6 6 0 0 1 12 0v15z" fill="#d99a1e"/></svg>وِفادة</a><span class="note">الخطوة ${SU.step+1} من 3</span></div>`;
   let body='';
   if(SU.step===0)body=`${isAdmin()?'<p class="note" style="margin-bottom:10px"><a href="#dash-admin">← رجوع لإدارة المنصة</a></p>':''}<div><h2>وش نوع نشاطك؟</h2><p class="note" style="margin-top:6px">نجهز لك قالب بالأقسام وطريقة الطلب المناسبة، وتقدر تغيره بعدين.</p></div>
-    <div class="tpick">${Object.entries(TYPES).map(([k,t],n)=>`<button data-su-t="${k}" aria-pressed="${SU.type===k}"><span class="a"><img src="img/s/${TPL[k].cover}.webp" alt="" loading="lazy"></span>${t.label}<span class="note" style="font-weight:400">${t.desc}</span></button>`).join('')}</div>`;
+    <div class="tpick">${Object.entries(TYPES).map(([k,t],n)=>`<button data-su-t="${k}" aria-pressed="${SU.type===k}"><span class="a"><img src="${imgSrc('img/'+TPL[k].cover+'.jpg',1)}" alt="" loading="lazy"></span>${t.label}<span class="note" style="font-weight:400">${t.desc}</span></button>`).join('')}</div>`;
   if(SU.step===1)body=`<div><h2>عرّفنا على نشاطك</h2><p class="note" style="margin-top:6px">هذي البيانات تظهر لزبائنك أعلى الواجهة.</p></div>
     <label class="f">اسم النشاط<input class="in" id="su-name" value="${esc(SU.name)}" placeholder="مثال: ${esc(T.name)}" maxlength="40"></label>
     <label class="f">رابط واجهتك<small>حروف إنجليزية وأرقام وشرطة فقط</small><span class="slug"><span dir="ltr">?m=</span><input id="su-slug" value="${esc(SU.slug)}" placeholder="${esc(T.slug)}" maxlength="30" spellcheck="false" autocapitalize="off" dir="ltr"></span><small id="slugSt" class="slst" aria-live="polite"></small></label>

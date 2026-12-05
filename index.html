@@ -1155,14 +1155,15 @@ async function fbInit(){
 }
 const fsd=(...p)=>FB.fs.doc(FB.db,...p), fsc=(...p)=>FB.fs.collection(FB.db,...p);
 /* ---------- AI (Firebase AI Logic · Gemini) ---------- */
-const AI_V='12.12.0',AI_KEY=IS_STAGING?'6LfYoj8uAAAAAFdbnQVuI7FECGew-DHhkM4gF4eT':'6LcSpD8uAAAAAB4a_AKrTfFoDS0xvIXSfqUIv8Fd';let AIM=null,AIP=null;
+const AI_V='12.12.0',AI_KEY=IS_STAGING?'6LfYoj8uAAAAAFdbnQVuI7FECGew-DHhkM4gF4eT':'6LcSpD8uAAAAAB4a_AKrTfFoDS0xvIXSfqUIv8Fd';let AIM=null,AIP=null;const AI_MODELS=['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-latest'];
 function aiModel(){if(AIM)return Promise.resolve(AIM);return AIP||(AIP=(async()=>{const b=`https://www.gstatic.com/firebasejs/${AI_V}/`;
   const [a,ai,ac]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
   const app=a.getApps().find(x=>x.name==='wf-ai')||a.initializeApp(FB_CFG,'wf-ai');
   if(AI_KEY){try{ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(AI_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
-  AIM=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{temperature:.3}});return AIM})().catch(e=>{AIP=null;throw e}))}
-async function aiJSON(parts,ms=90000){const m=await aiModel();const r=await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
-async function aiText(prompt,ms=40000){const m=await aiModel();const r=await Promise.race([m.generateContent(prompt),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);return r.response.text().trim()}
+  const A=ai.getAI(app,{backend:new ai.GoogleAIBackend()});AIM=AI_MODELS.map(n=>ai.getGenerativeModel(A,{model:n,generationConfig:{temperature:.3}}));return AIM})().catch(e=>{AIP=null;throw e}))}
+async function aiGen(parts,ms){const ms0=await aiModel();let err;for(const m of ms0){try{return await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))])}catch(e){err=e;if(!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout/i.test(String(e&&e.message)))throw e}}throw err}
+async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
+async function aiText(prompt,ms=40000){const r=await aiGen(prompt,ms);return r.response.text().trim().replace(/\*\*/g,'').replace(/^["«“']+|["»”']+$/g,'').trim()}
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
 async function aiMenuFromImage(f){const kind=T().mode==='book'?'خدمات وأسعار':'منيو';let data,mt=f.type&&/^image\/(jpeg|png|webp)$/.test(f.type)?f.type:'image/jpeg';if(f.size>3e6||mt!==f.type){const u=await shrink(f,1800);data=String(u).split(',')[1];mt='image/jpeg'}else data=await fileB64(f);
   return aiJSON([{text:`هذه صورة ${kind} لنشاط تجاري في السعودية. استخرج كل العناصر بدقة كما هي مكتوبة. أرجع JSON فقط بهذا الشكل بدون أي نص آخر: {"items":[{"section":"اسم القسم كما في الصورة أو اقترح اسم مناسب","name":"اسم العنصر بالعربي","price":رقم,"old":رقم السعر قبل الخصم أو 0,"desc":"وصف قصير إن وجد في الصورة وإلا فارغ","name_en":"الاسم بالإنجليزي إن وجد أو ترجمة دقيقة","cal":"السعرات إن وجدت وإلا فارغ"}]}. حوّل الأرقام الهندية إلى أرقام عادية. لا تخترع عناصر غير موجودة.`},{inlineData:{mimeType:mt,data}}])}

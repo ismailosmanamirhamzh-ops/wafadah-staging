@@ -948,6 +948,13 @@ footer.site a{color:#e9d3da}
 .s-done{background:#e3f5ea;color:#1d6b43}
 .s-cancel{background:#eee;color:#666}
 .s-paid{background:#e3f5ea;color:#1d6b43}
+.aih{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--plg) 10%,var(--bg)),var(--bg))}.aih>i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--plg);color:#fff;flex:none}.aih>i .ico{width:24px;height:24px}.aih div{display:grid;gap:4px}.aih span{color:var(--mut);font-size:13.5px;line-height:1.8}
+.aig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}@media(max-width:900px){.aig{grid-template-columns:1fr}}
+.aik,.aiit{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-weight:400}.aiit{max-height:150px;overflow:auto}
+.air{display:grid;gap:12px}.aic{display:grid;gap:10px}.aic header{display:flex;justify-content:space-between;gap:8px;align-items:center}.aic p{margin:0;white-space:pre-line;line-height:1.9;font-size:14.5px}.aic s{opacity:.6}
+.aitg{display:flex;flex-wrap:wrap;gap:6px}.aitg span{font-size:12.5px;color:var(--plg);background:color-mix(in srgb,var(--plg) 8%,transparent);padding:3px 9px;border-radius:99px}
+.aiw{display:grid;gap:8px;justify-items:center;text-align:center;padding:36px 20px}.aiw>i .ico{width:30px;height:30px;color:var(--plg)}
+.sp{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--plg);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .omsg summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);list-style:none}.omsg summary::-webkit-details-marker{display:none}.omsg summary .ico{width:17px;height:17px;color:#1f8a4c}.omsg summary span{margin-inline-start:auto}
 .omsg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.omsg a{font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--bg)}.omsg a:hover{border-color:#1f8a4c;color:#1f8a4c}
 .upc{display:grid;gap:10px}.upc .ph{flex-wrap:wrap;gap:4px 12px}.upc h3{display:flex;align-items:center;gap:8px}.upc h3 .ico{width:20px;height:20px}
@@ -1195,7 +1202,7 @@ function aiModel(){if(AIM)return Promise.resolve(AIM);return AIP||(AIP=(async()=
   const app=a.getApps().find(x=>x.name==='wf-ai')||a.initializeApp(FB_CFG,'wf-ai');
   if(AI_KEY){try{ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(AI_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
   const A=ai.getAI(app,{backend:new ai.GoogleAIBackend()});AIM=AI_MODELS.map(n=>ai.getGenerativeModel(A,{model:n,generationConfig:{temperature:.3}}));return AIM})().catch(e=>{AIP=null;throw e}))}
-async function aiGen(parts,ms){const ms0=await aiModel();let err;for(const m of ms0){try{return await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))])}catch(e){err=e;if(!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout/i.test(String(e&&e.message)))throw e}}throw err}
+async function aiGen(parts,ms){if(window.__aiMock){const t=await window.__aiMock(parts);return{response:{text:()=>t}}}const ms0=await aiModel();let err;for(const m of ms0){try{return await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))])}catch(e){err=e;if(!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout/i.test(String(e&&e.message)))throw e}}throw err}
 async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
 async function aiText(prompt,ms=40000){const r=await aiGen(prompt,ms);return r.response.text().trim().replace(/\*\*/g,'').replace(/^["«“']+|["»”']+$/g,'').trim()}
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
@@ -1741,7 +1748,7 @@ plan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',
 info:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const NAVG=()=>[[null,[['dash','الرئيسية','home']]],['المتابعة',[['dash-stats','الإحصائيات','stats'],['dash-reports','التقارير','plan'],['dash-orders',T().mode==='book'?'الحجوزات':'الطلبات','orders']]],['القائمة',[['dash-content',T().mode==='book'?'الخدمات والأسعار':'المنيو والعناصر','content'],['dash-look','المظهر والهوية','look'],['dash-qr','الباركود والرابط','qr'],...(hasTables(S)?[['dash-tables','إدارة الطاولات','tables']]:[])]],['التسويق',[['dash-loyalty','الولاء والعروض','loyalty'],['dash-apps','التكاملات','plug']]],['العملاء',[['dash-customers','العملاء','users'],['dash-reviews','تقييم العملاء','star2']]],['الإدارة',[['dash-info','الإعدادات','info'],['dash-domain','ربط الدومين','domain'],['dash-staff','الموظفين والمشرفين','users'],['dash-plan','الباقة','plan'],...(isAdmin()?[['dash-admin','إدارة المنصة','users']]:[])]]];
+const NAVG=()=>[[null,[['dash','الرئيسية','home']]],['المتابعة',[['dash-stats','الإحصائيات','stats'],['dash-reports','التقارير','plan'],['dash-orders',T().mode==='book'?'الحجوزات':'الطلبات','orders']]],['القائمة',[['dash-content',T().mode==='book'?'الخدمات والأسعار':'المنيو والعناصر','content'],['dash-look','المظهر والهوية','look'],['dash-qr','الباركود والرابط','qr'],...(hasTables(S)?[['dash-tables','إدارة الطاولات','tables']]:[])]],['التسويق',[['dash-ai','المساعد الذكي','spark'],['dash-loyalty','الولاء والعروض','loyalty'],['dash-apps','التكاملات','plug']]],['العملاء',[['dash-customers','العملاء','users'],['dash-reviews','تقييم العملاء','star2']]],['الإدارة',[['dash-info','الإعدادات','info'],['dash-domain','ربط الدومين','domain'],['dash-staff','الموظفين والمشرفين','users'],['dash-plan','الباقة','plan'],...(isAdmin()?[['dash-admin','إدارة المنصة','users']]:[])]]];
 const link=()=>`${location.origin}${location.pathname}?m=${encodeURIComponent(S.biz.slug)}`;
 function sidebar(page){
   if(!S){$('#sb').innerHTML=`<a class="mark" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 37V18a13 13 0 0 1 26 0v19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 37V22a6 6 0 0 1 12 0v15z" fill="#d99a1e"/></svg>وِفادة</a><div class="biz"><b>مالك المنصة</b><span>${esc(ME||'')}</span></div><a href="#dash-admin" class="on">${ic('users')}إدارة المنصة</a><a href="#start">${ic('plus')}أنشئ واجهة لنشاطك</a><div class="ft"><div class="acct"><span>${esc(ME||'')}</span><button data-d="logout">تسجيل خروج</button></div></div>`;return}
@@ -2158,6 +2165,57 @@ function reportCSV(){const R=UI.rp||'30';const sv=curPage;const html=pReports();
   const os=S.orders.filter(o=>oAt(o)>=from.getTime()&&oAt(o)<=to.getTime()).sort((a,b)=>oAt(a)-oAt(b));
   dlCSV([['رقم الطلب','التاريخ','الوقت','النوع','العميل','الجوال','الأصناف','الحالة','الإجمالي']].concat(os.map(o=>{const d=new Date(oAt(o));return['#'+o.no,d.toLocaleDateString('en-CA'),d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),o.type||'',o.nm||o.who||'',o.ph?'+'+o.ph:'',o.lines.map(l=>`${l.n} × ${l.q}`).join(' | '),(OST[o.st]||[o.st])[0],Math.round(oSum(o)*100)/100]})),`تقرير-${S.biz.slug||'wafadah'}-${from.toLocaleDateString('en-CA')}.csv`);void sv}
 const APPS=[['ga','Google Analytics 4','قياس الزيارات والمصادر في تحليلات قوقل','G-XXXXXXXXXX',/^G-[A-Z0-9]{4,14}$/],['gtm','Google Tag Manager','إدارة كل أكواد التتبع من مكان واحد','GTM-XXXXXXX',/^GTM-[A-Z0-9]{4,10}$/],['fb','Meta Pixel','تتبع زوار إعلانات إنستقرام وفيسبوك','123456789012345',/^\d{10,20}$/],['tt','TikTok Pixel','تتبع زوار إعلانات تيك توك','CXXXXXXXXXXXXXXXXXXX',/^[A-Z0-9]{15,25}$/],['sc','Snap Pixel','تتبع زوار إعلانات سناب شات','xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',/^[a-f0-9-]{36}$/i]];
+/* ---------- AI marketing assistant ---------- */
+const AIK=[['post','بوست إنستقرام','3 نسخ مختلفة لكابشن بوست إنستقرام، كل نسخة من 2 إلى 5 أسطر، فيها دعوة واضحة للطلب، وإيموجي باعتدال.'],
+  ['story','ستوري سناب','3 نصوص قصيرة جداً لستوري سناب أو إنستقرام (سطر أو سطرين) تشد الانتباه بسرعة وتنتهي بدعوة للطلب.'],
+  ['x','تغريدة','3 تغريدات لمنصة X، كل وحدة أقل من 250 حرف.'],
+  ['wa','رسالة واتساب للعملاء','3 رسائل واتساب قصيرة ولطيفة تُرسل للعملاء السابقين تشجعهم يرجعون يطلبون، بدون إزعاج أو مبالغة.'],
+  ['offer','عرض أو كومبو','3 اقتراحات عروض أو كومبو من الأصناف الموجودة فقط. لكل عرض: title عنوان جذاب أقل من 40 حرف، و text وصف سطر واحد يوضح وش يشمل العرض، و price سعر العرض المقترح كرقم يكون أقل من مجموع الأسعار الأصلية بنسبة 10 إلى 20%، و old مجموع الأسعار الأصلية كرقم.'],
+  ['week','خطة محتوى أسبوع','خطة محتوى لـ 7 أيام تبدأ من الأحد. لكل يوم: title يبدأ باسم اليوم ثم فكرة المنشور باختصار، و text نص المنشور جاهز للنشر.'],
+  ['bio','نبذة الحساب','3 نبذات (Bio) لحساب إنستقرام أو تيك توك، كل وحدة أقل من 150 حرف، فيها تعريف بالنشاط ودعوة للطلب.']];
+const AIO=[['','بدون مناسبة'],['weekend','نهاية الأسبوع'],['ramadan','رمضان'],['eid','العيد'],['national','اليوم الوطني'],['founding','يوم التأسيس'],['winter','أجواء الشتاء'],['summer','أجواء الصيف'],['newitem','إطلاق صنف جديد'],['launch','افتتاح أو فرع جديد']];
+const AIT=[['saudi','سعودي عفوي','باللهجة السعودية البيضاء العفوية القريبة من الناس'],['lux','فخم ورسمي','بالعربية الفصحى السهلة بأسلوب فخم وراقي'],['fun','مرح وخفيف','باللهجة السعودية بأسلوب مرح وخفيف دم بدون إسفاف']];
+const AI_DAY=30;
+function aiLeft(){const u=S.aiUse||{},d=ymd();return AI_DAY-(u.d===d?+u.n||0:0)}
+function aiState(){return UI.ai||(UI.ai={k:'post',it:[],occ:'',tone:'saudi',note:'',res:null,busy:false,err:''})}
+function aiPrompt(a){const b=S.biz,K=AIK.find(x=>x[0]===a.k)||AIK[0],Tn=AIT.find(x=>x[0]===a.tone)||AIT[0],O=AIO.find(x=>x[0]===a.occ),sub=b.sub&&SUBT[b.sub]?SUBT[b.sub][0]:T().label;
+  const pick=a.it.length?S.items.filter(i=>a.it.includes(i.id)):S.items.filter(i=>i.on).slice(0,12);
+  const list=pick.map(i=>`- ${i.name}${i.price?` (${fmt(i.price)} ${SAR})`:''}${i.desc?`: ${String(i.desc).slice(0,90)}`:''}`).join('\n');
+  return `أنت كاتب محتوى تسويقي سعودي محترف لحسابات المطاعم والمحلات على مواقع التواصل.
+النشاط: ${b.name} (${sub})${b.city?` في ${b.city}`:''}.${b.tag?` ${b.tag}.`:''}
+${a.it.length?'الأصناف المطلوب التركيز عليها':'أبرز الأصناف'}:
+${list||'- (ما فيه أصناف مضافة)'}
+رابط الطلب: ${link()}
+المطلوب: ${K[2]}
+الأسلوب: ${Tn[2]}.${O&&O[0]?`\nالمناسبة: ${O[1]}.`:''}${a.note?`\nملاحظات صاحب النشاط: ${a.note}`:''}
+قواعد مهمة: لا تخترع أسعاراً أو خصومات أو مزايا غير مذكورة${a.k==='offer'?' (إلا سعر العرض المقترح المحسوب من الأسعار الحقيقية)':''}. لا تذكر أنك ذكاء اصطناعي. لا تضع الرابط داخل النص${a.k==='wa'?' إلا في رسائل الواتساب':''}. الوسوم (tags) عربية بدون علامة # وعددها من 3 إلى 6${a.k==='wa'?'، ورسائل الواتساب بدون وسوم':''}.
+أعد JSON فقط بدون أي شرح بهذا الشكل: {"items":[{"title":"","text":"","tags":[]${a.k==='offer'?',"price":0,"old":0':''}}]}`}
+function pAI(){
+  if(!isPro(myPlan()))return topbar('المساعد الذكي')+proLock('المساعد الذكي لكتابة المحتوى والعروض');
+  const a=aiState(),left=aiLeft(),items=S.items.filter(i=>i.on);
+  return topbar('المساعد الذكي')+`<div class="aih pnl"><i>${ic('spark')}</i><div><h3>مساعدك في التسويق</h3><span>اختر وش تبغى، ويكتب لك محتوى جاهز للنشر من منيوك الحقيقي بأسعاره. تقدر تنسخه أو ترسله واتساب أو تحوّله لعرض في واجهتك.</span></div></div>
+  <div class="aig"><div class="pnl form aif">
+    <div class="f" style="font-weight:600;font-size:14px">وش تبغى أكتب لك؟<div class="aik">${AIK.map(([k,n])=>`<button class="chip" data-d="ai-k" data-v="${k}" aria-pressed="${a.k===k}">${n}</button>`).join('')}</div></div>
+    ${items.length?`<div class="f" style="font-weight:600;font-size:14px">ركّز على أصناف معيّنة <small>اختياري، إذا ما اخترت نستخدم أبرز أصنافك</small><div class="aiit">${items.slice(0,40).map(i=>`<button class="chip" data-d="ai-it" data-id="${i.id}" aria-pressed="${a.it.includes(i.id)}">${esc(i.name)}</button>`).join('')}</div></div>`:''}
+    <div class="g2"><label class="f">المناسبة<select class="in" data-d="ai-occ">${AIO.map(([k,n])=>`<option value="${k}" ${a.occ===k?'selected':''}>${n}</option>`).join('')}</select></label>
+    <div class="f" style="font-weight:600;font-size:14px">الأسلوب<div class="aik">${AIT.map(([k,n])=>`<button class="chip" data-d="ai-tone" data-v="${k}" aria-pressed="${a.tone===k}">${n}</button>`).join('')}</div></div></div>
+    <label class="f">ملاحظات إضافية <small>اختياري، مثل: «عندنا جلسات خارجية» أو «التوصيل مجاني فوق 100»</small><textarea class="in" data-d="ai-note" rows="2" maxlength="300">${esc(a.note)}</textarea></label>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-d="ai-go" ${a.busy||left<=0||!items.length?'disabled':''}>${ic('spark')}${a.busy?'يكتب لك المساعد…':a.res?'اكتب نسخ جديدة':'اكتب لي'}</button><span class="note">${left>0?`باقي لك ${nAr(left,'محاولة','محاولتين','محاولات','محاولة')} اليوم`:'خلصت محاولات اليوم، ترجع بكرة'}</span></div>
+    ${!items.length?'<p class="note">أضف أصنافك أولاً عشان يكتب المساعد عنها.</p>':''}
+  </div>
+  <div class="air">${a.busy?`<div class="pnl aiw"><span class="sp"></span><b>يكتب لك المساعد…</b><span class="note">عادةً ياخذ من 5 إلى 15 ثانية</span></div>`
+    :a.err?`<div class="pnl aiw"><b>ما قدرنا نكتب الحين</b><span class="note">${esc(a.err)}</span><button class="btn sm gh" data-d="ai-go">جرّب مرة ثانية</button></div>`
+    :a.res?a.res.map((r,k)=>`<article class="pnl aic"><header><b>${esc(r.title||'')}</b>${a.rk==='offer'&&r.price?`<span class="tagS s-paid">${fmt(r.price)} ${SAR}${r.old>r.price?` <s>${fmt(r.old)}</s>`:''}</span>`:''}</header><p>${esc(r.text||'')}</p>${(r.tags||[]).length?`<div class="aitg">${r.tags.map(t=>`<span>#${esc(String(t).replace(/^#/,'').replace(/\s+/g,'_'))}</span>`).join('')}</div>`:''}
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm gh" data-d="ai-copy" data-v="${k}">${ic('copy')}نسخ</button><a class="btn sm gh" href="https://wa.me/?text=${encodeURIComponent(aiFull(r))}" target="_blank" rel="noopener">${ic('chat')}واتساب</a>${a.rk==='offer'?`<button class="btn sm" data-d="ai-promo" data-v="${k}">اعرضه في واجهتي</button>`:''}${a.rk==='bio'?`<button class="btn sm gh" data-d="ai-bio" data-v="${k}">استخدمه وصف لواجهتي</button>`:''}</div></article>`).join('')
+    :`<div class="pnl aiw empty"><i>${ic('spark')}</i><b>النتيجة تطلع هنا</b><span class="note">اختر نوع المحتوى واضغط «اكتب لي».</span></div>`}</div></div>`}
+const aiFull=r=>String(r.text||'')+((r.tags||[]).length?'\n\n'+r.tags.map(t=>'#'+String(t).replace(/^#/,'').replace(/\s+/g,'_')).join(' '):'');
+async function aiRun(){const a=aiState();if(a.busy)return;if(aiLeft()<=0){toast('خلصت محاولات اليوم');return}a.busy=true;a.err='';rerender();
+  try{const j=await aiJSON(aiPrompt(a),60000);let its=Array.isArray(j)?j:j&&j.items;if(!Array.isArray(its)||!its.length)throw new Error('empty');
+    a.res=its.slice(0,7).map(x=>({title:String(x.title||'').slice(0,80),text:String(x.text||'').slice(0,1200),tags:Array.isArray(x.tags)?x.tags.slice(0,6).map(t=>String(t).slice(0,30)):[],price:+x.price||0,old:+x.old||0}));a.rk=a.k;
+    const d=ymd(),u=S.aiUse&&S.aiUse.d===d?S.aiUse:{d,n:0};u.n++;S.aiUse=u;save()}
+  catch(e){a.err=/timeout/i.test(String(e&&e.message))?'المساعد تأخر في الرد. جرّب مرة ثانية.':'صار ضغط على الخدمة أو انقطع الإنترنت. جرّب بعد دقيقة.'}
+  a.busy=false;if(curPage==='dash-ai')rerender()}
+
 const INTG=[['pos','أنظمة الكاشير',[['Foodics','فودكس','أشهر نظام كاشير للمطاعم والكوفيهات في السعودية'],['Marn','مارن','نقاط بيع وإدارة مطاعم'],['Rewaa','رواء','نقاط بيع ومخزون للمتاجر'],['Odoo','أودو','نظام ERP متكامل']]],
   ['acc','المحاسبة',[['Qoyod','قيود','محاسبة سحابية سعودية'],['Daftra','دفترة','فواتير ومحاسبة'],['ZohoBooks','Zoho Books','محاسبة وفواتير']]],
   ['pay','الدفع الإلكتروني',[['Moyasar','ميسّر','مدى و Apple Pay والبطاقات'],['Tap','Tap','مدفوعات خليجية'],['HyperPay','هايبرباي','بوابة دفع سعودية'],['Geidea','جيديا','أجهزة ودفع إلكتروني']]],
@@ -2257,7 +2315,7 @@ function pReviews(){
     <p class="note">المتوسط يظهر للزبائن أعلى واجهتك. التقييم المخفي ما ينحسب ولا يظهر.</p></div></div>`;
 }
 
-const PAGES={'dash-account':pAccount,'dash-help':pHelp,'dash-reports':pReports,'dash-apps':pApps,'dash-staff':pStaff,'dash-admin':pAdmin,'dash-stats':pStats,'dash-tables':pTables,'dash-customers':pCustomers,'dash-reviews':pReviews,'dash':pHome,'dash-content':pContent,'dash-look':pLook,'dash-orders':pOrders,'dash-qr':pQR,'dash-domain':pDomain,'dash-loyalty':pLoyalty,'dash-plan':pPlan,'dash-info':pInfo};
+const PAGES={'dash-ai':pAI,'dash-account':pAccount,'dash-help':pHelp,'dash-reports':pReports,'dash-apps':pApps,'dash-staff':pStaff,'dash-admin':pAdmin,'dash-stats':pStats,'dash-tables':pTables,'dash-customers':pCustomers,'dash-reviews':pReviews,'dash':pHome,'dash-content':pContent,'dash-look':pLook,'dash-orders':pOrders,'dash-qr':pQR,'dash-domain':pDomain,'dash-loyalty':pLoyalty,'dash-plan':pPlan,'dash-info':pInfo};
 let curPage='dash';
 function dashRender(page){
   if(!SUB&&SRC!=='fb')ensureSub();
@@ -2434,6 +2492,13 @@ $('#v-dash').addEventListener('click',e=>{
   if(d==='adm-req'||d==='adm-done'){const r=ADM&&ADM.reqs.find(x=>x.id===id);if(!r)return;(async()=>{if(d==='adm-req'&&r.uid)await admSet(r.uid,r.plan||'pro',r.bill==='m'?1:12);try{await FB.fs.updateDoc(fsd('reqs',id),{st:'done'})}catch(e){}r.st='done';rerender()})();return}
   if(d==='sch-copy'){const sc=S.biz.sched;if(sc){const f=sc.days[0];sc.days=sc.days.map(()=>({...f}));persist();rerender();toast('انطبق على كل الأيام')}return}
   if(d==='st-del'){confirmM(`إزالة ${esc(id)} من فريقك؟ ما يقدر يدخل لوحتك بعدها.`,()=>staffDel(id));return}
+  if(d==='ai-k'){const A=aiState();A.k=v;rerender();return}
+  if(d==='ai-tone'){aiState().tone=v;rerender();return}
+  if(d==='ai-it'){const A=aiState();A.it=A.it.includes(id)?A.it.filter(x=>x!==id):A.it.concat(id).slice(-6);rerender();return}
+  if(d==='ai-go'){aiRun();return}
+  if(d==='ai-copy'){const r=(aiState().res||[])[+v];if(r)copy(aiFull(r));return}
+  if(d==='ai-promo'){const r=(aiState().res||[])[+v];if(!r)return;S.promo=S.promo||{};S.promo.title=r.title.slice(0,60);S.promo.text=(r.text.replace(/\s*\n+\s*/g,' ')+(r.price?` · بـ ${fmt(r.price)} ${SAR}${r.old>r.price?` بدل ${fmt(r.old)}`:''}`:'')).slice(0,140);S.promo.on=true;persist();toast('انضاف العرض في واجهتك، تقدر تعدّله من «الولاء والعروض»');return}
+  if(d==='ai-bio'){const r=(aiState().res||[])[+v];if(!r)return;S.biz.tag=r.text.replace(/\s+/g,' ').slice(0,70);persist();toast('تحدّث الوصف القصير لواجهتك');return}
   if(d==='remd'){(S.remd=S.remd||{})[id]=1;save();setTimeout(rerender,400);return}
   if(d==='simple'){S.simple=!S.simple;S.simpleAsk=1;UI.acm=false;save();rerender();toast(S.simple?'فعّلنا الوضع المبسّط، تقدر ترجع كل المزايا من قائمة حسابك':'رجعت كل المزايا');return}
   if(d==='simple-no'){S.simpleAsk=1;save();rerender();return}
@@ -2487,6 +2552,8 @@ $('#v-dash').addEventListener('input',e=>{
   const d=t.dataset.d;
   if(d==='acc-pick'){S.look.acc=t.value;persist();return}
   if(t.dataset.bk){const B=S.biz.bk=S.biz.bk||{},k=t.dataset.bk;B[k]=['from','to'].includes(k)?t.value:+t.value;save();return}
+  if(d==='ai-note'){aiState().note=t.value.slice(0,300);return}
+  if(d==='ai-occ'){aiState().occ=t.value;return}
   if(d==='pay'){const o=S.orders.find(x=>x.id===t.dataset.id);if(o){o.pay=t.value;orderUpdate(o);save();rerender();toast(o.pay?'انسجل الطلب مدفوع':'انسجل الطلب غير مدفوع')}return}
   if(t.dataset.app){const A=S.biz.apps=S.biz.apps||{};A[t.dataset.app]=t.value.trim().replace(/\s/g,'').slice(0,40);save();return}
   if(t.dataset.zn){const z=(S.biz.zones||[])[+t.dataset.k];if(z){z[t.dataset.zn]=t.dataset.zn==='f'?Math.max(0,+t.value||0):t.value.slice(0,40);save()}return}

@@ -954,7 +954,7 @@ footer.site a{color:#e9d3da}
 .air{display:grid;gap:12px}.aic{display:grid;gap:10px}.aic header{display:flex;justify-content:space-between;gap:8px;align-items:center}.aic p{margin:0;white-space:pre-line;line-height:1.9;font-size:14.5px}.aic s{opacity:.6}
 .aitg{display:flex;flex-wrap:wrap;gap:6px}.aitg span{font-size:12.5px;color:var(--plg);background:color-mix(in srgb,var(--plg) 8%,transparent);padding:3px 9px;border-radius:99px}
 .aiw{display:grid;gap:8px;justify-items:center;text-align:center;padding:36px 20px}.aiw>i .ico{width:30px;height:30px;color:var(--plg)}
-.sp{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--plg);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.aisp{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--plg);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .omsg summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);list-style:none}.omsg summary::-webkit-details-marker{display:none}.omsg summary .ico{width:17px;height:17px;color:#1f8a4c}.omsg summary span{margin-inline-start:auto}
 .omsg div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.omsg a{font-size:12.5px;padding:6px 11px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--ink);background:var(--bg)}.omsg a:hover{border-color:#1f8a4c;color:#1f8a4c}
 .upc{display:grid;gap:10px}.upc .ph{flex-wrap:wrap;gap:4px 12px}.upc h3{display:flex;align-items:center;gap:8px}.upc h3 .ico{width:20px;height:20px}
@@ -2203,7 +2203,7 @@ function pAI(){
     <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" data-d="ai-go" ${a.busy||left<=0||!items.length?'disabled':''}>${ic('spark')}${a.busy?'يكتب لك المساعد…':a.res?'اكتب نسخ جديدة':'اكتب لي'}</button><span class="note">${left>0?`باقي لك ${nAr(left,'محاولة','محاولتين','محاولات','محاولة')} اليوم`:'خلصت محاولات اليوم، ترجع بكرة'}</span></div>
     ${!items.length?'<p class="note">أضف أصنافك أولاً عشان يكتب المساعد عنها.</p>':''}
   </div>
-  <div class="air">${a.busy?`<div class="pnl aiw"><span class="sp"></span><b>يكتب لك المساعد…</b><span class="note">عادةً ياخذ من 5 إلى 15 ثانية</span></div>`
+  <div class="air">${a.busy?`<div class="pnl aiw"><span class="aisp"></span><b>يكتب لك المساعد…</b><span class="note">عادةً ياخذ من 5 إلى 15 ثانية</span></div>`
     :a.err?`<div class="pnl aiw"><b>ما قدرنا نكتب الحين</b><span class="note">${esc(a.err)}</span><button class="btn sm gh" data-d="ai-go">جرّب مرة ثانية</button></div>`
     :a.res?a.res.map((r,k)=>`<article class="pnl aic"><header><b>${esc(r.title||'')}</b>${a.rk==='offer'&&r.price?`<span class="tagS s-paid">${fmt(r.price)} ${SAR}${r.old>r.price?` <s>${fmt(r.old)}</s>`:''}</span>`:''}</header><p>${esc(r.text||'')}</p>${(r.tags||[]).length?`<div class="aitg">${r.tags.map(t=>`<span>#${esc(String(t).replace(/^#/,'').replace(/\s+/g,'_'))}</span>`).join('')}</div>`:''}
       <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm gh" data-d="ai-copy" data-v="${k}">${ic('copy')}نسخ</button><a class="btn sm gh" href="https://wa.me/?text=${encodeURIComponent(aiFull(r))}" target="_blank" rel="noopener">${ic('chat')}واتساب</a>${a.rk==='offer'?`<button class="btn sm" data-d="ai-promo" data-v="${k}">اعرضه في واجهتي</button>`:''}${a.rk==='bio'?`<button class="btn sm gh" data-d="ai-bio" data-v="${k}">استخدمه وصف لواجهتي</button>`:''}</div></article>`).join('')

@@ -1410,7 +1410,7 @@ async function loadStore(uid){
 }
 let saveT=null,saving=Promise.resolve();
 function save(){
-  if(!S)return;if(STAFF&&STAFF.role==='orders'){if(S._pd&&SRC==='fb'&&FB&&UID){S._pd=0;FB.fs.setDoc(fsd('stores',UID,'priv','main'),{audit:(S.audit||[]).slice(0,400),mpin:S._mpin||''}).catch(()=>{})}return}
+  if(!S)return;if(STAFF&&STAFF.role==='orders'){if(SRC==='fb'&&FB&&UID){if(S._pd){S._pd=0;FB.fs.setDoc(fsd('stores',UID,'priv','main'),{audit:(S.audit||[]).slice(0,400),mpin:S._mpin||''}).catch(()=>{})}clearTimeout(saveT);saveT=setTimeout(()=>{const pv={};PRIVK.forEach(k=>{if(S[k]!==undefined)pv[k]=S[k]});FB.fs.setDoc(fsd('stores',UID,'priv','data'),{d:JSON.parse(JSON.stringify(pv)),updated:Date.now()}).catch(()=>{})},800)}return}
   if(SRC==='local'){if(!ME||!ACC[ME])return;ACC[ME].state=S;persistAcc();return}
   clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(cloudSave).catch(e=>toast('تعذر الحفظ، تأكد من الاتصال بالإنترنت'))},500);
 }
@@ -1521,7 +1521,7 @@ const BI=p=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p
 const BICO={'b-top':BI('<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z"/>'),'b-hot':BI('<path d="M12 2s5.5 5.2 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.3 1.2-4 2.3-5 0 2.2 1 3.4 2.2 3.4 0-3.2-.9-5.8 1-8.9z"/>'),'b-new':BI('<path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z"/>'),'b-veg':BI('<path d="M20 4c-9 0-15 4-15 11 0 1.5.4 3 1 4l1.5-1.5C9 13 12 10 16 8c-3 2.5-5.5 5.5-7 9.5 1 .3 2 .5 3 .5 7 0 9-7 8-14z"/>'),'b-deal':BI('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zm4.5-4.5a1.5 1.5 0 1 0 0-.01z"/>'),'b-sv':BI('<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zm4.5-4.5a1.5 1.5 0 1 0 0-.01z"/>')};
 let CURPRO=true;const OPENCTX={};
 function badgesHTML(it,st){const bs=it.badges.slice();if(it.cr&&Date.now()-it.cr<12096e5&&!bs.includes('جديد')&&it.autoNew!==false)bs.push('جديد');const out=bs.map(x=>{const c=BCLS(x);return `<span class="${c}">${BICO[c]||''}${esc(x)}</span>`});if(it.old>it.price&&it.price>0)out.push(`<span class="b-sv">${BICO['b-sv']}وفّر ${fmt(it.old-it.price)} ${SAR}</span>`);if(CURPRO&&st&&st.loyalty.on&&TYPES[st.biz.type].mode==='cart'&&it.price>0)out.push(`<span class="b-st">${IC.stamp}يمنح ختم</span>`);return out.length?`<span class="bd">${out.join('')}</span>`:''}
-function metaHTML(it,st){if(!it.meta)return '';const cal=TYPES[st.biz.type].meta==='cal';return `<em class="kc ${cal?'':'du'}">${cal?IC.flame:IC.clock}${esc(it.meta)}</em>`}
+function metaHTML(it,st){const cal=TYPES[st.biz.type].meta==='cal',x=(it.pr?` · ${esc(it.pr)}`:'')+(it.mg?` · حتى ${+it.mg} ضيوف`:'');if(!it.meta&&!x)return '';return `<em class="kc ${cal?'':'du'}">${cal?IC.flame:IC.clock}${esc(it.meta||'')}${it.meta?x:x.slice(3)}</em>`}
 function slidesOf(b){return [b.cover,...(b.slides||[])].map(imgSrc).filter(Boolean).slice(0,5)}
 function cpnOf(st,code){code=String(code||'').trim().toUpperCase();if(!code)return null;return (st.biz.cpns||[]).find(c=>c.on!==false&&String(c.c).toUpperCase()===code&&+c.v>0)||null}
 function priceCalc(st,ctx,t,u){const ot=otList(st)[u.ot]||'',isDel=/توصيل|شحن/.test(ot);const cp=isPro(PLANCTX[ctx]||'pro')?cpnOf(st,u.cpn):null;
@@ -1561,7 +1561,7 @@ function menuHTML(st,ctx){
       ${info?`<div class="mn-info">${info}</div>`:''}
       ${vis.length?`<label class="mn-q">${IC.search}<input data-f="q" type="search" enterkeyhint="search" placeholder="ابحث في ${T.mode==='book'?'الخدمات':st.biz.type==='store'?'المنتجات':'المنيو'}..." aria-label="بحث"><button type="button" data-a="qx" aria-label="مسح البحث" hidden>×</button></label>`:''}
     </div>
-    ${SEASONS[b.season]?`<div class="mn-season s-${esc(b.season)}"><span>${SEASONS[b.season][1]}</span><b>${SEASONS[b.season][2]}</b></div>`:''}${reorderHTML(st,ctx)}${promo}${pwaCard(st,ctx)}${loy}${pro&&b.wl&&hasTables(st)?`<button class="mn-wlb" data-a="wl"><i>${IC.clock}</i><span><b>المكان زحمة؟</b><small>سجّل في قائمة الانتظار ونبلغك أول ما تجهز طاولتك</small></span><em>سجّلني</em></button>`:''}${featH}
+    ${SEASONS[b.season]?`<div class="mn-season s-${esc(b.season)}"><span>${SEASONS[b.season][1]}</span><b>${SEASONS[b.season][2]}</b></div>`:''}${reorderHTML(st,ctx)}${promo}${pwaCard(st,ctx)}${loy}${pro&&b.wl&&wlOk(st)?`<button class="mn-wlb" data-a="wl"><i>${IC.clock}</i><span><b>المكان زحمة؟</b><small>سجّل في قائمة الانتظار ونبلغك أول ما يجي دورك</small></span><em>سجّلني</em></button>`:''}${featH}
     ${secs.length>1?`<nav class="mn-pills" aria-label="الأقسام">${secs.map((s,k)=>`<button data-a="sec" data-id="${s.id}" class="${k?'':'on'}"><i>${pill(s)}</i><span>${esc(N(s))}</span></button>`).join('')}</nav>`:''}
     ${secs.length?secs.map(s=>{const its=vis.filter(i=>i.sec===s.id);return `<section class="mn-sec" data-sec="${s.id}"><${ctx==='pub'?'h2':'div'} class="sh">${esc(N(s))} <small>${its.length}</small></${ctx==='pub'?'h2':'div'}><div class="mn-list ${st.look.layout==='grid'?'grid':''}">${its.map(it=>itemCard(it,st)).join('')}</div></section>`}).join(''):`<div class="mn-none"><b>القائمة قيد التجهيز</b>نضيف ${T.mode==='book'?'خدماتنا':'أصنافنا'} قريباً</div>`}
     <div class="mn-none" data-none hidden><b>ما لقينا نتائج</b>جرّب كلمة ثانية</div>
@@ -1674,7 +1674,7 @@ function bookSheet(ctx){const st=CTX[ctx],u=UIS[ctx],b=u.bk;if(!b)return;const i
   let body,ready;
   if(H){const out=addDays(b.d,b.n);ready=tk===true;
     body=`<p class="bkh">${IC.cal}تاريخ الوصول</p>${chips}<div class="bkn"><span>عدد الليالي</span><div class="qty"><button data-a="bkn-" aria-label="أقل">−</button><span>${b.n}</span><button data-a="bkn+" aria-label="أكثر">+</button></div></div>
-    <div class="bksum"><div><span>الوصول</span><b>${dayLbl(b.d,1)}</b></div><div><span>المغادرة</span><b>${dayLbl(out,1)}</b></div></div>
+    <div class="bksum"><div><span>الوصول</span><b>${dayLbl(b.d,1)}</b></div><div><span>المغادرة</span><b>${dayLbl(out,1)}</b></div></div><p class="note" style="margin:0;font-size:12.5px;text-align:center">الدخول من ${t12((st.biz.bk||{}).ci||'15:00')} · الخروج حتى ${t12((st.biz.bk||{}).co||'12:00')}</p>
     ${tk===undefined?'<p class="bkst">نتحقق من التوفر…</p>':tk?`<p class="bkst ok">${IC.ok}متاح لهذي التواريخ</p>`:'<p class="bkst no">محجوز في هذي التواريخ، جرّب تاريخ ثاني أو عدد ليالي أقل</p>'}`}
   else{const sl=bkSlots(st,b.d);if(b.t&&tk&&(tk[b.t]||0)>=B.cap)b.t='';ready=!!b.t&&tk!==undefined;
     body=`<p class="bkh">${IC.cal}اختر اليوم</p>${chips}<p class="bkh">${IC.clock}اختر الوقت <small>${dayLbl(b.d)}</small></p>
@@ -1958,7 +1958,8 @@ plan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',
 info:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
-const NAVG=()=>[[null,[['dash','الرئيسية','home']]],['المتابعة',[['dash-stats','الإحصائيات','stats'],['dash-reports','التقارير','plan'],['dash-orders',T().mode==='book'?'الحجوزات':'الطلبات','orders'],...(T().mode==='book'?[['dash-sched',S.biz.type==='hotel'?'جدول الإقامات':'جدول المواعيد','cal']]:[]),...(T().mode==='cart'?[['dash-pos','الكاشير','pos']]:[]),...(T().mode==='cart'&&S.biz.type!=='store'?[['dash-kitchen','شاشة المطبخ','tables']]:[]),...(hasTables(S)?[['dash-wait','قائمة الانتظار','users']]:[])]],['القائمة',[['dash-content',T().mode==='book'?'الخدمات والأسعار':S.biz.type==='store'?'المنتجات':'المنيو والعناصر','content'],...(T().mode==='cart'?[['dash-stock','المخزون والتكلفة','box']]:[]),['dash-look','المظهر والهوية','look'],['dash-qr','الباركود والرابط','qr'],...(hasTables(S)?[['dash-tables','إدارة الطاولات','tables']]:[])]],['التسويق',[['dash-ai','المساعد الذكي','spark'],['dash-loyalty','الولاء والعروض','loyalty'],['dash-apps','التكاملات','plug']]],['العملاء',[['dash-customers','العملاء','users'],['dash-reviews','تقييم العملاء','star2']]],['المالية',[['dash-books','المشتريات والحسابات','stats']]],['الإدارة',[['dash-info','الإعدادات','info'],['dash-domain','ربط الدومين','domain'],['dash-staff','الموظفين والمشرفين','users'],['dash-plan','الباقة','plan'],...(isAdmin()?[['dash-admin','إدارة المنصة','users']]:[])]]];
+const contentN=()=>({restaurant:'المنيو والأصناف',cafe:'المنيو والمشروبات',clinic:'الخدمات والأطباء',hotel:'الوحدات والخدمات',salon:'الخدمات والباقات',store:'المنتجات'})[S.biz.type]||'المنيو والعناصر';
+const NAVG=()=>[[null,[['dash','الرئيسية','home']]],['المتابعة',[['dash-stats','الإحصائيات','stats'],['dash-reports','التقارير','plan'],['dash-orders',T().mode==='book'?'الحجوزات':'الطلبات','orders'],...(T().mode==='book'?[['dash-sched',S.biz.type==='hotel'?'جدول الإقامات':'جدول المواعيد','cal']]:[]),...(T().mode==='cart'?[['dash-pos','الكاشير','pos']]:[]),...(T().mode==='cart'?[['dash-kitchen',S.biz.type==='store'?'تجهيز الطلبات':S.biz.type==='cafe'?'شاشة تحضير البار':'شاشة المطبخ','tables']]:[]),...(wlOk(S)?[['dash-wait',T().mode==='book'?'طابور الانتظار':'قائمة الانتظار','users']]:[])]],['القائمة',[['dash-content',contentN(),'content'],...(T().mode==='cart'?[['dash-stock','المخزون والتكلفة','box']]:[]),['dash-look','المظهر والهوية','look'],['dash-qr','الباركود والرابط','qr'],...(hasTables(S)?[['dash-tables','إدارة الطاولات','tables']]:[])]],['التسويق',[['dash-ai','المساعد الذكي','spark'],['dash-loyalty','الولاء والعروض','loyalty'],['dash-apps','التكاملات','plug']]],['العملاء',[['dash-customers','العملاء','users'],['dash-reviews','تقييم العملاء','star2']]],['المالية',[['dash-books','المشتريات والحسابات','stats']]],['الإدارة',[['dash-info','الإعدادات','info'],['dash-domain','ربط الدومين','domain'],['dash-staff','الموظفين والمشرفين','users'],['dash-plan','الباقة','plan'],...(isAdmin()?[['dash-admin','إدارة المنصة','users']]:[])]]];
 const link=()=>`${location.origin}${location.pathname}?m=${encodeURIComponent(S.biz.slug)}`;
 function sidebar(page){
   if(!S){$('#sb').innerHTML=`<a class="mark" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 37V18a13 13 0 0 1 26 0v19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 37V22a6 6 0 0 1 12 0v15z" fill="#c2a06a"/></svg>وِفادة</a><div class="biz"><b>مالك المنصة</b><span>${esc(ME||'')}</span></div><a href="#dash-admin" class="on">${ic('users')}إدارة المنصة</a><a href="#start">${ic('plus')}أنشئ واجهة لنشاطك</a><div class="ft"><div class="acct"><span>${esc(ME||'')}</span><button data-d="logout">تسجيل خروج</button></div></div>`;return}
@@ -2022,7 +2023,7 @@ function pHome(){
 let q='';
 function pContent(){
   const f=q.trim();
-  return topbar('المنيو والعناصر',`<button class="btn gh sm" data-d="import">استيراد</button><button class="btn gh sm" data-d="sec-new">${ic('plus')}قسم</button><button class="btn sm gd" data-d="item-new">${ic('plus')}${T().word}</button>`)+`<div class="withpv"><div style="display:grid;gap:16px;min-width:0">
+  return topbar(contentN(),`<button class="btn gh sm" data-d="import">استيراد</button><button class="btn gh sm" data-d="sec-new">${ic('plus')}قسم</button><button class="btn sm gd" data-d="item-new">${ic('plus')}${T().word}</button>`)+`<div class="withpv"><div style="display:grid;gap:16px;min-width:0">
   <div class="pnl" style="padding:12px 16px"><input class="in" id="q" placeholder="ابحث باسم العنصر..." value="${esc(q)}" aria-label="بحث"></div>
   ${S.secs.map((s,si)=>{const its=S.items.filter(i=>i.sec===s.id&&(!f||i.name.includes(f)));if(f&&!its.length)return'';
     return `<section class="secp"><header><h3>${esc(s.name)}</h3><span>${nAr(S.items.filter(i=>i.sec===s.id).length,'عنصر واحد','عنصرين','عناصر','عنصر')}</span>
@@ -2134,6 +2135,7 @@ function pPlan(){
 }
 function bkSettings(b){const B=bkOf(S),H=isHotel(S),sc=b.sched&&b.sched.auto;
   return `<div class="brbox"><div class="lr"><div><b>${H?'تقويم الحجوزات':'جدول المواعيد'}</b><span>${H?'العميل يختار تاريخ الوصول وعدد الليالي، ونمنع الحجز إذا امتلأت الغرف. عدد الغرف من كل نوع تحدده من محرر الغرفة.':'العميل يشوف الأوقات المتاحة فقط ويختار منها، والموعد المحجوز يختفي تلقائياً عشان ما يصير تعارض.'}</span></div></div>
+  ${H?`<div class="g2"><label class="f">وقت تسجيل الدخول<input class="in" type="time" data-bk="ci" value="${esc((b.bk||{}).ci||'15:00')}"></label><label class="f">وقت تسجيل الخروج<input class="in" type="time" data-bk="co" value="${esc((b.bk||{}).co||'12:00')}"></label></div>`:''}
   ${H?'':sc?`<p class="note" style="margin:0">المواعيد تنعرض حسب <a href="#dash-info" data-jump="s-hours">أوقات العمل التلقائية</a> اللي حددتها.</p>`:`<div class="g2"><label class="f">تبدأ المواعيد من<input class="in" type="time" data-bk="from" value="${esc(B.from)}"></label><label class="f">آخر موعد ينتهي الساعة<input class="in" type="time" data-bk="to" value="${esc(B.to)}"></label></div>
   <div class="f" style="font-weight:600;font-size:14px">أيام الإجازة<div class="ckb">${DAYN.map((n,k)=>`<label><input type="checkbox" data-d="bkoff" data-k="${k}" ${B.off.includes(k)?'checked':''}> ${n}</label>`).join('')}</div></div>`}
   ${H?'':`<div class="g2"><label class="f">مدة الموعد<select class="in" data-bk="step">${BK_STEPS.map(v=>`<option value="${v}" ${B.step===v?'selected':''}>${v<60?v+' دقيقة':v===60?'ساعة':v===90?'ساعة ونص':'ساعتين'}</option>`).join('')}</select></label><label class="f">كم عميل في نفس الوقت<small>عدد الأطباء أو الكراسي</small><input class="in" type="number" min="1" max="20" inputmode="numeric" data-bk="cap" value="${B.cap}"></label></div>`}
@@ -2207,8 +2209,8 @@ function pInfo(){
 
 /* ---------- STAFF ---------- */
 let STAFF=null; // {uid, role, name} when signed in as staff of another store
-const ROLE_N={orders:'موظف طلبات',manager:'مشرف'};
-const STAFF_PAGES={orders:['dash-orders','dash-customers','dash-qr'],manager:Object.keys({'dash':1,'dash-stats':1,'dash-reports':1,'dash-orders':1,'dash-content':1,'dash-look':1,'dash-qr':1,'dash-tables':1,'dash-loyalty':1,'dash-customers':1,'dash-reviews':1})};
+const ROLE_N={orders:'كاشير وموظف طلبات',manager:'مشرف'};
+const STAFF_PAGES={orders:['dash-orders','dash-pos','dash-kitchen','dash-sched','dash-wait','dash-customers','dash-qr'],manager:Object.keys({'dash':1,'dash-stats':1,'dash-reports':1,'dash-orders':1,'dash-pos':1,'dash-kitchen':1,'dash-sched':1,'dash-wait':1,'dash-content':1,'dash-stock':1,'dash-books':1,'dash-look':1,'dash-qr':1,'dash-tables':1,'dash-ai':1,'dash-loyalty':1,'dash-customers':1,'dash-reviews':1})};
 const staffMax=p=>p==='gold'?10:(p==='pro'||p==='trial')?3:0;
 const canSee=pg=>!STAFF||pg==='dash-account'||pg==='dash-help'||STAFF_PAGES[STAFF.role].includes(pg);
 async function staffLookup(u){if(!u||!u.email||!u.emailVerified)return null;try{const d=await FB.fs.getDoc(fsd('staffIdx',u.email.toLowerCase()));if(!d.exists())return null;const x=d.data();if(!x.uid||!ROLE_N[x.role])return null;return{uid:x.uid,role:x.role,name:x.name||''}}catch(e){return null}}
@@ -2219,7 +2221,7 @@ function pStaff(){
   return topbar('الموظفين والمشرفين')+`<div class="two"><div class="pnl"><h3>أضف موظف</h3>
   <p class="note">الموظف يدخل لوحتك بحسابه هو، بدون ما تعطيه كلمة مرورك. تقدر تشيله في أي وقت.</p>
   <form id="stF" class="form"><label class="f">بريد الموظف<input class="in" id="stE" type="email" dir="ltr" placeholder="name@gmail.com" required></label>
-  <label class="f">الصلاحية<select class="in" id="stR"><option value="orders">موظف طلبات · يشوف الطلبات ويغيّر حالتها فقط</option><option value="manager">مشرف · يعدّل المنيو والمظهر والعروض والطلبات</option></select></label>
+  <label class="f">الصلاحية<select class="in" id="stR"><option value="orders">كاشير وموظف طلبات · الطلبات والكاشير وشاشة المطبخ فقط</option><option value="manager">مشرف · كل شيء ما عدا الإعدادات والباقة والموظفين</option></select></label>
   <button class="btn" ${L.length>=max&&!S.demo?'disabled':''}>إضافة</button><p class="note">${L.length} من ${S.demo?3:max} موظفين في باقتك.</p></form></div>
   <div class="pnl"><h3>فريقك</h3>${L.length?`<div class="rows">${L.map(x=>`<div class="rw"><div class="n"><b dir="ltr" style="text-align:right">${esc(x.e)}</b><span>${ROLE_N[x.r]||x.r}</span></div><button class="btn sm dn" data-d="st-del" data-id="${esc(x.e)}">إزالة</button></div>`).join('')}</div>`:'<div class="empty">ما أضفت موظفين بعد</div>'}
   <div class="howto"><b>كيف يدخل الموظف؟</b><ol><li>يفتح رابط المنصة ويضغط «تسجيل الدخول».</li><li>يختار «المتابعة بحساب Google» بنفس البريد اللي أضفته هنا.</li><li>تفتح له لوحتك مباشرة بالصلاحية اللي اخترتها.</li></ol></div></div></div>`;
@@ -2346,6 +2348,8 @@ async function phHash(ph){const d=await crypto.subtle.digest('SHA-256',new TextE
 async function loySync(ph){if(SRC!=='fb'||!FB||!UID||!S||!loyOf(S).on)return;ph=normPh(ph);if(!ph)return;try{const b=loyBal(S,ph);await FB.fs.setDoc(fsd('stores',UID,'loy',await phHash(ph)),{k:b.k,v:b.v,g:b.goal,at:Date.now()})}catch(e){}}
 const stars=(r,cls='')=>`<span class="stars ${cls}" aria-label="${r} من 5">${[1,2,3,4,5].map(k=>`<i class="${k<=Math.round(r)?'f':''}">★</i>`).join('')}</span>`;
 const dDate=t=>new Date(t).toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long'});
+function t12(v){const [h,m]=String(v||'').split(':').map(Number);if(isNaN(h))return v;return `${h%12||12}${m?':'+String(m).padStart(2,'0'):''} ${h<12?'ص':'م'}`}
+function wlOk(st){return hasTables(st)||['clinic','salon'].includes(st.biz.type)}
 function hasTables(st){const T=TYPES[st.biz.type];return T.mode==='cart'&&/^في/.test((T.ot||[])[0]||'')}
 function tLink(t){return link()+'&t='+encodeURIComponent(t.n)}
 
@@ -2357,7 +2361,7 @@ function pAccount(){const u=SRC==='fb'&&FB&&FB.auth.currentUser,g=u&&u.providerD
   </div>
   <div class="pnl"><h3>اشتراكك</h3><p class="note">${STAFF?'الاشتراك يديره صاحب النشاط.':S.demo?'هذا حساب للتجربة.':`باقتك: <b>${({trial:'تجربة مجانية',basic:'الأساسية',pro:'الاحترافية',gold:'الذهبية',expired:'منتهية'})[myPlan()]||myPlan()}</b>${daysLeft(SUB,S)>0?` · باقي ${nAr(daysLeft(SUB,S),'يوم','يومين','أيام','يوماً')}`:''}`}</p>${STAFF?'':'<a class="btn gh sm" href="#dash-plan">إدارة الاشتراك</a>'}</div>
   <div class="pnl"><h3>الخصوصية والأمان</h3><p class="note">بياناتك وبيانات عملائك خاصة بنشاطك، وما نشاركها مع أحد. والموظفين يدخلون لوحتك بحساباتهم الخاصة بدون كلمة مرورك.</p><div><button class="btn dn" data-d="logout">تسجيل خروج</button></div></div>`}
-function pHelp(){const G=[['ابدأ في 5 دقائق',['أضف شعارك وغلافك من «المظهر والهوية».','أضف أقسامك وأصنافك، أو استوردها من إكسل من «المنيو والعناصر».','حط رقم واتساب الطلبات من «الإعدادات».','اطبع الباركود من «الباركود والرابط» وحط الرابط في حساباتك.']],['الطلبات',['كل طلب يوصلك على واتساب وينحفظ في «الطلبات» بحالته.','خل اللوحة مفتوحة عشان يجيك تنبيه صوتي، وفعّل إشعارات المتصفح.','اطبع الطلب من أيقونة الطباعة في بطاقته.']],['التوصيل',['حدد رسوم التوصيل والحد الأدنى، أو أضف مناطق برسوم مختلفة من «الإعدادات».','تقدر تقفل أي طريقة طلب ما تبغاها، أو تخلي الواجهة عرض فقط.']],['التسويق',['أكواد الخصم والعرض الخاص وبطاقة الأختام من «الولاء والعروض».','اربط تحليلات قوقل وبكسل سناب وتيك توك وميتا من «التكاملات»، ووصّل طلباتك لنظامك أو لشيت قوقل.']]];
+function pHelp(){const G=[['ابدأ في 5 دقائق',['أضف شعارك وغلافك من «المظهر والهوية».','أضف أقسامك وأصنافك، أو استوردها من إكسل من «'+contentN()+'».','حط رقم واتساب الطلبات من «الإعدادات».','اطبع الباركود من «الباركود والرابط» وحط الرابط في حساباتك.']],['الطلبات',['كل طلب يوصلك على واتساب وينحفظ في «الطلبات» بحالته.','خل اللوحة مفتوحة عشان يجيك تنبيه صوتي، وفعّل إشعارات المتصفح.','اطبع الطلب من أيقونة الطباعة في بطاقته.']],['التوصيل',['حدد رسوم التوصيل والحد الأدنى، أو أضف مناطق برسوم مختلفة من «الإعدادات».','تقدر تقفل أي طريقة طلب ما تبغاها، أو تخلي الواجهة عرض فقط.']],['التسويق',['أكواد الخصم والعرض الخاص وبطاقة الأختام من «الولاء والعروض».','اربط تحليلات قوقل وبكسل سناب وتيك توك وميتا من «التكاملات»، ووصّل طلباتك لنظامك أو لشيت قوقل.']]];
   return topbar('مركز المساعدة')+`<div class="hlp">${G.map(([t,l])=>`<div class="pnl"><h3>${t}</h3><ol>${l.map(x=>`<li>${x}</li>`).join('')}</ol></div>`).join('')}</div>
   <div class="pnl" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h3>ما لقيت جوابك؟</h3><p class="note">فريق وِفادة يرد عليك على واتساب في نفس اليوم.</p></div><a class="btn" href="https://wa.me/${SALES_WA}?text=${encodeURIComponent('السلام عليكم، أحتاج مساعدة في وِفادة: '+(S.biz.slug||''))}" target="_blank" rel="noopener">تواصل مع الدعم</a></div>`}
 function pReports(){
@@ -2520,30 +2524,30 @@ function waitList(){if(SRC==='fb'){if(!WAIT_UNSUB&&FB&&UID){try{WAIT_UNSUB=FB.fs
 function waitSet(w,st){w.st=st;if(SRC==='fb'&&FB&&UID){FB.fs.updateDoc(fsd('stores',UID,'wait',w.id),{st}).catch(()=>{});FB.fs.updateDoc(fsd('stores',UID,'wq',w.id),{st}).catch(()=>{})}else save()}
 function pWait(){if(!isPro(myPlan()))return topbar('قائمة الانتظار')+proLock('قائمة الانتظار الرقمية');
   const b=S.biz,l=waitList(),act=l.filter(w=>['wait','call'].includes(w.st)),done=l.filter(w=>w.st==='seat'),avg=done.length?Math.round(done.reduce((a,w)=>a+((w.ts||w.at)-w.at),0)/done.length/60000):0,wl=link()+'&w=1';
-  return topbar('قائمة الانتظار')+`<div class="pnl"><div class="lr"><div><h3>قائمة انتظار رقمية</h3><span>بدل الورقة والقلم: العميل يمسح الباركود عند الباب ويسجّل اسمه وعدد الأشخاص، ويشوف دوره على جواله. لما تفضى طاولة تضغط «نادِه» ويوصله تنبيه فوري. ويقدر يتصفح المنيو وهو ينتظر.</span></div><label class="sw"><input type="checkbox" data-d="wl-on" ${b.wl?'checked':''} aria-label="تفعيل قائمة الانتظار"><span></span></label></div>
+  return topbar('قائمة الانتظار')+`<div class="pnl"><div class="lr"><div><h3>قائمة انتظار رقمية</h3><span>بدل الورقة والقلم: العميل يمسح الباركود عند الباب ويسجّل اسمه وعدد الأشخاص، ويشوف دوره على جواله. لما يجي دوره تضغط «نادِه» ويوصله تنبيه فوري. ويقدر يتصفح المنيو وهو ينتظر.</span></div><label class="sw"><input type="checkbox" data-d="wl-on" ${b.wl?'checked':''} aria-label="تفعيل قائمة الانتظار"><span></span></label></div>
   ${b.wl?`<div class="linkbox"><code>${esc(wl)}</code><button class="btn sm" data-d="wl-copy">${ic('copy')}انسخ الرابط</button><a class="btn sm gh" href="#dash-qr">اطبعه كباركود</a></div>`:''}</div>
   ${b.wl?`<div class="kp"><div class="pnl"><span>ينتظرون الحين</span><b>${act.length}</b><em>${act.reduce((a,w)=>a+(+w.p||0),0)} شخص</em></div><div class="pnl"><span>جلسوا اليوم</span><b>${done.length}</b><em>من ${l.length} سجّلوا</em></div><div class="pnl"><span>متوسط الانتظار</span><b>${avg} <small style="font-size:14px">دقيقة</small></b><em>اليوم</em></div></div>
   <div class="pnl"><div class="ph"><h3>الدور</h3><button class="btn sm gh" data-d="wl-add">${ic('plus')}أضف عميل يدوياً</button></div>
   ${act.length?act.map((w,i)=>`<div class="wlr ${w.st}"><i>${w.no}</i><div><b>${esc(w.nm||'عميل')}</b><span>${w.p} ${+w.p>10||+w.p<3?'شخص':'أشخاص'} · ينتظر من ${Math.max(0,Math.round((Date.now()-w.at)/60000))} دقيقة${w.st==='call'?' · <strong>تم النداء</strong>':''}</span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap">${w.st==='wait'?`<button class="btn sm" data-d="wl-call" data-id="${w.id}">نادِه</button>`:`<button class="btn sm" data-d="wl-seat" data-id="${w.id}">جلس ✓</button>`}${w.ph?`<a class="btn sm gh" href="https://wa.me/${esc(waNum(w.ph))}?text=${encodeURIComponent(`هلا ${(w.nm||'').split(' ')[0]}، طاولتك جاهزة في ${b.name} 🌟 تفضّل للاستقبال.`)}" target="_blank" rel="noopener">واتساب</a>`:''}<button class="btn sm gh dn" data-d="wl-cancel" data-id="${w.id}">إلغاء</button></div></div>`).join('')
+    <div class="row" style="gap:6px;flex-wrap:wrap">${w.st==='wait'?`<button class="btn sm" data-d="wl-call" data-id="${w.id}">نادِه</button>`:`<button class="btn sm" data-d="wl-seat" data-id="${w.id}">جلس ✓</button>`}${w.ph?`<a class="btn sm gh" href="https://wa.me/${esc(waNum(w.ph))}?text=${encodeURIComponent(`هلا ${(w.nm||'').split(' ')[0]}، جاء دورك في ${b.name} 🌟 تفضّل للاستقبال.`)}" target="_blank" rel="noopener">واتساب</a>`:''}<button class="btn sm gh dn" data-d="wl-cancel" data-id="${w.id}">إلغاء</button></div></div>`).join('')
   :`<div class="empty"><b>ما فيه أحد ينتظر</b><span>أول ما يسجّل عميل يطلع هنا مع صوت تنبيه.</span></div>`}</div>`:''}`}
 /* public waitlist */
 const wlKey=st=>'wf-wl-'+(st.biz.slug||'x');
 let WL_UNSUB=null;
 function wlSheet(ctx){const st=CTX[ctx],u=UIS[ctx],w=u.wl,cm=custMem();
-  if(!w){sheet(ctx,`<div class="bdy" data-wl><div class="row" style="justify-content:space-between"><h4>قائمة الانتظار</h4><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div><p class="ds">سجّل اسمك ونبلغك أول ما تجهز طاولتك. وتقدر تتصفح المنيو وأنت تنتظر.</p>
+  if(!w){sheet(ctx,`<div class="bdy" data-wl><div class="row" style="justify-content:space-between"><h4>قائمة الانتظار</h4><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div><p class="ds">سجّل اسمك ونبلغك أول ما يجي دورك. وتقدر تتصفح المنيو وأنت تنتظر.</p>
     <div class="cust"><input data-f="nm" placeholder="اسمك" value="${esc(u.nm||cm.nm||'')}" maxlength="40" aria-label="اسمك"><input data-f="ph" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(u.ph||cm.ph||'')}" maxlength="15" aria-label="رقم جوالك"></div>
     <div class="bkn"><span>عدد الأشخاص</span><div class="qty"><button data-a="wlp-" aria-label="أقل">−</button><span>${u.wlp||2}</span><button data-a="wlp+" aria-label="أكثر">+</button></div></div>
     <button class="mn-add" style="justify-content:center" data-a="wljoin">سجّلني في الدور</button></div>`);return}
   const called=w.st==='call',gone=['seat','cancel'].includes(w.st);
   sheet(ctx,`<div class="bdy trk ${called?'rdy':''}" data-wl><div class="row" style="justify-content:space-between"><h4>قائمة الانتظار</h4><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div>
     <div class="trn"><span>رقم دورك</span><b>${w.no?'#'+w.no:'…'}</b></div>
-    <div class="trm"><b>${called?'طاولتك جاهزة! تفضّل':w.st==='seat'?'أهلاً وسهلاً':w.st==='cancel'?'انلغى تسجيلك':w.ahead===0?'أنت التالي':'بانتظار دورك'}</b><span>${called?'توجّه للاستقبال الحين':gone?'':w.ahead===undefined?'نحسب دورك…':w.ahead===0?'استعد، أنت أول واحد في الدور':`قبلك ${w.ahead===1?'شخص واحد':w.ahead===2?'شخصين':w.ahead<=10?w.ahead+' أشخاص':w.ahead+' شخص'}`}</span></div>
+    <div class="trm"><b>${called?'جاء دورك! تفضّل':w.st==='seat'?'أهلاً وسهلاً':w.st==='cancel'?'انلغى تسجيلك':w.ahead===0?'أنت التالي':'بانتظار دورك'}</b><span>${called?'توجّه للاستقبال الحين':gone?'':w.ahead===undefined?'نحسب دورك…':w.ahead===0?'استعد، أنت أول واحد في الدور':`قبلك ${w.ahead===1?'شخص واحد':w.ahead===2?'شخصين':w.ahead<=10?w.ahead+' أشخاص':w.ahead+' شخص'}`}</span></div>
     ${gone?`<button class="mn-add" style="justify-content:center" data-a="wlend">تمام</button>`:`${called?'':`<p class="note" style="margin:0;font-size:12px;text-align:center">خلّ الصفحة مفتوحة، ونبهك بصوت واهتزاز لما يجي دورك. تقدر تتصفح المنيو الحين.</p>`}<button class="mn-add" style="justify-content:center;background:transparent;color:var(--acc);border:1px solid var(--acc)" data-a="close">تصفّح المنيو</button>`}</div>`)}
 function wlChip(ctx){const m=mnEl(ctx);if(!m)return;let c=$('.trc.wl',m);const w=UIS[ctx]&&UIS[ctx].wl;if(!w||['seat','cancel'].includes(w.st)){if(c)c.remove();return}
-  if(!c){c=document.createElement('button');c.className='trc wl';c.dataset.a='wl';m.appendChild(c)}c.classList.toggle('rdy',w.st==='call');c.innerHTML=`<i></i><span>دورك ${w.no?'#'+w.no:''}</span><b>${w.st==='call'?'طاولتك جاهزة!':w.ahead===0?'أنت التالي':w.ahead!==undefined?'قبلك '+w.ahead:'بالانتظار'}</b>`}
+  if(!c){c=document.createElement('button');c.className='trc wl';c.dataset.a='wl';m.appendChild(c)}c.classList.toggle('rdy',w.st==='call');c.innerHTML=`<i></i><span>دورك ${w.no?'#'+w.no:''}</span><b>${w.st==='call'?'جاء دورك!':w.ahead===0?'أنت التالي':w.ahead!==undefined?'قبلك '+w.ahead:'بالانتظار'}</b>`}
 function wlListen(ctx){const st=CTX[ctx],w=UIS[ctx].wl;if(!w)return;if(WL_UNSUB){try{WL_UNSUB()}catch(e){}WL_UNSUB=null}const target=bkTarget(ctx);
-  const apply=(nst,ahead)=>{const prev=w.st;if(nst)w.st=nst;if(ahead!==undefined)w.ahead=ahead;try{localStorage.setItem(wlKey(st),JSON.stringify(w))}catch(e){}if(prev!==w.st&&w.st==='call'){beep();setTimeout(beep,700);setTimeout(beep,1400);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,800])}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('طاولتك جاهزة ✅',{body:st.biz.name+' · تفضّل للاستقبال',tag:'wf-wl'})}catch(e){}}
+  const apply=(nst,ahead)=>{const prev=w.st;if(nst)w.st=nst;if(ahead!==undefined)w.ahead=ahead;try{localStorage.setItem(wlKey(st),JSON.stringify(w))}catch(e){}if(prev!==w.st&&w.st==='call'){beep();setTimeout(beep,700);setTimeout(beep,1400);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,800])}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('جاء دورك ✅',{body:st.biz.name+' · تفضّل للاستقبال',tag:'wf-wl'})}catch(e){}}
     const m=mnEl(ctx),s=m&&$('.mn-sheet',m);if(s&&!s.hidden&&$('[data-wl]',s))wlSheet(ctx);wlChip(ctx)};
   if(target&&FB&&FB.fs.onSnapshot){try{WL_UNSUB=FB.fs.onSnapshot(FB.fs.query(fsc('stores',target,'wq'),FB.fs.where('at','>=',dayStart())),q=>{let mine=null;const l=[];q.forEach(d=>{const x={id:d.id,...d.data()};l.push(x);if(d.id===w.id)mine=x});const ahead=l.filter(x=>x.st==='wait'&&x.at<w.at).length;apply(mine?mine.st:null,ahead)},()=>{})}catch(e){}}
   else if(ctx==='live'){const tick=()=>{const me=(S.wait||[]).find(x=>x.id===w.id);if(me){const ahead=(S.wait||[]).filter(x=>x.st==='wait'&&x.at<me.at).length;apply(me.st,ahead)}if(UIS[ctx].wl===w&&!['seat','cancel'].includes(w.st))setTimeout(tick,2000)};tick()}}
@@ -3068,7 +3072,7 @@ function itemExtra(){const r={};const num=v=>+String(v).replace(/[٠-٩]/g,d=>'�
   const z=$('#f-z');if(z){r.sizes=z.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const m=l.match(/^(.*?)\s*[-–:]\s*([\d.٠-٩]+)\s*$/);return m?{n:m[1].trim().slice(0,30),p:num(m[2])}:null}).filter(x=>x&&x.n);
     const l=$('#f-cl').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>x.slice(0,30));r.ch=l.length?{t:$('#f-ct').value.trim().slice(0,30),m:Math.max(1,Math.min(10,num($('#f-cm').value)||1)),l}:null;r.prep=$('#f-pt').value.trim().replace(/[^\d٠-٩-]/g,'').slice(0,7)}
   const bc=$('#f-bc');if(bc)r.bc=bc.value.trim().replace(/\s/g,'').slice(0,40);
-  const un=$('#f-un');if(un)r.units=Math.max(1,Math.min(200,num(un.value)||1));
+  const un=$('#f-un');if(un)r.units=Math.max(1,Math.min(200,num(un.value)||1));const pr=$('#f-pr');if(pr)r.pr=pr.value.trim().slice(0,40);const mg=$('#f-mg');if(mg)r.mg=Math.max(0,Math.min(20,num(mg.value)||0));
   if($('#f-sl')){r.alg=$$('#itf .alg:checked').map(x=>x.value);r.caf=String(num($('#f-cf').value)||'');r.salt=$('#f-sl').checked}return r}
 function itemForm(it,secId){
   if(!S.secs.length){S.secs.push({id:uid(),name:'القائمة'});save()}
@@ -3085,6 +3089,8 @@ function itemForm(it,secId){
   ${t.mode==='cart'?`<label class="f">الإضافات الاختيارية<small>${isPro(myPlan())?'كل إضافة في سطر: الاسم - السعر. مثال: جبن إضافي - 3':'من مزايا الباقة الاحترافية'}</small><textarea class="in optx" id="f-x" rows="3" maxlength="600" placeholder="جبن إضافي - 3
 صوص حار - 0" ${isPro(myPlan())?'':'disabled'}>${esc((it.opts||[]).map(o=>o.n+' - '+(o.p||0)).join('\n'))}</textarea></label>`:''}
   ${t.mode==='cart'&&goldOk()?`<label class="f">الباركود (اختياري)<small>للبيع السريع من الكاشير بماسح الباركود</small><input class="in" id="f-bc" dir="ltr" inputmode="numeric" value="${esc(it.bc||'')}" maxlength="40"></label>`:''}
+  ${['clinic','salon'].includes(S.biz.type)?`<label class="f">${S.biz.type==='clinic'?'اسم الطبيب':'اسم المختص'} (اختياري)<small>يظهر للعميل تحت اسم الخدمة</small><input class="in" id="f-pr" maxlength="40" value="${esc(it.pr||'')}" placeholder="${S.biz.type==='clinic'?'مثال: د. خالد العتيبي':'مثال: أبو فهد'}"></label>`:''}
+  ${S.biz.type==='hotel'?`<label class="f">الحد الأقصى للضيوف<input class="in" id="f-mg" type="number" min="1" max="20" inputmode="numeric" value="${esc(it.mg||'')}" placeholder="مثال: 2"></label>`:''}
   ${S.biz.type==='hotel'?`<label class="f">عدد الغرف المتاحة من هذا النوع<small>مثلاً عندك 5 غرف ديلوكس: اكتب 5. إذا انحجزت كلها في تاريخ معيّن، يختفي الحجز لهذا التاريخ.</small><input class="in" id="f-un" type="number" min="1" max="200" inputmode="numeric" value="${esc(it.units||1)}"></label>`:''}
   ${t.mode==='cart'?`<details class="more" ${(it.sizes||[]).length||it.ch?'open':''}><summary>أحجام وخيارات</summary>
   <label class="f">الأحجام بأسعار مختلفة<small>اختياري. كل حجم في سطر: الاسم - السعر. إذا عبيتها تصير هي الأسعار بدل السعر الأساسي.</small><textarea class="in optx" id="f-z" rows="3" maxlength="400" placeholder="صغير - 12&#10;وسط - 15&#10;كبير - 18">${esc((it.sizes||[]).map(z=>z.n+' - '+z.p).join('\n'))}</textarea></label>
@@ -3362,7 +3368,7 @@ $('#v-dash').addEventListener('input',e=>{
   if(t.dataset.b){let v=t.value;if(t.dataset.b==='slug')v=v.toLowerCase().replace(/[^a-z0-9-]/g,'');if(t.dataset.b==='whats')v=waNum(v);S.biz[t.dataset.b]=v;save();sidebar(curPage);return}
   const d=t.dataset.d;
   if(d==='acc-pick'){S.look.acc=t.value;persist();return}
-  if(t.dataset.bk){const B=S.biz.bk=S.biz.bk||{},k=t.dataset.bk;B[k]=['from','to'].includes(k)?t.value:+t.value;save();return}
+  if(t.dataset.bk){const B=S.biz.bk=S.biz.bk||{},k=t.dataset.bk;B[k]=['from','to','ci','co'].includes(k)?t.value:+t.value;save();return}
   if(d==='pos-disc'){posState().disc=Math.max(0,+t.value||0);return}
   if(d==='cm-msg'){campState().msg=t.value.slice(0,600);return}
   if(d==='ai-note'){aiState().note=t.value.slice(0,300);return}
@@ -3465,10 +3471,12 @@ function route(){
   if(!READY)return;document.documentElement.classList.remove('boot');
   let h=(location.hash||'#home').slice(1)||'home';
   const views={home:'v-home',start:'v-start',menu:'v-menu',login:'v-login',demo:'v-demo'};
+  if(!views[h]&&!PAGES[h]&&/^dash/.test(h)&&ME){location.hash='dash';return}
   let v=views[h]||(PAGES[h]?'v-dash':'v-home');
   if((v==='v-dash'||v==='v-menu'||v==='v-start')&&!ME){AFTER=PAGES[h]?h:'dash';WANT_UP=v==='v-start';location.hash='login';return}
   if((v==='v-dash'||v==='v-menu')&&!S){if(isAdmin()){if(h!=='dash-admin'){location.hash='dash-admin';return}}else{location.hash='start';return}}
   if(v==='v-dash'&&STAFF&&!canSee(h)){location.hash=STAFF_PAGES[STAFF.role][0];return}
+  if(v==='v-dash'&&S&&h!=='dash'&&!['dash-account','dash-help','dash-admin'].includes(h)&&!NAVG().some(g=>g[1].some(x=>x[0]===h))){location.hash='dash';return}
   if(v==='v-start'&&STAFF){location.hash=STAFF_PAGES[STAFF.role][0];return}
   if(v==='v-login'&&ME&&!S&&isAdmin()){location.hash='dash-admin';return}if((v==='v-login'||v==='v-start')&&ME&&S){location.hash=STAFF?STAFF_PAGES[STAFF.role][0]:AFTER&&PAGES[AFTER]?AFTER:'dash';return}
   $$('body>div[id^="v-"]').forEach(x=>x.hidden=x.id!==v);

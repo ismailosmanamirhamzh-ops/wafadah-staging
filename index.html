@@ -327,6 +327,7 @@ textarea.in{min-height:96px;resize:vertical}
 .mn-list.grid{gap:12px;padding-top:6px}
 .mi .tx{gap:5px;min-width:0}
 .mi b{font:700 17px/1.35 "Amiri",serif;color:var(--m-ink)}
+.mi.so{opacity:.62}.mi.so .plus{display:none}.mi.so .th{filter:grayscale(.85)}.mi .sot{display:inline-block;font:700 11.5px/1 'IBM Plex Sans Arabic',sans-serif;padding:5px 9px;border-radius:999px;background:#f6e4e4;color:#9b1c2c;white-space:nowrap}.mi .sot.lw{background:#fbf0dc;color:#8a5a12}
 .mi .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .mi .ds{font-size:12px;line-height:1.6}
 .mi .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -592,6 +593,8 @@ textarea.in{min-height:96px;resize:vertical}
 .bill{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:var(--card);margin-bottom:24px}
 .bill button{border:0;background:none;border-radius:99px;padding:8px 18px;cursor:pointer;font-weight:600;color:var(--mut);min-height:40px}
 .bill button[aria-pressed=true]{background:var(--plb);color:#fff}
+.psec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}.psec span{font-weight:700;color:var(--ink);font-size:14.5px;margin-inline-end:4px}.psec button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:40px;cursor:pointer;font:600 14px/1.2 inherit;color:var(--ink)}.psec button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--card));color:var(--pl);box-shadow:0 0 0 1px var(--gold) inset}
+@media(max-width:600px){.psec{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:2px 4px}.psec::-webkit-scrollbar{display:none}.psec button{white-space:nowrap;flex:none}.psec span{white-space:nowrap;flex:none}}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;max-width:1060px}
 @media(max-width:900px){.plans{grid-template-columns:1fr;max-width:480px}}
 @media(max-width:560px){.plans{grid-template-columns:1fr}}
@@ -820,6 +823,7 @@ footer.site a{color:#dbe6df}
 <section class="band sand" id="pricing" style="padding-top:clamp(40px,6vw,80px)">
   <div class="wrap">
     <div class="sh"><p class="kick">الأسعار</p><h2>ثلاث باقات، واضحة من أول نظرة</h2><p>الأساسية والاحترافية تبدأ بتجربة مجانية 14 يوم بكامل المزايا، وتقدر تلغي في أي وقت.</p></div>
+    <div class="psec" role="group" aria-label="نوع النشاط"><span>اختر نشاطك:</span><button data-psec="food" aria-pressed="true">مطاعم وكافيهات</button><button data-psec="book" aria-pressed="false">عيادات وصالونات</button><button data-psec="hotel" aria-pressed="false">فنادق وشقق</button><button data-psec="store" aria-pressed="false">متاجر</button></div>
     <div class="bill" role="group" aria-label="مدة الدفع"><button data-bill="y" aria-pressed="true">سنوي · شهرين مجاناً</button><button data-bill="m" aria-pressed="false">شهري</button></div>
     <div class="plans" id="plansHome"></div>
     <p class="note" style="margin-top:14px">أسعار الإطلاق لفترة محدودة، وكل الأسعار شاملة ضريبة القيمة المضافة.</p>
@@ -1411,6 +1415,7 @@ async function loadStore(uid){
 let saveT=null,saving=Promise.resolve();
 function save(){
   if(!S)return;if(STAFF&&STAFF.role==='orders'){if(SRC==='fb'&&FB&&UID){if(S._pd){S._pd=0;FB.fs.setDoc(fsd('stores',UID,'priv','main'),{audit:(S.audit||[]).slice(0,400),mpin:S._mpin||''}).catch(()=>{})}clearTimeout(saveT);saveT=setTimeout(()=>{const pv={};PRIVK.forEach(k=>{if(S[k]!==undefined)pv[k]=S[k]});FB.fs.setDoc(fsd('stores',UID,'priv','data'),{d:JSON.parse(JSON.stringify(pv)),updated:Date.now()}).catch(()=>{})},800)}return}
+  syncStock();
   if(SRC==='local'){if(!ME||!ACC[ME])return;ACC[ME].state=S;persistAcc();return}
   clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(cloudSave).catch(e=>toast('تعذر الحفظ، تأكد من الاتصال بالإنترنت'))},500);
 }
@@ -1454,7 +1459,7 @@ function printOrder(o){const w=window.open('','_blank','width=380,height=640');i
 function beep(){try{const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());[0,.18].forEach((d,i)=>{const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.value=i?1046:784;g.gain.setValueAtTime(.0001,A.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,A.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+d+.25);o.connect(g).connect(A.destination);o.start(A.currentTime+d);o.stop(A.currentTime+d+.3)})}catch(e){}}
 function liveOrders(uid){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=null}if(SRC!=='fb'||!FB||!uid||!FB.fs.onSnapshot)return;const since=Date.now();
   try{LIVE_UNSUB=FB.fs.onSnapshot(FB.fs.query(fsc('stores',uid,'orders'),FB.fs.where('at','>',since-12*36e5)),q=>{let add=0;q.docChanges().forEach(c=>{if(c.type==='modified'&&S){const o=S.orders.find(x=>x.id===c.doc.id),d=c.doc.data();if(o&&d.ar&&!o.ar){o.ar=d.ar;arrNote(o);try{if(/^#dash(-orders|-kitchen|-pos)?$/.test(location.hash))rerender()}catch(e){}}if(o&&o.st!==d.st){o.st=d.st;if(d.cx){o.cx=true;beep();toast(`العميل ألغى طلب #${o.no}`);try{if(/^#dash(-orders|-kitchen)?$/.test(location.hash))rerender()}catch(e){}}}return}if(c.type!=='added'||!S)return;if(S.orders.some(o=>o.id===c.doc.id))return;S.orders.unshift({id:c.doc.id,...c.doc.data()});add++});
-    if(!add)return;NEW_N+=add;beep();try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden){new Notification(`${S.biz.name}: ${add>1?add+' طلبات جديدة':'طلب جديد'}`,{body:'افتح لوحة وِفادة لمتابعة الطلب',tag:'wf-order'})}}catch(e){}const book=TYPES[S.biz.type].mode==='book';toast(add>1?`وصلك ${add} ${book?'حجوزات':'طلبات'} جديدة`:`وصلك ${book?'حجز':'طلب'} جديد 🔔`);document.title=`(${NEW_N}) ${document.title.replace(/^\(\d+\) /,'')}`;
+    if(!add)return;if(!STAFF&&syncStock())save();NEW_N+=add;beep();try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden){new Notification(`${S.biz.name}: ${add>1?add+' طلبات جديدة':'طلب جديد'}`,{body:'افتح لوحة وِفادة لمتابعة الطلب',tag:'wf-order'})}}catch(e){}const book=TYPES[S.biz.type].mode==='book';toast(add>1?`وصلك ${add} ${book?'حجوزات':'طلبات'} جديدة`:`وصلك ${book?'حجز':'طلب'} جديد 🔔`);document.title=`(${NEW_N}) ${document.title.replace(/^\(\d+\) /,'')}`;
     try{if(/^#dash(-orders|-kitchen)?$/.test(location.hash))rerender();else if(location.hash.startsWith('#dash'))sidebar(curPage)}catch(e){}},()=>{})}catch(e){}}
 addEventListener('hashchange',()=>{if(location.hash==='#dash-orders'&&NEW_N){NEW_N=0;document.title=document.title.replace(/^\(\d+\) /,'')}});
 function signOut(){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=null}NEW_N=0;if(SRC==='fb'&&FB){FB.au.signOut(FB.auth)}ME=null;UID=null;S=null;SUB=null;ADM=null;STAFF=null;SRC='local';persistAcc()}
@@ -1595,9 +1600,13 @@ function rateSheet(ctx){const st=CTX[ctx];CURLANG=hasEn(st)&&(UIS[ctx]||{}).lang
   <textarea data-f="rc" rows="3" maxlength="400" placeholder="اكتب رأيك (اختياري)" aria-label="رأيك"></textarea>
   <button class="mn-add" style="justify-content:center" data-a="rv-send" disabled>أرسل التقييم</button></div>`)}
 function priceHTML(it){if((it.sizes||[]).length){const mn=Math.min(...it.sizes.map(z=>+z.p||0));return `<strong><small style="font-weight:500;font-size:.8em">من </small>${fmt(mn)} ${SAR}</strong>`}return it.price>0?`<strong>${fmt(it.price)} ${SAR}</strong>${it.old>it.price?`<s>${fmt(it.old)}</s>`:''}`:'<strong>مجاناً</strong>'}
+const soldOut=it=>!!(it&&(it.out||it.lw===0));
+function stockLeft(it){if(!it||it.sq===undefined||it.sq===null||it.sq==='')return null;const at=+it.sqAt||0;let sold=0;(S&&S.orders||[]).forEach(o=>{if(o.st==='cancel'||oAt(o)<at)return;(o.lines||[]).forEach(l=>{if(metaLine(l))return;if(String(l.n).split(' (')[0]===it.name)sold+=+l.q||0})});return Math.max(0,+((+it.sq)-sold).toFixed(2))}
+function syncStock(){if(!S||!S.items)return 0;let ch=0;S.items.forEach(it=>{const r=stockLeft(it);const lw=r===null?null:r<=5?r:null;if((it.lw===undefined?null:it.lw)!==lw){if(lw===null)delete it.lw;else it.lw=lw;ch++}});return ch}
+function stockTag(it){return soldOut(it)?'<em class="sot">نفدت الكمية</em>':it.lw>0?`<em class="sot lw">باقي ${fmt(it.lw)} فقط</em>`:''}
 function itemCard(it,st){
   st=st||CTX.live||S;
-  return `<button class="mi" data-a="item" data-id="${it.id}" data-n="${esc((it.name+' '+it.desc+' '+(it.name_en||'')+' '+(it.desc_en||'')).toLowerCase())}"><span class="tx"><span class="hd"><b>${esc(N(it))}</b></span>${badgesHTML(it,st)}${it.desc?`<span class="ds">${esc(N(it,'desc'))}</span>`:''}<span class="ft"><span class="pr">${priceHTML(it)}</span>${metaHTML(it,st)}</span></span><span class="thw"><span class="th">${thumb(it)}</span><span class="plus" aria-hidden="true">+</span></span></button>`;
+  return `<button class="mi${soldOut(it)?' so':''}" data-a="item" data-id="${it.id}" data-n="${esc((it.name+' '+it.desc+' '+(it.name_en||'')+' '+(it.desc_en||'')).toLowerCase())}"><span class="tx"><span class="hd"><b>${esc(N(it))}</b>${stockTag(it)}</span>${badgesHTML(it,st)}${it.desc?`<span class="ds">${esc(N(it,'desc'))}</span>`:''}<span class="ft"><span class="pr">${priceHTML(it)}</span>${metaHTML(it,st)}</span></span><span class="thw"><span class="th">${thumb(it)}</span><span class="plus" aria-hidden="true">+</span></span></button>`;
 }
 function mountMenu(el,st,ctx){el.innerHTML=menuHTML(st,ctx);updBar(ctx);applyLang(el.querySelector('.mn'));if(ctx==='pub'||ctx==='live'){trkResume(ctx);trkChip(ctx);wlResume(ctx);wlChip(ctx)}}
 function mnEl(ctx){const all=document.querySelectorAll(`.mn[data-ctx="${ctx}"]`);if(all.length<2)return all[0];return [...all].find(x=>x.offsetParent)||all[0]}
@@ -1630,7 +1639,7 @@ function itemSheet(ctx,id){
   <div class="pr">${priceHTML(it)}</div>
   ${book?'':szs+chx+ops}${nut}
   ${canOrder(P)&&!noOrd&&!closed?`<textarea data-f="note" rows="2" placeholder="${book?'ملاحظة للحجز (اختياري)':'ملاحظة للطلب (اختياري)'}" aria-label="ملاحظة"></textarea>`:''}
-  ${noOrd?'':closed&&canOrder(P)?`<p class="nom">المحل مغلق الآن${OSx.next?' · '+OSx.next:''}. تقدر تتصفح المنيو وتطلب وقت الدوام.</p>`:!canOrder(P)?`<p class="nom">${book?'الحجز':'الطلب'} أونلاين غير متاح حالياً. تقدر تتواصل مع ${esc(st.biz.name)} مباشرة.</p>`:book?`<button class="mn-add" data-a="bk" data-id="${it.id}"><span>${isHotel(st)?'اختر التاريخ واحجز':'اختر الموعد واحجز'}</span><span>${it.price?fmt(it.price)+' '+SAR+(isHotel(st)?' / الليلة':''):'مجاناً'}</span></button>`
+  ${!book&&soldOut(it)?`<p class="nom">نفدت الكمية حالياً، وترجع قريب إن شاء الله.</p>`:noOrd?'':closed&&canOrder(P)?`<p class="nom">المحل مغلق الآن${OSx.next?' · '+OSx.next:''}. تقدر تتصفح المنيو وتطلب وقت الدوام.</p>`:!canOrder(P)?`<p class="nom">${book?'الحجز':'الطلب'} أونلاين غير متاح حالياً. تقدر تتواصل مع ${esc(st.biz.name)} مباشرة.</p>`:book?`<button class="mn-add" data-a="bk" data-id="${it.id}"><span>${isHotel(st)?'اختر التاريخ واحجز':'اختر الموعد واحجز'}</span><span>${it.price?fmt(it.price)+' '+SAR+(isHotel(st)?' / الليلة':''):'مجاناً'}</span></button>`
   :`<div class="row"><div class="qty"><button data-a="q-" data-id="${it.id}" aria-label="أقل">−</button><span data-q>1</span><button data-a="q+" data-id="${it.id}" aria-label="أكثر">+</button></div><button class="mn-add" data-a="add" data-id="${it.id}"><span>${T.add}</span><span data-tot>${fmt((it.sizes||[]).length?+it.sizes[0].p||0:it.price)} ${SAR}</span></button></div>`}
   </div>`);
 }
@@ -1799,6 +1808,7 @@ document.addEventListener('click',e=>{
   if(act==='item'){itemSheet(ctx,id);return}
   if(act==='close'){closeSheet(ctx);return}
   if(act==='q+'||act==='q-'){const pn=a.closest('.pn'),qs=$('[data-q]',pn);let q=+qs.textContent+(act==='q+'?1:-1);q=Math.max(1,Math.min(30,q));qs.textContent=q;sheetTotal(pn,st.items.find(i=>i.id===id));return}
+  if(act==='add'&&soldOut(st.items.find(i=>i.id===id))){toast('نفدت الكمية حالياً');return}
   if(act==='add'){const pn=a.closest('.pn'),q=+$('[data-q]',pn).textContent,os=$$('[data-opt]:checked',pn).map(x=>x.value).join('.'),szE=$('[data-sz]:checked',pn),chv=$$('[data-ch]:checked',pn).map(x=>x.value).join('.'),itx=st.items.find(i=>i.id===id);if(itx&&itx.ch&&(itx.ch.l||[]).length&&!chv){toast(itx.ch.t||'اختر من الخيارات');return}const key=id+'~'+os+'~'+(szE?szE.value:'')+'~'+chv;CART[ctx][key]=(CART[ctx][key]||0)+q;const note=$('[data-f="note"]',pn).value.trim();if(note){UIS[ctx].notes=(UIS[ctx].notes||[]).concat(note)}const fsrc=$('.mn-sheet .im img,.mn-sheet .im svg',m);updBar(ctx);flyToCart(m,fsrc);try{navigator.vibrate&&navigator.vibrate(12)}catch(er){}closeSheet(ctx);const bar=$('.mn-bar',m);bar.classList.remove('pop');void bar.offsetWidth;bar.classList.add('pop');return}
   if(act==='cart'){cartSheet(ctx);return}
   if(act==='c+'||act==='c-'){CART[ctx][id]=Math.max(0,(CART[ctx][id]||0)+(act==='c+'?1:-1));updBar(ctx);cartSheet(ctx);return}
@@ -1876,14 +1886,27 @@ const PLANS=[
  {k:'basic',lim:['فرع واحد','بدون حسابات موظفين'],n:'الأساسية',m:49,y:490,om:69,oy:690,d:'للنشاط اللي يبدأ رحلته الرقمية',f:['عناصر وأقسام غير محدودة','رابط وباركود للطاولات','طلبات وحجوزات على واتساب','الاستلام من السيارة بتنبيه وصول العميل','رسوم توصيل ومناطق وحد أدنى للطلب','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات']},
  {k:'pro',lim:['حتى 10 فروع','3 موظفين','30 طلب يومياً للمساعد الذكي'],n:'الاحترافية',m:89,y:890,om:129,oy:1290,d:'للأنشطة اللي تستقبل طلبات يومياً',hot:1,f:['كل مزايا الأساسية','تطبيق خاص باسم محلك يثبّته زبائنك على جوالاتهم','لوحة طلبات لحظية بتنبيه صوتي وتتبع الطلب للعميل','شاشة المطبخ وشاشة عرض أرقام الطلبات','تطبيق للمندوبين وتتبع التوصيل','قائمة انتظار رقمية','بطاقة ولاء بالأختام أو النقاط أو الكاش باك','أكواد خصم وعرض خاص أعلى الواجهة','مساعد تسويق بالذكاء الاصطناعي','حسابات موظفين بصلاحيات وفلتر للفروع','إدارة الطاولات والعملاء والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة']},
  {k:'gold',lim:['حتى 10 فروع','10 موظفين','30 طلب يومياً للمساعد الذكي'],n:'وِفادة الذهبية',m:0,y:1990,oy:2990,d:'نجهزها عنك من الألف للياء',gold:1,f:['كل مزايا الاحترافية','كاشير احترافي بورديات وجرد صندوق ويشتغل بدون إنترنت','تعديل وإلغاء الأصناف برمز المدير وسجل لكل العمليات','تقسيم الفاتورة ونقل ودمج الطاولات','مخزون ووصفات وتكلفة كل صنف','مشتريات وموردين ومصروفات وقائمة أرباح وضريبة','تصوير الأصناف في موقعك','كتابة الأوصاف وإدخال القائمة','ربط الدومين عنك','حملة إعلانية أولى مدروسة']}];
-let bill='y';
-function plansHTML(cur){
+const SECS=[['food','مطاعم وكافيهات'],['book','عيادات وصالونات'],['hotel','فنادق وشقق'],['store','متاجر']];
+const secOf=t=>({restaurant:'food',cafe:'food',clinic:'book',salon:'book',hotel:'hotel',store:'store'})[t]||'food';
+const PLANF={
+ book:{basic:['خدمات وأقسام غير محدودة','حجز مواعيد أونلاين بأوقات دوامك وطاقتك','اسم الطبيب أو المختص على كل خدمة','تأكيد الحجوزات على واتساب','رابط وباركود لواجهتك','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات'],
+  pro:['كل مزايا الأساسية','تطبيق خاص باسم نشاطك يثبّته عملاؤك على جوالاتهم','لوحة حجوزات لحظية بتنبيه صوتي','جدول المواعيد اليومي','طابور انتظار رقمي ينبّه العميل «جاء دورك»','بطاقة ولاء بالأختام أو النقاط أو الكاش باك','أكواد خصم وعرض خاص أعلى الواجهة','مساعد تسويق بالذكاء الاصطناعي','حسابات موظفين بصلاحيات وفلتر للفروع','سجل العملاء والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة'],
+  gold:['كل مزايا الاحترافية','مصروفات وموردين وقائمة أرباح وضريبة','تصوير المكان والخدمات في موقعك','كتابة الأوصاف وإدخال الخدمات عنك','ربط الدومين عنك','حملة إعلانية أولى مدروسة']},
+ hotel:{basic:['وحدات وخدمات غير محدودة','حجز إقامات بتاريخ الوصول وعدد الليالي','عدد الغرف المتاحة لكل نوع وإقفال المحجوز تلقائياً','أوقات الدخول والخروج وعدد الضيوف','تأكيد الحجوزات على واتساب','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات'],
+  pro:['كل مزايا الأساسية','تطبيق خاص باسم منشأتك يثبّته ضيوفك على جوالاتهم','لوحة حجوزات لحظية بتنبيه صوتي','جدول الإقامات','بطاقة ولاء بالأختام أو النقاط أو الكاش باك','أكواد خصم وعرض خاص أعلى الواجهة','مساعد تسويق بالذكاء الاصطناعي','حسابات موظفين بصلاحيات وفلتر للفروع','سجل الضيوف والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة'],
+  gold:['كل مزايا الاحترافية','مصروفات وموردين وقائمة أرباح وضريبة','تصوير الوحدات والمرافق في موقعك','كتابة الأوصاف وإدخال الوحدات عنك','ربط الدومين عنك','حملة إعلانية أولى مدروسة']},
+ store:{basic:['منتجات وأقسام غير محدودة','طلبات على واتساب','الاستلام من السيارة بتنبيه وصول العميل','رسوم توصيل ومناطق وحد أدنى للطلب','كمية لكل منتج و«نفدت الكمية» تلقائياً','كل الطوابع والألوان','ربط دومينك الخاص','إحصائيات الزيارات'],
+  pro:['كل مزايا الأساسية','تطبيق خاص باسم متجرك يثبّته عملاؤك على جوالاتهم','لوحة طلبات لحظية بتنبيه صوتي وتتبع الطلب للعميل','شاشة تجهيز الطلبات','تطبيق للمندوبين وتتبع التوصيل','بطاقة ولاء بالأختام أو النقاط أو الكاش باك','أكواد خصم وعرض خاص أعلى الواجهة','مساعد تسويق بالذكاء الاصطناعي','حسابات موظفين بصلاحيات وفلتر للفروع','سجل العملاء والتقييمات','إخفاء شعار وِفادة من واجهتك','إحصائيات وتقارير مفصّلة'],
+  gold:['كل مزايا الاحترافية','كاشير احترافي بورديات وجرد صندوق ويشتغل بدون إنترنت','بيع سريع بماسح الباركود','مخزون وتكلفة كل منتج','مشتريات وموردين ومصروفات وقائمة أرباح وضريبة','تصوير المنتجات في موقعك','كتابة الأوصاف وإدخال المنتجات عنك','ربط الدومين عنك','حملة إعلانية أولى مدروسة']}};
+let bill='y',plSec='food';
+function plansHTML(cur,sec){sec=sec||(cur&&S?secOf(S.biz.type):plSec);
   return PLANS.map(p=>{const yr=p.k==='gold'||bill==='y',now=yr?p.y:p.m,was=yr?p.oy:p.om;const price=`${was?`<s class="was" aria-label="السعر قبل الخصم">${fmt(was)}</s> `:''}${fmt(now)} <small>${SAR} ${yr?'سنوياً':'شهرياً'}</small>${was?`<span class="save">وفّر ${fmt(was-now)} ${SAR} · سعر الإطلاق</span>`:''}`;
   const btn=cur?(cur===p.k?'<span class="btn gh" style="pointer-events:none">باقتك الحالية</span>':`<button class="btn ${p.gold?'gd':''}" data-plan="${p.k}">${p.gold?'اطلب التجهيز':'اختر الباقة'}</button>`):`<a class="btn ${p.gold?'gd':p.hot?'':'gh'}" href="${p.gold?'#contact':'#start'}" ${p.gold?'data-gocontact':''}>${p.gold?'اطلب التجهيز':'ابدأ تجربة 14 يوم'}</a>`;
-  return `<div class="pl ${p.hot?'hot':''} ${p.gold?'gold':''}">${p.hot?'<span class="tg">الأكثر طلباً</span>':''}<h3>${p.n}</h3><p class="note">${p.d}</p><div class="p">${price}</div>${(p.lim||[]).length?`<div class="plim">${p.lim.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>${btn}</div>`}).join('');
+  return `<div class="pl ${p.hot?'hot':''} ${p.gold?'gold':''}">${p.hot?'<span class="tg">الأكثر طلباً</span>':''}<h3>${p.n}</h3><p class="note">${p.d}</p><div class="p">${price}</div>${(p.lim||[]).length?`<div class="plim">${p.lim.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<ul>${((PLANF[sec]||{})[p.k]||p.f).map(x=>`<li>${x}</li>`).join('')}</ul>${btn}</div>`}).join('');
 }
 function renderPlansHome(){$('#plansHome').innerHTML=plansHTML()}
 $$('[data-bill]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.bill;$$('[data-bill]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPlansHome()}));
+$$('[data-psec]').forEach(b=>b.addEventListener('click',()=>{plSec=b.dataset.psec;$$('[data-psec]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPlansHome()}));
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sandbox]');if(a){sandbox()}});
 
 /* ---------- SIGNUP ---------- */
@@ -2028,7 +2051,7 @@ function pContent(){
   ${S.secs.map((s,si)=>{const its=S.items.filter(i=>i.sec===s.id&&(!f||i.name.includes(f)));if(f&&!its.length)return'';
     return `<section class="secp"><header><h3>${esc(s.name)}</h3><span>${nAr(S.items.filter(i=>i.sec===s.id).length,'عنصر واحد','عنصرين','عناصر','عنصر')}</span>
     <button class="ib" data-d="sec-up" data-id="${s.id}" aria-label="تحريك للأعلى" ${si?'':'disabled'}>${ic('up')}</button><button class="ib" data-d="sec-down" data-id="${s.id}" aria-label="تحريك للأسفل" ${si<S.secs.length-1?'':'disabled'}>${ic('down')}</button><button class="ib" data-d="sec-edit" data-id="${s.id}" aria-label="تعديل القسم">${ic('edit')}</button><button class="ib" data-d="sec-del" data-id="${s.id}" aria-label="حذف القسم">${ic('del')}</button></header>
-    <div class="rows">${its.length?its.map(it=>`<div class="rw"><span class="th">${thumb(it)}</span><div class="n"><b>${esc(it.name)}</b><span>${it.badges.map(esc).join('، ')||esc(it.meta)||'بدون شارات'}</span></div><span class="pr">${it.price?fmt(it.price)+' '+SAR:'مجاناً'}</span>
+    <div class="rows">${its.length?its.map(it=>`<div class="rw"><span class="th">${thumb(it)}</span><div class="n"><b>${esc(it.name)}</b><span>${(r=>r!==null?`المتوفر: ${fmt(r)}${r<=0?' · نفدت':''} · `:'')(stockLeft(it))}${it.out?'نفدت الكمية · ':''}${it.badges.map(esc).join('، ')||esc(it.meta)||'بدون شارات'}</span></div><span class="pr">${it.price?fmt(it.price)+' '+SAR:'مجاناً'}</span>
       <label class="sw" title="${it.on?'معروض':'مخفي'}"><input type="checkbox" data-d="toggle" data-id="${it.id}" ${it.on?'checked':''} aria-label="عرض ${esc(it.name)}"><span></span></label>
       <button class="ib" data-d="item-edit" data-id="${it.id}" aria-label="تعديل">${ic('edit')}</button><button class="ib" data-d="item-del" data-id="${it.id}" aria-label="حذف">${ic('del')}</button></div>`).join(''):`<div class="empty">القسم فاضي<button class="btn sm gh" data-d="item-new" data-sec="${s.id}">${ic('plus')}أضف أول ${T().word}</button></div>`}</div></section>`}).join('')}
   ${!S.secs.length?`<div class="pnl empty" style="padding:40px 20px"><b style="font:700 26px/1.4 Amiri,serif;color:var(--ink)">واجهتك فاضية وجاهزة لك</b><span>ابدأ بقسم، أو الصق قائمتك كاملة، أو خذ أمثلة جاهزة وعدّلها.</span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" data-d="sec-new">${ic('plus')}أضف أول قسم</button><button class="btn gh" data-d="import">${ic('content')}الصق قائمتك</button><button class="btn gh" data-d="fill">عبّي بأمثلة لـ${T().label}</button></div></div>`:''}</div>${pvAside()}</div>`;
@@ -2130,6 +2153,7 @@ function pPlan(){
   const tag=p==='expired'?'<span class="tagS s-cancel">منتهية</span>':p==='trial'||S.demo?'<span class="tagS s-prep">تجريبي</span>':'<span class="tagS s-ready">فعّالة</span>';
   return topbar('الباقة')+`<div class="pnl"><div class="lr"><div>${st}</div>${tag}</div></div>
   <div class="bill" role="group" aria-label="مدة الدفع"><button data-d="bill" data-v="y" aria-pressed="${bill==='y'}">سنوي · شهرين مجاناً</button><button data-d="bill" data-v="m" aria-pressed="${bill==='m'}">شهري</button></div>
+  <p class="note" style="margin:-10px 0 14px">المزايا المعروضة مخصّصة لنشاطك (${(SECS.find(x=>x[0]===secOf(S.biz.type))||[])[1]})، والأسعار واحدة لكل الأنشطة.</p>
   <div class="plans">${plansHTML(['basic','pro','gold'].includes(p)?p:'none')}</div>
   <p class="note">بعد ما ترسل طلبك يتواصل معك فريق وِفادة بطريقة الدفع (تحويل بنكي أو رابط دفع)، وتتفعل الباقة في حسابك أول ما يتأكد الدفع.</p>`;
 }
@@ -3071,6 +3095,7 @@ const ALLERG=['الحليب','البيض','القمح والغلوتين','ال�
 function itemExtra(){const r={};const num=v=>+String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.]/g,'')||0;
   const z=$('#f-z');if(z){r.sizes=z.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8).map(l=>{const m=l.match(/^(.*?)\s*[-–:]\s*([\d.٠-٩]+)\s*$/);return m?{n:m[1].trim().slice(0,30),p:num(m[2])}:null}).filter(x=>x&&x.n);
     const l=$('#f-cl').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>x.slice(0,30));r.ch=l.length?{t:$('#f-ct').value.trim().slice(0,30),m:Math.max(1,Math.min(10,num($('#f-cm').value)||1)),l}:null;r.prep=$('#f-pt').value.trim().replace(/[^\d٠-٩-]/g,'').slice(0,7)}
+  const fo=$('#f-out');if(fo)r.out=fo.checked;const sq=$('#f-sq');if(sq)r.sq=sq.value.trim()===''?null:Math.max(0,Math.round(num(sq.value)));
   const bc=$('#f-bc');if(bc)r.bc=bc.value.trim().replace(/\s/g,'').slice(0,40);
   const un=$('#f-un');if(un)r.units=Math.max(1,Math.min(200,num(un.value)||1));const pr=$('#f-pr');if(pr)r.pr=pr.value.trim().slice(0,40);const mg=$('#f-mg');if(mg)r.mg=Math.max(0,Math.min(20,num(mg.value)||0));
   if($('#f-sl')){r.alg=$$('#itf .alg:checked').map(x=>x.value);r.caf=String(num($('#f-cf').value)||'');r.salt=$('#f-sl').checked}return r}
@@ -3088,6 +3113,7 @@ function itemForm(it,secId){
   <label class="f">${t.meta==='cal'?'السعرات الحرارية':'المدة أو الحجم'}<small>${t.meta==='cal'?'مطلوبة للمطاعم والكوفيهات حسب اشتراطات هيئة الغذاء والدواء':'مثل 45 دقيقة أو 100 مل'}</small><input class="in" id="f-m" value="${esc(it.meta)}" placeholder="${t.meta==='cal'?'450 سعرة':'45 دقيقة'}"></label>
   ${t.mode==='cart'?`<label class="f">الإضافات الاختيارية<small>${isPro(myPlan())?'كل إضافة في سطر: الاسم - السعر. مثال: جبن إضافي - 3':'من مزايا الباقة الاحترافية'}</small><textarea class="in optx" id="f-x" rows="3" maxlength="600" placeholder="جبن إضافي - 3
 صوص حار - 0" ${isPro(myPlan())?'':'disabled'}>${esc((it.opts||[]).map(o=>o.n+' - '+(o.p||0)).join('\n'))}</textarea></label>`:''}
+  ${t.mode==='cart'?`<div class="g2">${S.biz.type==='store'?`<label class="f">الكمية المتوفرة (اختياري)<small>تنقص تلقائياً مع كل طلب، ويظهر «نفدت الكمية» إذا خلصت. اتركها فاضية إذا ما تبغى تتابعها.</small><input class="in" id="f-sq" type="number" min="0" step="1" inputmode="numeric" value="${(v=>v===null?'':v)(stockLeft(it))}" placeholder="مثال: 25"></label>`:''}<label class="ckl" style="align-self:end"><input type="checkbox" id="f-out" ${it.out?'checked':''}> نفدت الكمية حالياً<small style="display:block;font-weight:400;color:var(--mute)">يبقى ظاهر للزبون بس ما يقدر يطلبه</small></label></div>`:''}
   ${t.mode==='cart'&&goldOk()?`<label class="f">الباركود (اختياري)<small>للبيع السريع من الكاشير بماسح الباركود</small><input class="in" id="f-bc" dir="ltr" inputmode="numeric" value="${esc(it.bc||'')}" maxlength="40"></label>`:''}
   ${['clinic','salon'].includes(S.biz.type)?`<label class="f">${S.biz.type==='clinic'?'اسم الطبيب':'اسم المختص'} (اختياري)<small>يظهر للعميل تحت اسم الخدمة</small><input class="in" id="f-pr" maxlength="40" value="${esc(it.pr||'')}" placeholder="${S.biz.type==='clinic'?'مثال: د. خالد العتيبي':'مثال: أبو فهد'}"></label>`:''}
   ${S.biz.type==='hotel'?`<label class="f">الحد الأقصى للضيوف<input class="in" id="f-mg" type="number" min="1" max="20" inputmode="numeric" value="${esc(it.mg||'')}" placeholder="مثال: 2"></label>`:''}
@@ -3123,8 +3149,9 @@ function itemForm(it,secId){
     if($('#f-ne')){d.name_en=$('#f-ne').value.trim();d.desc_en=$('#f-de').value.trim()}
     const fx=$('#f-x');if(fx&&!fx.disabled)d.opts=fx.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{const m=l.match(/^(.*?)(?:\s*[-–:]\s*([\d.٠-٩]+))?\s*$/);const n=(m[1]||l).trim().slice(0,40);const p=+String(m[2]||'0').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))||0;return{n,p:Math.max(0,p)}}).filter(o=>o.n);
     if(!d.name){toast('اكتب الاسم');return}
+    if('sq' in d){const cur=isNew?null:stockLeft(it);if(d.sq===null){d.sqAt=0}else if(isNew||d.sq!==cur||(!isNew&&d.name!==it.name)){d.sqAt=Date.now()}else{delete d.sq}}
     if(isNew)S.items.push({id:uid(),on:true,cr:Date.now(),art:it.art,bg:it.bg,...d});else Object.assign(S.items.find(x=>x.id===it.id),d);
-    save();closeM();rerender();toast(isNew?'انضاف العنصر':'انحفظت التعديلات')});
+    syncStock();save();closeM();rerender();toast(isNew?'انضاف العنصر':'انحفظت التعديلات')});
 }
 function shrink(file,max){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{toast('ما قدرنا نقرأ هذي الصورة، جرّب صورة بصيغة JPG أو PNG');res('')};im.src=r.result};r.onerror=()=>{toast('تعذر قراءة الصورة');res('')};r.readAsDataURL(file)})}
 function secForm(s){modal(`<h3>${s?'تعديل القسم':'قسم جديد'}</h3><form id="sf" class="form"><label class="f">اسم القسم<input class="in" id="sf-n" value="${esc(s?s.name:'')}" required maxlength="30"></label>${hasEn(S)?`<label class="f">اسم القسم بالإنجليزي<input class="in" dir="ltr" id="sf-ne" value="${esc(s&&s.name_en||'')}" maxlength="30"></label>`:''}<div class="acts"><button class="btn">حفظ</button><button class="btn gh" type="button" data-close>إلغاء</button></div></form>`);

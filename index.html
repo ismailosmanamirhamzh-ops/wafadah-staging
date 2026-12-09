@@ -10,7 +10,9 @@
 <meta name="theme-color" content="#0f3d30">
 <script>try{var th=localStorage.getItem("wf-theme");if(th==="dark"||(th==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}try{if(/^#(dash|menu|start)/.test(location.hash)||/[?&]m=/.test(location.search)){document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},12000)}}catch(e){}</script>
 <style>html.boot body>div[id^="v-"]{display:none!important}html.boot body::before{content:"";position:fixed;inset:0;z-index:99;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 26V15a7 7 0 0 1 14 0v11' fill='none' stroke='%23c2a06a' stroke-width='3'/%3E%3C/svg%3E") center/56px no-repeat,#0f3d30;animation:bootp 1.4s ease-in-out infinite}@keyframes bootp{50%{background-size:64px,auto}}
-.aigo{min-width:150px;justify-content:center}.lgpal{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}.lgpal b{font-size:14px}.lgpal .btn{justify-self:start}
+.aigo{min-width:150px;justify-content:center}.dmb{min-width:0;max-width:100%;overflow:hidden;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,var(--plf),#164a3b);color:#f3ead8;box-shadow:0 10px 24px -18px #0f3d30}.dmb>span{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}.dmb>span svg{width:16px;height:16px;color:var(--gold)}.dmb>div{display:flex;gap:6px;flex-wrap:wrap}.dmb button{border:1px solid #ffffff2e;background:#ffffff12;color:#f3ead8;border-radius:999px;padding:7px 14px;min-height:36px;font:600 13.5px/1 inherit;cursor:pointer;white-space:nowrap}.dmb button:hover{background:#ffffff22}.dmb button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#0b2a21}
+@media(max-width:700px){.dmb{flex-direction:column;align-items:stretch;gap:8px}.dmb>div{min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}.dmb>div::-webkit-scrollbar{display:none}}
+.lgpal{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}.lgpal b{font-size:14px}.lgpal .btn{justify-self:start}
 .aileft{margin:0;padding-inline-start:12px;white-space:nowrap}
 select.in{height:46px;min-height:46px;padding-block:0}
 .aiit{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent);padding-bottom:10px}
@@ -1497,7 +1499,26 @@ function liveOrders(uid){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=nu
 addEventListener('hashchange',()=>{if(location.hash==='#dash-orders'&&NEW_N){NEW_N=0;document.title=document.title.replace(/^\(\d+\) /,'')}});
 function signOut(){if(LIVE_UNSUB){try{LIVE_UNSUB()}catch(e){}LIVE_UNSUB=null}NEW_N=0;if(SRC==='fb'&&FB){FB.au.signOut(FB.auth)}ME=null;UID=null;S=null;SUB=null;ADM=null;STAFF=null;SRC='local';persistAcc()}
 async function hashPw(pw){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('wafadah:'+pw));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of pw)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
-function sandbox(){if(!ACC[DEMO_EMAIL]||!ACC[DEMO_EMAIL].state.v2){const st=make('restaurant');st.v2=1;st.orders=sampleOrders(st);st.demo=true;st.tables=[1,2,3,4,5,6].map(n=>({id:uid(),n:'طاولة '+n}));const H=36e5;st.revs=[[5,'عبدالله','المندي خرافي والخدمة سريعة، أكيد بنرجع',3],[5,'أم فيصل','طلبنا توصيل ووصل حار ومرتب، الله يعطيكم العافية',20],[4,'سعد','المشاوي ممتازة، بس الانتظار طال شوي وقت الذروة',52],[5,'','أفضل برجر جربته في مكة',75],[4,'نوف','الحلا لذيذ والأسعار معقولة',130]].map(([r,n,c,h])=>({id:uid(),r,n,c,h:false,at:Date.now()-h*H}));st.rating={a:4.6,n:5};ACC[DEMO_EMAIL]={name:'حساب تجريبي',pw:'',state:st}}signIn(DEMO_EMAIL)}
+const DEMO_REVS={
+ restaurant:[[5,'عبدالله','المندي خرافي والخدمة سريعة، أكيد بنرجع',3],[5,'أم فيصل','طلبنا توصيل ووصل حار ومرتب، الله يعطيكم العافية',20],[4,'سعد','المشاوي ممتازة، بس الانتظار طال شوي وقت الذروة',52],[5,'','أفضل برجر جربته في مكة',75],[4,'نوف','الحلا لذيذ والأسعار معقولة',130]],
+ cafe:[[5,'ريان','القهوة المختصة عندهم ممتازة والجلسة رايقة',4],[5,'','الكرواسون طازج كل يوم',26],[4,'هيا','حلو المكان بس يزحم العصر',60],[5,'فهد','الباريستا يعرف شغله',110]],
+ clinic:[[5,'أبو خالد','الدكتور شرح لي كل شيء بهدوء والموعد كان بالدقيقة',5],[5,'','الحجز من الجوال سهل وما انتظرت',30],[4,'سارة','المكان نظيف والاستقبال محترم',70],[5,'منصور','أنصح فيهم',140]],
+ hotel:[[5,'عائلة الحربي','قريب من الحرم والغرف نظيفة جداً',8],[5,'','الاستقبال سريع والخدمة ممتازة',40],[4,'ماجد','الإفطار حلو، والمواقف تحتاج تنظيم',90],[5,'أبو عمر','بنرجع لكم إن شاء الله',160]],
+ salon:[[5,'تركي','حلاقة مرتبة والموعد بوقته',3],[5,'','أفضل صالون جربته في الدمام',28],[4,'نايف','الشغل ممتاز بس الأسعار فوق شوي',75],[5,'بدر','الحمام المغربي يستاهل',130]],
+ store:[[5,'لمى','التغليف فخم ووصل الطلب بسرعة',6],[5,'','المنتجات أصلية والأسعار حلوة',35],[4,'عبدالعزيز','التوصيل تأخر يوم بس التعامل راقي',80],[5,'نورة','بطلب منهم مرة ثانية أكيد',150]]};
+function sampleBookings(st){const H=st.biz.type==='hotel',its=st.items.filter(i=>i.price>0);if(!its.length)return[];const CU=[['أحمد','966501234567'],['أم فيصل','966551112233'],['سعد','966534445566'],['نوف','966567778899'],['عبدالله','966509990011'],['ريم','966543332211'],['خالد','966598887766']];
+  const dk=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('en-CA').replace(/-/g,'')};let no=1040;
+  const mk=(st0,off,t,n,k,at)=>{const it=its[k%its.length],c=CU[k%CU.length],q=H?n:1;return{id:uid(),no:no++,st:st0,at,type:'حجز',who:'',nm:c[0],ph:c[1],total:(+it.price||0)*q,lines:[{n:it.name,q,p:+it.price||0}],bk:H?{d:dk(off),n}:{d:dk(off),t}}};
+  const now=Date.now(),up=H?[['new',0,'',2],['prep',0,'',1],['ready',-1,'',3],['prep',-2,'',3],['new',1,'',2],['prep',2,'',1],['new',4,'',4]]:[['done',0,'0930'],['ready',0,'1100'],['prep',0,'1230'],['prep',0,'1600'],['new',0,'1830'],['prep',1,'1000'],['new',1,'1700'],['new',2,'1130'],['prep',3,'2000']];
+  const out=up.map(([s0,off,t,n],k)=>mk(s0,off,t,n||1,k,now-(k*47+5)*60000));
+  const rnd=seeded(200,11);let r=0;const Rn=()=>rnd[(r++)%rnd.length];
+  for(let d=1;d<30;d++){const n=H?(Rn()>.4?1:0):1+Math.floor(Rn()*3);for(let j=0;j<n;j++){const at=new Date();at.setDate(at.getDate()-d-1);at.setHours(10+Math.floor(Rn()*10),Math.floor(Rn()*60),0,0);const o=mk(Rn()>.93?'cancel':'done',-d,String(9+Math.floor(Rn()*11)).padStart(2,'0')+(Rn()>.5?'30':'00'),1+Math.floor(Rn()*3),Math.floor(Rn()*40),at.getTime());o.no=900+out.length;out.push(o)}}
+  return out}
+function mkDemo(type){const st=make(type);st.v2=1;st.demo=true;st.orders=TYPES[type].mode==='book'?sampleBookings(st):sampleOrders(st);if(hasTables(st))st.tables=[1,2,3,4,5,6].map(n=>({id:uid(),n:'طاولة '+n}));const H=36e5;st.revs=(DEMO_REVS[type]||DEMO_REVS.restaurant).map(([r,n,c,h])=>({id:uid(),r,n,c,h:false,at:Date.now()-h*H}));const v=st.revs;st.rating={a:Math.round(v.reduce((a,x)=>a+x.r,0)/v.length*10)/10,n:v.length};return st}
+function sandbox(type){type=TYPES[type]?type:'restaurant';const A=ACC[DEMO_EMAIL];if(!A||!A.state.v2){ACC[DEMO_EMAIL]={name:'حساب تجريبي',pw:'',state:mkDemo(type),alt:{}};signIn(DEMO_EMAIL);return}signIn(DEMO_EMAIL);if(type!=='restaurant'&&S.biz.type!==type)demoSwitch(type,1)}
+function demoSwitch(type,quiet){if(!S||!S.demo||!TYPES[type]||S.biz.type===type)return;const A=ACC[DEMO_EMAIL];if(!A)return;A.alt=A.alt||{};A.alt[S.biz.type]=S;let n=A.alt[type];delete A.alt[type];if(!n||!n.v2){n=mkDemo(type)}else{demoRebase(n)}demoInv(n);A.state=n;S=n;UI.sd=null;UI.st=null;persistAcc();
+  const cur=(location.hash||'').slice(1);if(cur&&cur!=='dash'&&!NAVG().some(g=>g[1].some(x=>x[0]===cur)))location.hash='dash';else rerender();if(!quiet)toast(`تجرب الحين لوحة ${TYPES[type].label}`)}
+function demoBar(){if(!S||!S.demo||STAFF)return '';return `<div class="dmb" role="group" aria-label="جرّب نوع نشاط"><span>${ic('spark')}جرّب اللوحة كـ</span><div>${Object.entries(TYPES).map(([k,t])=>`<button data-d="demosw" data-v="${k}" aria-pressed="${S.biz.type===k}">${t.label}</button>`).join('')}</div></div>`}
 function emptyState(type){const st=make(type);st.secs=[];st.items=[];st.orders=[];st.biz.cover='';st.biz.slides=[];Object.assign(st.biz,{city:'',tag:'',hours:'',maps:'',insta:'',snap:'',tiktok:'',freeDel:0});st.loyalty.on=false;st.promo.on=false;return st}
 function fillExamples(){const t=make(S.biz.type);S.secs=S.secs.concat(t.secs);S.items=S.items.concat(t.items);if(!S.biz.cover)S.biz.cover=t.biz.cover;if(!(S.biz.slides||[]).length)S.biz.slides=t.biz.slides}
 
@@ -1952,7 +1973,7 @@ function plansHTML(cur,sec){sec=sec||(cur&&S?secOf(S.biz.type):plSec);
 function renderPlansHome(){$('#plansHome').innerHTML=plansHTML()}
 $$('[data-bill]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.bill;$$('[data-bill]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPlansHome()}));
 $$('[data-psec]').forEach(b=>b.addEventListener('click',()=>{plSec=b.dataset.psec;$$('[data-psec]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPlansHome()}));
-document.addEventListener('click',e=>{const a=e.target.closest('[data-sandbox]');if(a){sandbox()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sandbox]');if(a){sandbox(a.dataset.sandbox)}});
 
 /* ---------- SIGNUP ---------- */
 let SU={step:0,type:'restaurant',name:'',slug:'',whats:'',theme:'',acc:''};
@@ -2999,7 +3020,8 @@ document.addEventListener('click',e=>{const db=document.getElementById('db');if(
 function demoRebase(st){if(!st||!st.demo)return;const now=Date.now();let t0=+st._t0||0;if(!t0){const mx=Math.max(0,...(st.orders||[]).map(o=>typeof o.at==='number'?o.at:0));if(!mx){st._t0=now;return}t0=mx+18e4}const dt=now-t0;if(dt<6e4)return;
   const sh=o=>{if(o&&typeof o.at==='number')o.at+=dt;if(o&&typeof o.ed==='number')o.ed+=dt;if(o&&typeof o.ar==='number')o.ar+=dt};
   (st.orders||[]).forEach(o=>{sh(o);(o.vd||[]).forEach(sh)});['revs','refunds','audit','invLog','pur','pret','spay','exps','shifts'].forEach(k=>(st[k]||[]).forEach(x=>{sh(x);if(typeof x.start==='number')x.start+=dt;if(typeof x.end==='number')x.end+=dt}));
-  if(st.shift&&typeof st.shift.start==='number')st.shift.start+=dt;(st.inv||[]).forEach(g=>{if(typeof g.at==='number'&&g.at)g.at+=dt});st._t0=now}
+  if(st.shift&&typeof st.shift.start==='number')st.shift.start+=dt;(st.inv||[]).forEach(g=>{if(typeof g.at==='number'&&g.at)g.at+=dt});
+  const sod=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},dd=Math.round((sod(now)-sod(t0))/864e5);if(dd)(st.orders||[]).forEach(o=>{if(o.bk&&/^\d{8}$/.test(o.bk.d)){const x=new Date(+o.bk.d.slice(0,4),+o.bk.d.slice(4,6)-1,+o.bk.d.slice(6,8)+dd);o.bk.d=x.toLocaleDateString('en-CA').replace(/-/g,'')}});st._t0=now}
 function demoInv(st){if(!st||!st.demo||(st.inv||[]).length||TYPES[st.biz.type].mode!=='cart')return;const H=36e5,now=Date.now();
   const G=[['g1','لحم حاشي','كجم',14,85,4,'ملحمة الحرم'],['g2','رز بسمتي','كجم',28,9,8,'مؤسسة الغذاء'],['g3','دجاج كامل','حبة',22,18,6,'مزارع الوادي'],['g4','لحم بقري مفروم','كجم',9,48,3,'ملحمة الحرم'],['g5','خبز برجر','حبة',70,1.2,20,'مخبز الأصالة'],['g6','جبن شيدر','كجم',3.5,38,1,'مؤسسة الغذاء'],['g7','بطاطس','كجم',16,6,5,'سوق الخضار'],['g8','حمص حب','كجم',5,10,2,'مؤسسة الغذاء']];
   st.inv=G.map(([id,n,u,q,c,mn,sp])=>({id,n,u,q,c,min:mn,sp,at:now-2*H}));
@@ -3133,7 +3155,7 @@ let curPage='dash';
 function dashRender(page){
   if(!SUB&&SRC!=='fb')ensureSub();
   if(page==='dash-admin'&&!ADM&&isAdmin())admLoad();
-  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);$('#mainD').innerHTML=planBanner()+PAGES[page]();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
+  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);$('#mainD').innerHTML=demoBar()+planBanner()+PAGES[page]();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
   const pv=$('#pvPhone');if(pv)mountMenu(pv,S,'live');
   if($('[data-tq]')||$('#qrBox'))loadQR().then(drawQRs);
 
@@ -3303,6 +3325,7 @@ $('#v-dash').addEventListener('click',e=>{
   if(d==='sec-del'){const s=S.secs.find(x=>x.id===id),n=S.items.filter(i=>i.sec===id).length;confirmM(`نحذف قسم «${esc(s.name)}»${n?` ومعه ${nAr(n,'عنصر واحد','عنصرين','عناصر','عنصر')}`:''}؟`,()=>{S.secs=S.secs.filter(x=>x.id!==id);S.items=S.items.filter(i=>i.sec!==id);save();rerender()});return}
   if(d==='sec-up'||d==='sec-down'){const i=S.secs.findIndex(s=>s.id===id),j=i+(d==='sec-up'?-1:1);if(j<0||j>=S.secs.length)return;[S.secs[i],S.secs[j]]=[S.secs[j],S.secs[i]];save();rerender();return}
   if(d==='theme'){S.look.theme=v;save();rerender();return}
+  if(d==='demosw'){demoSwitch(v);return}
   if(d==='acc'){S.look.acc=v;save();rerender();return}
   if(d==='logopal'){logoColors(imgSrc(S.biz.logo)).then(pal=>{if(!pal.length){toast('ما قدرنا نقرأ ألوان الشعار، جرّب شعار بخلفية شفافة أو بيضاء');return}S.look.pal=pal;S.look.acc=pal[0];save();rerender();toast('استخرجنا ألوان شعارك')});return}
   if(d==='brandlux'){S.look.theme='brand';save();rerender();toast('تم! واجهتك صارت بطابع فاخر بلون شعارك');return}

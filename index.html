@@ -588,7 +588,9 @@ body.solo .db{grid-template-columns:minmax(0,1fr)}body.solo #sb,body.solo .mob{d
 <style>
 .nav{position:sticky;top:12px;z-index:20;display:flex;align-items:center;gap:16px;margin:12px max(4vw,12px) 0;padding:10px 16px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px -18px #07241b55}
 .sfda{display:inline-flex;align-items:center;gap:12px;margin:0 0 18px;padding:9px 16px 9px 14px;border-radius:14px;background:color-mix(in srgb,var(--pl) 8%,var(--card));border:1px solid color-mix(in srgb,var(--pl) 22%,var(--line));color:var(--pl);font-size:14px;line-height:1.45}
-.sfda span{display:grid}.sfda b{color:var(--ink);font-weight:700}.sfda small{color:var(--mut);font-size:12.5px}
+.hero .sfda{font-size:14px;line-height:1.5;max-width:min(100%,520px);text-align:start;margin:0 0 18px}
+.sfda svg{flex:none}.sfda span{display:grid;gap:3px}.sfda b{color:var(--ink);font-weight:700;text-wrap:balance}.sfda small{color:var(--mut);font-size:12.5px;line-height:1.6;text-wrap:balance}
+@media(max-width:600px){.hero .sfda{flex-direction:column;text-align:center;gap:8px;padding:12px 16px;width:100%;max-width:340px;font-size:13.5px}.hero .sfda span{justify-items:center}.hero .sfda svg{width:26px;height:26px}.hero .sfda small{font-size:12px}}
 .nav .lk{display:flex;gap:2px;margin-inline-start:12px;flex-wrap:nowrap;white-space:nowrap}
 @media(max-width:1240px){.nav .lk button[data-go=panel]{display:none}}@media(max-width:1100px){.nav .lk button[data-go=how]{display:none}}
 #v-home[dir=ltr] .btn .ico{transform:scaleX(-1)}#v-home[dir=ltr] .mmenu button{text-align:left}
@@ -1017,7 +1019,7 @@ footer.site a{color:#dbe6df}
   <div class="wrap fcols">
     <div style="display:grid;gap:10px;max-width:320px"><span class="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 37V18a13 13 0 0 1 26 0v19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 37V22a6 6 0 0 1 12 0v15z" fill="#c2a06a"/></svg>وِفادة</span><p style="color:#a9bdb2">واجهات رقمية فاخرة للمطاعم والكوفيهات والعيادات والفنادق والصالونات والمتاجر، من مكة المكرمة.</p></div>
     <div><b>المنصة</b><button data-go="features">المزايا</button><button data-go="ops">التشغيل</button><a href="#help">دليل التشغيل</a><button data-go="pricing">الأسعار</button><button data-go="faq">الأسئلة الشائعة</button></div>
-    <div><b>تواصل</b><a href="https://wa.me/966574395924" target="_blank" rel="noopener" dir="ltr">0574395924</a><span style="color:#a8908a;font-size:13px">واتساب واتصال</span></div>
+    <div><b>تواصل</b><a href="https://wa.me/966574395924" target="_blank" rel="noopener" dir="ltr">0574395924</a><span style="color:#d9c08c;font-size:13px;opacity:.85">واتساب واتصال</span></div>
     <div><b>ابدأ</b><a href="#start">أنشئ واجهتك</a><a href="#demo">شاهد مثال حي</a><a href="#dash" data-sandbox>لوحة تجريبية</a><button data-go="contact">تواصل معنا</button></div>
   </div>
   <div class="wrap fb"><span>© 2026 وِفادة. جميع الحقوق محفوظة.</span><span><a href="#help" class="fl">مركز المساعدة</a> · <a href="#terms" class="fl">الشروط والأحكام</a> · <a href="#privacy" class="fl">سياسة الخصوصية</a></span></div>

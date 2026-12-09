@@ -588,6 +588,8 @@ textarea.in{min-height:96px;resize:vertical}
 .sh .kick{margin-bottom:2px}
 .sh p{color:var(--mut);font-size:17px}
 .types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(min-width:720px){.types{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1080px){.types{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.dmpk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 0;font-size:14px;color:var(--mut)}.dmpk a{padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--pl);font-weight:600;text-decoration:none;background:var(--card)}.dmpk a:hover{border-color:var(--pl)}
+.tyw{display:grid;grid-template-rows:1fr auto;gap:8px;min-width:0}.tydm{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--pl) 6%,var(--card));color:var(--pl);font-weight:700;font-size:13.5px;text-decoration:none;text-align:center;transition:background .15s,border-color .15s}.tydm:hover{border-color:var(--pl);background:color-mix(in srgb,var(--pl) 12%,var(--card))}
 .ty{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px;cursor:pointer;text-align:right}
 .ty:hover{border-color:var(--pl)}
 .ty .a{height:150px;border-radius:14px;overflow:hidden}
@@ -820,7 +822,8 @@ footer.site a{color:#dbe6df}
   <div class="wrap show">
     <div><p class="kick">لوحة التحكم</p><h2 style="font-size:clamp(30px,4vw,48px);line-height:1.35">تدير نشاطك من جوالك في دقائق</h2>
       <ul><li>تعدّل الأسعار وتخفي الصنف اللي خلص بلمسة.</li><li>تتابع الطلبات وتحدّث حالتها.</li><li>تغيّر الطابع واللون وتشوف النتيجة مباشرة.</li><li>تطبع الباركود وتنسخ الرابط لحساباتك.</li></ul>
-      <a class="btn lg" style="margin-top:24px" href="#dash" data-sandbox>جرّب لوحة تجريبية</a></div>
+      <a class="btn lg" style="margin-top:24px" href="#dash" data-sandbox>جرّب لوحة تجريبية</a>
+      <p class="dmpk">أو جرّبها كـ <a href="#dash" data-sandbox="cafe">كوفي</a><a href="#dash" data-sandbox="clinic">عيادة</a><a href="#dash" data-sandbox="hotel">فندق</a><a href="#dash" data-sandbox="salon">صالون</a><a href="#dash" data-sandbox="store">متجر</a></p></div>
     <div class="brw" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>لوحة تحكم وِفادة</span></div>
       <div class="mini"><aside><b>وِفادة</b><span class="on">الرئيسية</span><span>المنيو والعناصر</span><span>المظهر والهوية</span><span>الطلبات</span><span>الباركود والرابط</span><span>الولاء والعروض</span></aside>
       <div class="mmain"><h4>أهلاً، مطعم ديرة الشواء</h4><div class="mk"><div><span>زيارات اليوم</span><b>268</b></div><div><span>الطلبات</span><b>14</b></div><div><span>متوسط الطلب</span><b>87 ر.س</b></div></div>
@@ -1515,7 +1518,7 @@ function sampleBookings(st){const H=st.biz.type==='hotel',its=st.items.filter(i=
   for(let d=1;d<30;d++){const n=H?(Rn()>.4?1:0):1+Math.floor(Rn()*3);for(let j=0;j<n;j++){const at=new Date();at.setDate(at.getDate()-d-1);at.setHours(10+Math.floor(Rn()*10),Math.floor(Rn()*60),0,0);const o=mk(Rn()>.93?'cancel':'done',-d,String(9+Math.floor(Rn()*11)).padStart(2,'0')+(Rn()>.5?'30':'00'),1+Math.floor(Rn()*3),Math.floor(Rn()*40),at.getTime());o.no=900+out.length;out.push(o)}}
   return out}
 function mkDemo(type){const st=make(type);st.v2=1;st.demo=true;st.orders=TYPES[type].mode==='book'?sampleBookings(st):sampleOrders(st);if(hasTables(st))st.tables=[1,2,3,4,5,6].map(n=>({id:uid(),n:'طاولة '+n}));const H=36e5;st.revs=(DEMO_REVS[type]||DEMO_REVS.restaurant).map(([r,n,c,h])=>({id:uid(),r,n,c,h:false,at:Date.now()-h*H}));const v=st.revs;st.rating={a:Math.round(v.reduce((a,x)=>a+x.r,0)/v.length*10)/10,n:v.length};return st}
-function sandbox(type){type=TYPES[type]?type:'restaurant';const A=ACC[DEMO_EMAIL];if(!A||!A.state.v2){ACC[DEMO_EMAIL]={name:'حساب تجريبي',pw:'',state:mkDemo(type),alt:{}};signIn(DEMO_EMAIL);return}signIn(DEMO_EMAIL);if(type!=='restaurant'&&S.biz.type!==type)demoSwitch(type,1)}
+function sandbox(type){const want=TYPES[type]?type:null;const A=ACC[DEMO_EMAIL];if(!A||!A.state.v2){ACC[DEMO_EMAIL]={name:'حساب تجريبي',pw:'',state:mkDemo(want||'restaurant'),alt:{}};signIn(DEMO_EMAIL);return}signIn(DEMO_EMAIL);if(want&&S.biz.type!==want)demoSwitch(want,1)}
 function demoSwitch(type,quiet){if(!S||!S.demo||!TYPES[type]||S.biz.type===type)return;const A=ACC[DEMO_EMAIL];if(!A)return;A.alt=A.alt||{};A.alt[S.biz.type]=S;let n=A.alt[type];delete A.alt[type];if(!n||!n.v2){n=mkDemo(type)}else{demoRebase(n)}demoInv(n);A.state=n;S=n;UI.sd=null;UI.st=null;persistAcc();
   const cur=(location.hash||'').slice(1);if(cur&&cur!=='dash'&&!NAVG().some(g=>g[1].some(x=>x[0]===cur)))location.hash='dash';else rerender();if(!quiet)toast(`تجرب الحين لوحة ${TYPES[type].label}`)}
 function demoBar(){if(!S||!S.demo||STAFF)return '';return `<div class="dmb" role="group" aria-label="جرّب نوع نشاط"><span>${ic('spark')}جرّب اللوحة كـ</span><div>${Object.entries(TYPES).map(([k,t])=>`<button data-d="demosw" data-v="${k}" aria-pressed="${S.biz.type===k}">${t.label}</button>`).join('')}</div></div>`}
@@ -1938,7 +1941,7 @@ function heroRender(){
 }
 matchMedia('(min-width:981px)').addEventListener('change',()=>{if(!$('#v-home').hidden)heroRender()});
 $('#heroTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;heroType=b.dataset.ht;heroRender()});
-$('#typeCards').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<button class="ty" data-pick="${k}"><span class="a"><img src="${imgSrc('img/'+TPL[k].cover+'.jpg',1)}" alt="" loading="lazy" decoding="async" width="240" height="240"></span><b>${t.label}</b><span>${t.desc}</span></button>`).join('');
+$('#typeCards').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<div class="tyw"><button class="ty" data-pick="${k}"><span class="a"><img src="${imgSrc('img/'+TPL[k].cover+'.jpg',1)}" alt="" loading="lazy" decoding="async" width="240" height="240"></span><b>${t.label}</b><span>${t.desc}</span></button><a class="tydm" href="#dash" data-sandbox="${k}">جرّب لوحة ${t.label.split(' ')[0]} ←</a></div>`).join('');
 $('#typeCards').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;heroType=b.dataset.pick;heroRender();$('.stage').scrollIntoView({behavior:'smooth',block:'start'})});
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('#mmenu').hidden=true;$('#burger').setAttribute('aria-expanded','false');document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth'})}));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gocontact]');if(g){e.preventDefault();document.getElementById('contact').scrollIntoView({behavior:'smooth'})}});

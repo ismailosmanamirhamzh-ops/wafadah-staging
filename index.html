@@ -120,6 +120,30 @@ img{max-width:100%}
 .alh{min-height:48px}
 </style>
 <style>.pbn.imp{background:#0f3d30;color:#fff;border-color:#0f3d30}.pbn.imp b{color:#fff}.pbn.imp span{color:#d9e6df}.pbn.imp .btn{background:#c9a66b;color:#0f3d30;border-color:#c9a66b}.admtab{margin:0 0 16px;flex-wrap:wrap}.admtab button,.admf button{white-space:nowrap}.admf{max-width:100%;overflow-x:auto;scrollbar-width:none}@media(max-width:640px){.tbl td:last-child:has(.admact){grid-column:1/-1;grid-row:auto;margin-top:6px}.tbl td:last-child .admact{flex-wrap:wrap}}</style>
+<style>
+/* ===== motion ===== */
+html.mo .wfr{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rd,0ms);will-change:opacity,transform}
+html.mo .wfr.wfri{opacity:1;transform:none}
+@media(hover:hover){
+ html.mo #v-home :is(.bx,.opc,.pl,.st,.tyw){transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s,opacity .85s cubic-bezier(.2,.7,.2,1)}
+ html.mo #v-home :is(.bx,.opc,.pl,.st):hover{box-shadow:0 30px 60px -30px rgba(74,48,25,.45),0 0 0 1px rgba(201,166,107,.55);border-color:rgba(201,166,107,.6)}
+ html.mo #v-home :is(.opc,.st,.tyw):hover{transform:translateY(-6px)}
+ html.mo #v-dash .kp>.pnl{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
+ html.mo #v-dash .kp>.pnl:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgba(74,48,25,.35)}
+}
+html.mo .pl.hot{--b:-6px}html.mo .wfr.wfri{transform:translateY(var(--b,0px))}html.mo .wftilt,html.mo .wfr.wfri.wftilt{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(calc(var(--ty,0px) + var(--b,0px)));transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s,opacity .85s}
+html.mo .wftilt.wftl,html.mo .wfr.wfri.wftilt.wftl{transition:transform .12s linear,box-shadow .5s,border-color .5s}
+html.mo .btn.gd{position:relative;overflow:hidden;isolation:isolate}
+html.mo .btn.gd::after{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,248,230,.55) 50%,transparent 65%);transform:translateX(120%);animation:wfSheen 5.5s ease-in-out infinite}
+@keyframes wfSheen{0%,62%{transform:translateX(120%)}100%{transform:translateX(-120%)}}
+html.mo #mainD.ent>:not(.pvfab){animation:wfUp .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*35ms)}
+html.mo #mainD.ent .kp>*{animation:wfUp .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms + 60ms)}
+@keyframes wfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.mo .end svg{animation:wfGlow 4s ease-in-out infinite}
+@keyframes wfGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(227,201,149,0))}50%{filter:drop-shadow(0 0 14px rgba(227,201,149,.55))}}
+@media print{.wfr{opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){html.mo .wfr{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 
@@ -405,7 +429,7 @@ textarea.in{min-height:96px;resize:vertical}
 .mn-pop h3{font-size:22px;line-height:1.45;margin:0}.mn-pop p{color:var(--m-mut);font-size:14.5px;line-height:1.7;margin:0}
 .mn-pop .cd{justify-self:center;font-style:normal;font-size:13px;background:var(--m-bg);border-radius:99px;padding:6px 12px}
 .mn-pop .pcp{display:flex;align-items:center;gap:10px;justify-content:center;border:1.5px dashed var(--acct,var(--acc));background:none;border-radius:16px;padding:10px 14px;color:var(--m-ink);cursor:pointer;font:inherit}
-.mn-pop .pcp span{font-size:13px;color:var(--m-mut)}.mn-pop .pcp b{font-size:18px;letter-spacing:1.5px}.mn-pop .pcp i{font-style:normal;font-size:13px;font-weight:700;color:var(--acct,var(--acc))}
+.mn-pop .pcp span{font-size:13px;color:var(--m-mut);white-space:nowrap;flex-shrink:0}.pcp b{min-width:0;overflow-wrap:anywhere}.pcp i{flex-shrink:0}.mn-pop .pcp b{font-size:18px;letter-spacing:1.5px}.mn-pop .pcp i{font-style:normal;font-size:13px;font-weight:700;color:var(--acct,var(--acc))}
 .mn-pop .pgo{min-height:52px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:700 16px/1 inherit;cursor:pointer;margin-top:4px}
 .mn-offs .fr{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;scroll-snap-type:x mandatory}.mn-offs .fr::-webkit-scrollbar{display:none}
 .mn-offs .oc{position:relative;flex:0 0 150px;scroll-snap-align:start;display:grid;gap:6px;text-align:start;background:var(--m-card);border:1px solid var(--m-line);border-radius:20px;padding:8px 8px 12px;cursor:pointer;color:var(--m-ink);font:inherit}
@@ -725,10 +749,10 @@ body.solo .db{grid-template-columns:minmax(0,1fr)}body.solo #sb,body.solo .mob{d
 .faq summary::after{content:"+";color:var(--pl);font-size:22px;line-height:1}
 .faq details[open] summary::after{content:"−"}
 .faq p{color:var(--mut);padding-bottom:16px}
-.end{background:var(--plg);color:#fff;text-align:center;border-radius:400px 400px 0 0;max-width:1180px;margin:0 auto;padding:80px 24px 64px;display:grid;justify-items:center;gap:16px}
+.end{background:var(--geo) center/72px repeat,radial-gradient(120% 95% at 50% 0%,#7a5530 0%,#4a3019 42%,#24170b 100%);box-shadow:inset 0 1px 0 rgba(227,201,149,.35);color:#fff;text-align:center;border-radius:400px 400px 0 0;max-width:1180px;margin:0 auto;padding:80px 24px 64px;display:grid;justify-items:center;gap:16px}
 @media(max-width:700px){.end{border-radius:160px 160px 0 0;padding-top:96px}}
 .end h2{font-size:clamp(28px,4vw,46px);max-width:18ch}
-.end p{color:#d9e7df;max-width:52ch}
+.end p{color:#ecdcc0;max-width:52ch}.end h2{color:#fff7e8}
 footer.site{background:var(--geo) center/72px repeat,linear-gradient(180deg,#0c3428,#05190f);color:#dbe6df;padding:40px max(5vw,16px);font-size:14px}
 footer.site .wrap{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:center}
 footer.site .mark{color:#fff;--mk:#c9a66b}
@@ -994,7 +1018,7 @@ footer.site a{color:#dbe6df}
 
 <section class="band" id="contact">
   <div class="wrap lead">
-    <div class="lt"><p class="kick" style="color:#e3c995">جاهز تبدأ؟</p><h2>خلّ فريقنا يجهزها لك</h2><p>اترك اسمك ورقمك، ونتواصل معك على واتساب نشرح لك المنصة ونجهز واجهتك معك خطوة بخطوة.</p><p class="ticks" style="justify-content:flex-start;color:#e3c995"><span>نرد عليك في نفس اليوم</span></p><p style="color:#fff;font-size:18px">أو كلّمنا مباشرة: <a href="https://wa.me/966574395924" target="_blank" rel="noopener" style="color:#fff;font-weight:700" dir="ltr">0574395924</a></p></div>
+    <div class="lt"><p class="kick" style="color:#e3c995">جاهز تبدأ؟</p><h2>خلّ فريقنا يجهزها لك</h2><p>اترك اسمك ورقمك، ونتواصل معك على واتساب نشرح لك المنصة ونجهز واجهتك معك خطوة بخطوة.</p><p class="ticks" style="justify-content:flex-start;color:#e3c995"><span>نرد عليك في نفس اليوم</span></p><p style="color:#fff;font-size:18px">أو كلّمنا مباشرة: <a href="https://wa.me/966574395924" target="_blank" rel="noopener" style="color:#fff;font-weight:700" dir="ltr">0574395924</a> · <a href="https://wa.me/966595500027" target="_blank" rel="noopener" style="color:#fff;font-weight:700" dir="ltr">0595500027</a></p></div>
     <form class="lf" id="leadF"><h3>تواصل معنا</h3><p class="note">اكتب اسمك ورقمك ونتواصل معك.</p>
       <label class="f">الاسم<input class="in" id="ld-n" required placeholder="محمد" autocomplete="name"></label>
       <label class="f">رقم الجوال<input class="in" id="ld-p" required dir="ltr" inputmode="tel" placeholder="05XXXXXXXX" autocomplete="tel"></label>
@@ -1027,7 +1051,7 @@ footer.site a{color:#dbe6df}
   <div class="wrap fcols">
     <div style="display:grid;gap:10px;max-width:320px"><span class="mark"><svg viewBox="0 0 120 140" aria-hidden="true"><path class="ma" d="M20 132V62a40 40 0 0 1 80 0v70" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38 132V70a22 22 0 0 1 44 0v62z" fill="#c9a66b"/><g transform="translate(60 35)" fill="#c9a66b"><rect x="-5" y="-5" width="10" height="10"/><rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/></g></svg>وِفادة</span><p style="color:#a9bdb2">واجهات رقمية فاخرة للمطاعم والكوفيهات والعيادات والفنادق والصالونات والمتاجر، من مكة المكرمة.</p></div>
     <div><b>المنصة</b><button data-go="features">المزايا</button><button data-go="ops">التشغيل</button><a href="#help">دليل التشغيل</a><button data-go="pricing">الأسعار</button><button data-go="faq">الأسئلة الشائعة</button></div>
-    <div><b>تواصل</b><a href="https://wa.me/966574395924" target="_blank" rel="noopener" dir="ltr">0574395924</a><span style="color:#d9c08c;font-size:13px;opacity:.85">واتساب واتصال</span><a href="mailto:info@wafadah.com" dir="ltr">info@wafadah.com</a><span style="color:#d9c08c;font-size:13px;opacity:.85">البريد الإلكتروني</span></div>
+    <div><b>تواصل</b><a href="https://wa.me/966574395924" target="_blank" rel="noopener" dir="ltr">0574395924</a><a href="https://wa.me/966595500027" target="_blank" rel="noopener" dir="ltr">0595500027</a><span style="color:#d9c08c;font-size:13px;opacity:.85">واتساب واتصال</span><a href="mailto:info@wafadah.com" dir="ltr">info@wafadah.com</a><span style="color:#d9c08c;font-size:13px;opacity:.85">البريد الإلكتروني</span></div>
     <div><b>الحلول</b><a href="menu-electronic/">منيو إلكتروني بالباركود</a><a href="cashier-system/">نظام كاشير</a><a href="appointment-booking/">حجز مواعيد</a><a href="hotel-system/">نظام فنادق</a><a href="online-store/">متجر إلكتروني</a><a href="restaurant-management/">برنامج إدارة مطاعم</a><a href="cafe-menu/">منيو كوفي</a></div>
     <div><b>ابدأ</b><a href="#start">أنشئ واجهتك</a><a href="#demo">شاهد مثال حي</a><a href="#dash" data-sandbox>لوحة تجريبية</a><button data-go="contact">تواصل معنا</button></div>
   </div>
@@ -3667,7 +3691,7 @@ let curPage='dash';
 function dashRender(page){
   if(!SUB&&SRC!=='fb')ensureSub();
   if(page==='dash-admin'&&!ADM&&isAdmin())admLoad();
-  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+planBanner())+PAGES[page]();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
+  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+planBanner())+PAGES[page]();dashEnter(page);$('#db').classList.remove('open');document.body.classList.remove('pvopen');
   const pv=$('#pvPhone');if(pv){mountMenu(pv,S,'live');loyFocus()}
   if($('[data-tq]')||$('#qrBox'))loadQR().then(drawQRs);
 
@@ -4213,6 +4237,21 @@ function startFb(bg){if(FBSTART)return FBSTART;if(!bg)READY=false;FBSTART=(async
     first=false;READY=true;route();if(S)pwaSetup({id:'#dash',name:'وِفادة · '+(S.biz.name||'لوحة التحكم'),short:'وِفادة',start:location.origin+location.pathname+'#dash'});
   });
 })();return FBSTART}
+
+/* ===== motion ===== */
+const MO=(()=>{try{return 'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+if(MO)document.documentElement.classList.add('mo');
+const RV_SEL='#v-home .wrap>.sh,#v-home .bx,#v-home .tyw,#v-home .opc,#v-home .st,#v-home .pl,#v-home .faq>*,#v-home .lt,#v-home .lf,#v-home .end,#v-home .show,#v-home .cmp,#v-home .steps';
+let RVO=null;
+function motionScan(){if(!MO)return;if(!RVO)RVO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('wfri');RVO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  const els=[...document.querySelectorAll(RV_SEL)].filter(el=>!el.classList.contains('wfr'));
+  const grp=new Map();els.forEach(el=>{const p=el.parentElement,n=grp.get(p)||0;grp.set(p,n+1);el.style.setProperty('--rd',Math.min(n,6)*90+'ms');el.classList.add('wfr');RVO.observe(el)});
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.querySelectorAll('#v-home .bx,#v-home .pl').forEach(el=>{if(el._tl)return;el._tl=1;el.classList.add('wftilt');
+    el.addEventListener('mousemove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.classList.add('wftl');el.style.setProperty('--ry',(x*7).toFixed(2)+'deg');el.style.setProperty('--rx',(-y*7).toFixed(2)+'deg');el.style.setProperty('--ty','-6px')});
+    el.addEventListener('mouseleave',()=>{el.classList.remove('wftl');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg');el.style.setProperty('--ty','0px')})})}
+if(MO){let mt=0;const vh=document.getElementById('v-home');if(vh)new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(motionScan,60)}).observe(vh,{childList:true,subtree:true});setTimeout(motionScan,50)}
+let ENT_PG=null;
+function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_PG===page)return;ENT_PG=page;m.classList.remove('ent');[...m.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));m.querySelectorAll('.kp').forEach(k=>[...k.children].forEach((c,i)=>c.style.setProperty('--i',i)));void m.offsetWidth;m.classList.add('ent');clearTimeout(dashEnter.t);dashEnter.t=setTimeout(()=>m.classList.remove('ent'),950)}
 (async()=>{
   const pm=new URLSearchParams(location.search).get('m');
   if(pm){await fbInit();bootPublic(pm.toLowerCase());return}

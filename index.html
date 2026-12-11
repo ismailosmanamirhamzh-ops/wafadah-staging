@@ -126,6 +126,12 @@ img{max-width:100%}
 </style>
 <style>.phone .mn-info{flex-wrap:wrap;overflow:visible;row-gap:6px}.phone .mn-info span{flex:0 1 auto}.pbn.imp{background:#0f3d30;color:#fff;border-color:#0f3d30}.pbn.imp b{color:#fff}.pbn.imp span{color:#d9e6df}.pbn.imp .btn{background:#c9a66b;color:#0f3d30;border-color:#c9a66b}.admtab{margin:0 0 16px;flex-wrap:wrap}.admtab button,.admf button{white-space:nowrap}.admf{max-width:100%;overflow-x:auto;scrollbar-width:none}@media(max-width:640px){.tbl td:last-child:has(.admact){grid-column:1/-1;grid-row:auto;margin-top:6px}.tbl td:last-child .admact{flex-wrap:wrap}}</style>
 <style>
+.dmx .h4{font-size:15px;margin:18px 0 8px}.dmhd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}.dmhd div{display:grid;min-width:0}.dmhd small{color:var(--mut);font-size:12px}.dmhd b,.dmhd a{font-size:17px;font-weight:700;word-break:break-all;color:var(--pl)}
+.dmst{list-style:none;margin:18px 0 6px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dmst li{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;position:relative}.dmst li::before{content:"";position:absolute;top:17px;inset-inline-start:calc(50% + 22px);inset-inline-end:calc(-50% + 22px);height:2px;background:var(--line)}.dmst li:last-child::before{display:none}.dmst li.ok::before{background:var(--pl)}.dmst i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--bg);color:var(--mut);border:2px solid var(--line);position:relative;z-index:1}.dmst li.ok i{background:var(--pl);border-color:var(--pl);color:#fff}.dmst li.on i{border-color:#c9a66b;color:var(--pl);box-shadow:0 0 0 4px rgba(201,166,107,.22)}.dmst b{font-size:13px}.dmst small{font-size:11.5px;color:var(--mut)}
+.dmrec{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}.dmrh,.dmrr{display:grid;grid-template-columns:76px 1fr 1.6fr;gap:10px;padding:10px 14px;align-items:center}.dmrh{background:light-dark(#f6f2ea,#1d211f);color:var(--mut);font-size:12.5px;font-weight:700}.dmv{display:flex;align-items:center;gap:6px;min-width:0}.dmv code{font-size:13.5px;font-weight:700;word-break:break-all;background:light-dark(#f6f2ea,#1d211f);padding:4px 8px;border-radius:8px}.dmv .ib{flex:none;width:32px;height:32px}
+.dmreg{display:grid;gap:6px;margin:14px 0}.dmreg details{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.dmreg summary{cursor:pointer;font-weight:700;font-size:14px}.dmreg p{margin:8px 0 2px;font-size:13.5px;color:var(--mut);line-height:1.8}
+.dmwarn{background:light-dark(#fff4e5,#33270f);color:light-dark(#8a5a00,#f3c873);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}.dmok{display:grid;gap:6px;background:light-dark(#e9f6ee,#11291c);border-radius:12px;padding:14px 16px;margin:14px 0}.dmok span{font-size:14px;line-height:1.8}.dmoff{display:grid;gap:6px;justify-items:start;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}.dmoff span{font-size:13.5px;color:var(--mut)}.dmlast{font-size:12.5px}.dmx .lnk.dn{color:var(--bad);margin-top:14px;font-size:13px}.dmx .acts{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.dmtips{margin:0;padding-inline-start:18px;display:grid;gap:8px;font-size:13.5px;color:var(--mut);line-height:1.8}
+@media(max-width:640px){.dmrh{display:none}.dmrr{grid-template-columns:1fr;gap:8px}.dmrr>b::before{content:"النوع: ";color:var(--mut);font-weight:400}.dmst small{display:none}.dmst b{font-size:11.5px}}
 /* ===== motion ===== */
 html.mo .wfr{opacity:.001;transform:translateY(22px) scale(.99);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--rd,0ms);will-change:opacity,transform}
 html.mo .wfr.wfri{opacity:1;transform:none}
@@ -2283,7 +2289,7 @@ $('#suCard').addEventListener('click',e=>{
 $('#suCard').addEventListener('input',e=>{if(e.target.id==='su-name'||e.target.id==='su-wa'||e.target.id==='su-slug'){suGrab();mountMenu($('#suPhone'),suState(),'demo-su')}});
 
 /* ---------- DASHBOARD ---------- */
-const I={pos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 8h4M7 11h7"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',tables:'<path d="M3 9h18M5 9v11M19 9v11M8 5h8l2 4H6z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',star2:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/><path d="M8 21h8"/>',
+const I={refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',pos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 8h4M7 11h7"/>',box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',stats:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',tables:'<path d="M3 9h18M5 9v11M19 9v11M8 5h8l2 4H6z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',star2:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/><path d="M8 21h8"/>',
 home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 content:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/>',
 look:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5"/><circle cx="12" cy="7.5" r="1.5"/><circle cx="16" cy="10" r="1.5"/><path d="M12 21a3 3 0 0 1 0-6h2"/>',
@@ -2298,7 +2304,8 @@ const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const kitchenN=()=>S&&S.biz.type==='store'?'تجهيز الطلبات':S&&S.biz.type==='cafe'?'شاشة تحضير البار':'شاشة المطبخ';
 const contentN=()=>({restaurant:'المنيو والأصناف',cafe:'المنيو والمشروبات',clinic:'الخدمات والأطباء',hotel:'الوحدات والخدمات',salon:'الخدمات والباقات',store:'المنتجات'})[S.biz.type]||'المنيو والعناصر';
 const NAVG=()=>[[null,[['dash','الرئيسية','home']]],['المتابعة',[['dash-stats','الإحصائيات','stats'],['dash-reports','التقارير','plan'],['dash-orders',T().mode==='book'?'الحجوزات':'الطلبات','orders'],...(T().mode==='book'?[['dash-sched',S.biz.type==='hotel'?'جدول الإقامات':'جدول المواعيد','cal']]:[]),...(T().mode==='cart'?[['dash-pos','الكاشير','pos']]:[]),...(T().mode==='cart'?[['dash-kitchen',kitchenN(),'tables']]:[]),...(wlOk(S)?[['dash-wait',T().mode==='book'?'طابور الانتظار':'قائمة الانتظار','users']]:[])]],['القائمة',[['dash-content',contentN(),'content'],...(T().mode==='cart'?[['dash-stock','المخزون والتكلفة','box']]:[]),['dash-look','المظهر والهوية','look'],['dash-qr','الباركود والرابط','qr'],...(hasTables(S)?[['dash-tables','إدارة الطاولات','tables']]:[])]],['التسويق',[['dash-ai','المساعد الذكي','spark'],['dash-loyalty','الولاء والعروض','loyalty'],['dash-apps','التكاملات','plug']]],['العملاء',[['dash-customers','العملاء','users'],['dash-reviews','تقييم العملاء','star2']]],['المالية',[['dash-books','المشتريات والحسابات','stats']]],['الإدارة',[['dash-info','الإعدادات','info'],['dash-domain','ربط الدومين','domain'],['dash-staff','الموظفين والمشرفين','users'],['dash-plan','الباقة','plan'],...(isAdmin()?[['dash-admin','إدارة المنصة','users']]:[])]]];
-const link=()=>`${location.origin}${location.pathname}?m=${encUC(S.biz.slug)}`;
+const baseLink=()=>`${window.__WF_HOST?'https://wafadah.com/':location.origin+location.pathname}?m=${encUC(S.biz.slug)}`;
+const link=()=>S.domain&&S.domain.state==='live'&&S.domain.host?`https://${S.domain.host}/`:baseLink();
 function soloBar(title,extra=''){const a=ACT(),L=(STAFF_PAGES[a.role]||[]).filter(h=>NAVG().some(g=>g[1].some(x=>x[0]===h))),nm=h=>{for(const g of NAVG())for(const x of g[1])if(x[0]===h)return x[1];return h};
   return `<div class="tb solo"><div class="sotop"><div class="soid"><b>${esc(S.biz.name)}</b><span>${esc(a.name)} · ${ROLE_N[a.role]||''}${myBr()?' · '+esc(myBr()):''}</span></div>${L.length>1?`<nav class="sotabs" aria-label="الأقسام">${L.map(h=>`<a href="#${h}" class="${curPage===h?'on':''}">${esc(nm(h))}</a>`).join('')}</nav>`:''}<div class="soact">${a.dev?`<button class="btn sm gh" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button class="btn sm gh" data-d="logout">${ic('logout')}خروج</button>`}</div></div><h1 class="soh">${title}</h1>${extra?`<div class="tbx">${extra}</div>`:''}</div>`}
 function sidebar(page){
@@ -2327,7 +2334,7 @@ function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.ro
 const NEWS=[['ديسمبر 2026','هوية جديدة لوِفادة','ألوان زمردية ونحاسية وخط IBM Plex العربي في كل المنصة.'],['ديسمبر 2026','تطبيق المندوب','كل مندوب له رابط يتثبّت على جواله، يشوف طلباته ويحدّث الحالة، والعميل يتابع المندوب.'],['ديسمبر 2026','الاستلام من السيارة','العميل يكتب نوع سيارته ويضغط «وصلت»، ويوصلك تنبيه فوري بصوت.'],['ديسمبر 2026','تطبيق خاص باسم محلك','زبائنك يثبّتون تطبيقك بشعارك على الآيفون والأندرويد ويطلبون منه مباشرة.'],['ديسمبر 2026','المشتريات والحسابات','فواتير الموردين والمصروفات وقائمة الدخل وملخص الضريبة في الباقة الذهبية.'],['ديسمبر 2026','تعديل الطلبات في الكاشير','إلغاء صنف بسبب، رمز المدير، تقسيم الفاتورة، ونقل ودمج الطاولات.'],['ديسمبر 2026','تقويم مواعيد حقيقي وحجز الفنادق بالتواريخ','العميل يختار من الأوقات المتاحة فقط بدون تعارض، والفنادق بتاريخ الوصول وعدد الليالي.'],['ديسمبر 2026','التكاملات: Webhook و Google Sheets','كل طلب يوصل لنظامك أو لشيت قوقل تلقائياً، مع حالة الدفع في كل طلب.'],['ديسمبر 2026','التقارير والتكاملات','تقارير مبيعات بفترات مخصصة مع تصدير إكسل، وربط تحليلات قوقل وبكسلات الإعلانات.'],['ديسمبر 2026','الأحجام والخيارات ومعلومات هيئة الغذاء','أسعار حسب الحجم، خيارات إلزامية، مسببات الحساسية والكافيين وتنبيه الأملاح.'],['ديسمبر 2026','مناطق التوصيل والطلب المجدول','رسوم لكل حي، والزبون يحدد وقت الاستلام أو التوصيل.'],['ديسمبر 2026','الفروع والاستيراد من إكسل','كل فرع بواتسابه، ورفع المنيو من ملف إكسل بقالب جاهز.'],['ديسمبر 2026','تنبيه صوتي للطلبات وطباعة الطلب','الطلب يوصل لحظياً بصوت وإشعار، وتطبعه بضغطة.']];
 const T=()=>TYPES[S.biz.type];
 function checklist(){
-  const c=[['logo','ارفع شعار نشاطك',!!S.biz.logo,'dash-look'],['items','أضف 5 عناصر أو أكثر بأسعارها',S.items.length>=5,'dash-content'],['photo','ارفع صورة لعنصر واحد على الأقل',S.items.some(i=>i.img),'dash-content'],['wa','أضف رقم واتساب الطلبات',!!S.biz.whats&&S.biz.whats!=='966555012345','dash-info'],['info','أكمل بياناتك: المدينة وأوقات العمل',!!(S.biz.city&&(S.biz.hours||S.biz.sched&&S.biz.sched.auto)),'dash-info'],['qr','اطبع الباركود للطاولات',!!S.done.qr,'dash-qr'],['dom','اربط دومينك الخاص',S.domain.state==='ok'||!!S.domain.name,'dash-domain']];
+  const c=[['logo','ارفع شعار نشاطك',!!S.biz.logo,'dash-look'],['items','أضف 5 عناصر أو أكثر بأسعارها',S.items.length>=5,'dash-content'],['photo','ارفع صورة لعنصر واحد على الأقل',S.items.some(i=>i.img),'dash-content'],['wa','أضف رقم واتساب الطلبات',!!S.biz.whats&&S.biz.whats!=='966555012345','dash-info'],['info','أكمل بياناتك: المدينة وأوقات العمل',!!(S.biz.city&&(S.biz.hours||S.biz.sched&&S.biz.sched.auto)),'dash-info'],['qr','اطبع الباركود للطاولات',!!S.done.qr,'dash-qr'],['dom','اربط دومينك الخاص',S.domain.state==='live'||!!S.domain.host||!!S.domain.name,'dash-domain']];
   return c;
 }
 function pHome(){
@@ -2440,15 +2447,56 @@ function pQR(){
   </div></div>`;
 }
 function pDomain(){
-  const d=S.domain,p=myPlan(),paid=['basic','pro','gold'].includes(p);
-  return topbar('ربط الدومين')+`<div class="two"><div class="pnl"><h2 class="h3">دومينك الخاص</h2>
-  <p class="note">تقدر تربط واجهتك بدومينك (مثل menu.yourname.sa) بدون ما تنقل ملكيته. اكتب الدومين وأرسل الطلب، وفريق وِفادة يرسل لك السجلات المطلوبة ويتابع معك الربط خطوة بخطوة.</p>
-  <label class="f">الدومين<input class="in" id="dm" dir="ltr" placeholder="example.com" value="${esc(d.name)}" maxlength="80"></label>
-  <button class="btn" data-d="dm-save">${d.state==='req'?'حدّث الطلب':'أرسل طلب الربط'}</button>
-  ${d.name&&d.state==='req'?`<div class="lr"><div><b>طلبك وصل: ${esc(d.name)}</b><span>بنتواصل معك على واتساب بالسجلات المطلوبة. الربط ياخذ عادة من ساعة إلى 24 ساعة بعد إضافتها.</span></div><span class="tagS s-prep">قيد المعالجة</span></div>`:''}
-  ${!paid&&!S.demo?'<p class="note">ربط الدومين متاح في كل الباقات المدفوعة. تقدر ترسل الطلب الحين، ويتفعل الربط بعد الاشتراك.</p>':''}
-  </div><div class="pnl"><h2 class="h3">ما عندك دومين؟</h2><p class="note">رابطك الحالي يشتغل مباشرة وتقدر تطبعه في الباركود من الحين:</p><p dir="ltr" style="text-align:right;word-break:break-all"><code>${esc(link())}</code></p><p class="note">تشتري الدومين من نطاق السعودية (.sa) أو أي شركة دومينات، وبعدها ترسل لنا الطلب من هنا.</p></div></div>`;
+  const d=S.domain||(S.domain={name:'',state:'none'}),p=myPlan(),paid=['basic','pro','gold'].includes(p)||isAdmin(),h=d.host||'',st=d.state||'none',on=!!h&&['dns','ssl','verifying','live'].includes(st);
+  const sub=h?dmSub(h):'';const step={dns:1,ssl:2,verifying:3,live:4}[st]||0;
+  const STEPS=[['أضف السجل','عند شركة الدومين'],['نتحقق من الربط','تلقائياً خلال دقائق'],['شهادة الأمان','قفل HTTPS مجاني'],['واجهتك شغالة','على دومينك']];
+  const REG=[['Namecheap','Domain List ← Manage ← Advanced DNS ← Add New Record، واختر CNAME Record.'],['GoDaddy','My Products ← DNS ← Add New Record، واختر النوع CNAME.'],['Cloudflare','DNS ← Records ← Add record، واختر CNAME. تقدر تخلي السحابة برتقالية أو رمادية، الاثنين يشتغلون.'],['نطاق .sa وغيرها','من لوحة الشركة اللي تدير سجلات DNS لدومينك (الاستضافة غالباً)، أضف سجل CNAME بنفس القيم.']];
+  const rec=`<div class="dmrec"><div class="dmrh"><span>النوع</span><span>الاسم (Host)</span><span>القيمة (Target)</span></div><div class="dmrr"><b dir="ltr">CNAME</b><span class="dmv"><code dir="ltr">${esc(sub)}</code><button class="ib" data-copytxt="${esc(sub)}" aria-label="نسخ الاسم">${ic('copy')}</button></span><span class="dmv"><code dir="ltr">${DOM_TARGET}</code><button class="ib" data-copytxt="${DOM_TARGET}" aria-label="نسخ القيمة">${ic('copy')}</button></span></div></div>`;
+  const stepper=`<ol class="dmst">${STEPS.map((x,k)=>`<li class="${k+1<step||st==='live'?'ok':k+1===step?'on':''}"><i>${k+1<step||st==='live'?'✓':k+1}</i><b>${x[0]}</b><small>${x[1]}</small></li>`).join('')}</ol>`;
+  const badge=st==='live'?'<span class="tagS s-done">مربوط ✓</span>':st==='dns'?'<span class="tagS s-prep">بانتظار السجل</span>':'<span class="tagS s-ready">قيد التفعيل</span>';
+  let body;
+  if(!on){body=`<p class="note">اربط واجهتك بدومينك الخاص (مثل <b dir="ltr">menu.yourname.sa</b> أو <b dir="ltr">www.yourname.com</b>) بدون ما تنقل ملكيته. نسجّل الدومين ونصدر شهادة الأمان تلقائياً، وأنت تضيف سجل واحد بس.</p>
+   <label class="f">الدومين<input class="in" id="dm" dir="ltr" placeholder="menu.example.com" value="${esc(d.name||'')}" maxlength="120" autocomplete="off"></label>
+   ${paid||S.demo||SRC!=='fb'?`<button class="btn" data-d="dm-connect">${ic('domain')}اربط الدومين</button>`:`<p class="note">ربط الدومين متاح في كل الباقات المدفوعة.</p><a class="btn" href="#dash-plan">اختر باقتك</a>`}
+   ${st==='req'&&d.name?`<div class="lr"><div><b>طلبك وصل: ${esc(d.name)}</b><span>فريقنا يتابع معك الربط على واتساب.</span></div><span class="tagS s-prep">قيد المعالجة</span></div>`:''}
+   ${d.api==='off'?`<div class="dmoff"><b>الربط التلقائي يتجهّز حالياً</b><span>تقدر ترسل الطلب لفريقنا ونربطه لك يدوياً.</span><button class="btn sm gh" data-d="dm-save">اطلب الربط من فريقنا</button></div>`:''}`}
+  else{body=`<div class="dmhd"><div><small>دومينك</small>${st==='live'?`<a href="https://${esc(h)}/" target="_blank" rel="noopener" dir="ltr">${esc(h)}</a>`:`<b dir="ltr">${esc(h)}</b>`}</div>${badge}</div>${stepper}
+   ${st==='live'?`<div class="dmok"><b>تم الربط بنجاح 🎉</b><span>واجهتك تفتح الحين على <b dir="ltr">https://${esc(h)}</b> بقفل أمان، والباركود والروابط في لوحتك صارت تستخدم دومينك تلقائياً.</span></div>`:
+   `<h3 class="h4">أضف هذا السجل عند شركة الدومين</h3>${rec}
+   ${d.dns==='other'?`<p class="dmwarn">الدومين يشير لمكان ثاني حالياً. احذف أي سجل A أو CNAME قديم لنفس الاسم <b dir="ltr">${esc(sub)}</b>، وخلي سجلنا بس.</p>`:''}
+   ${(d.errors||[]).length&&st!=='dns'?`<p class="dmwarn">${(d.errors||[]).map(esc).join('<br>')}</p>`:''}
+   <div class="dmreg">${REG.map(r=>`<details><summary>${r[0]}</summary><p>${r[1]}</p></details>`).join('')}</div>
+   ${d.root?`<p class="note">الدومين الرئيسي <b dir="ltr">${esc(d.root)}</b>: فعّل عند شركة الدومين «تحويل» (URL Redirect) منه إلى <b dir="ltr">https://${esc(h)}</b> عشان يفتح الاثنين.</p>`:''}
+   <div class="acts"><button class="btn" data-d="dm-check">${ic('refresh')}افحص الآن</button><span class="note dmlast">${d.chk?'آخر فحص: '+ago(d.chk):'نفحص تلقائياً كل شوي وأنت في هذي الصفحة'}</span></div>`}
+   <button class="lnk dn" data-d="dm-remove">إلغاء ربط الدومين</button>`}
+  return topbar('ربط الدومين')+`<div class="two"><div class="pnl dmx"><h2 class="h3">دومينك الخاص</h2>${body}</div>
+  <div class="pnl"><h2 class="h3">${on&&st==='live'?'رابطك الأساسي':'رابطك الحالي'}</h2><p class="note">${on&&st==='live'?'رابط وِفادة يبقى شغال كاحتياط:':'يشتغل مباشرة وتقدر تطبعه في الباركود من الحين:'}</p><p dir="ltr" style="text-align:right;word-break:break-all"><code>${esc(baseLink())}</code></p>
+  <h3 class="h4">نصائح</h3><ul class="dmtips"><li>الأفضل دومين فرعي مثل <b dir="ltr">menu</b> أو <b dir="ltr">www</b>، لأن أغلب الشركات ما تسمح بسجل CNAME على الدومين الرئيسي.</li><li>إضافة السجل تاخذ من دقائق إلى ساعة حسب الشركة، وشهادة الأمان تطلع تلقائياً بعدها.</li><li>ما عندك دومين؟ تقدر تشتريه من نطاق السعودية (.sa) أو أي شركة دومينات.</li></ul></div></div>`;
 }
+const DOM_TARGET='shops.wafadah.com';
+const DOM_API=/(^|\.)wafadah\.com$/.test(location.hostname)?'/__wf/domain':'https://wafadah.com/__wf/domain';
+const SLD2=/^(com|net|org|edu|gov|med|sch|co|ac)$/;
+function dmRoot(h){const p=h.split('.');return p.length>2&&SLD2.test(p[p.length-2])?p.slice(-3).join('.'):p.slice(-2).join('.')}
+function dmSub(h){const r=dmRoot(h);return h===r?'@':h.slice(0,-(r.length+1))}
+function dmNorm(v){return String(v||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/[\/?#].*$/,'').replace(/\.$/,'')}
+async function dmCall(act,host){try{const u=FB&&FB.auth.currentUser;if(!u)return{err:'off'};const t=await u.getIdToken();const r=await fetch(`${DOM_API}/${act}`,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({host})});let j;try{j=await r.json()}catch(e){j={err:'off'}}if(r.status===503||(r.status===404&&j.err!=='unknown'))j.err='off';return j}catch(e){return{err:'off'}}}
+function dmApply(j){const d=S.domain;d.chk=Date.now();if(j.err)return false;d.state=j.state==='none'?'dns':j.state;d.dns=j.dns||'';d.errors=j.errors||[];if(d.state==='live'){d.name=d.host}save();return true}
+async function dmConnect(a){let n=dmNorm($('#dm').value);if(!n){toast('اكتب الدومين أولاً');return}if(!/^(?=.{4,120}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(n)){toast('اكتب الدومين بهذا الشكل: menu.example.com');return}if(/(^|\.)wafadah\.com$/.test(n)){toast('اكتب دومينك أنت، مب دومين وِفادة');return}
+    let root='';if(dmSub(n)==='@'){root=n;n='www.'+n}
+    if(!S.demo&&SRC==='fb'&&!(['basic','pro','gold'].includes(myPlan())||isAdmin())){toast('ربط الدومين متاح في الباقات المدفوعة');location.hash='dash-plan';return}
+    const b=a.closest('button');if(b){b.disabled=true;b.textContent='جاري الربط...'}
+    if(S.demo||SRC!=='fb'){S.domain={name:'',host:n,root,state:'dns',dns:'none',sim:0,at:Date.now()};save();rerender();dmPoll();toast('سجّلنا دومينك، أضف السجل الحين');return}
+    try{await FB.fs.setDoc(fsd('domains',n),{uid:UID,slug:S.biz.slug,at:Date.now()})}catch(e){if(b){b.disabled=false;b.textContent='اربط الدومين'}toast('هذا الدومين مربوط بحساب ثاني');return}
+    const j=await dmCall('add',n);
+    if(j.err==='off'||j.err==='cf'||j.err==='server'){S.domain={...S.domain,name:n,api:'off'};save();rerender();toast(j.err==='off'?'الربط التلقائي يتجهّز، أرسل الطلب لفريقنا':'تعذر تسجيل الدومين: '+(j.detail||''));return}
+    if(j.err){if(b){b.disabled=false;b.textContent='اربط الدومين'}toast('تعذر الربط، حدّث الصفحة وجرّب مرة ثانية');return}
+    S.domain={name:'',host:n,root,state:'dns',at:Date.now()};dmApply(j);rerender();dmPoll();toast('سجّلنا دومينك، أضف السجل الحين');return}
+let DM_T=0;
+function dmPoll(){clearTimeout(DM_T);const d=S&&S.domain;if(!d||!d.host||d.state==='live'||curPage!=='dash-domain')return;DM_T=setTimeout(async()=>{if(curPage!=='dash-domain'||!S.domain.host)return;await dmCheck(true);dmPoll()},15000)}
+async function dmCheck(quiet){const d=S.domain;if(!d.host)return;
+  if(S.demo||SRC!=='fb'){d.sim=(d.sim||0)+1;d.chk=Date.now();d.state=['dns','ssl','verifying','live'][Math.min(3,d.sim)];d.dns=d.sim?'ok':'none';if(d.state==='live')d.name=d.host;save();if(curPage==='dash-domain')rerender();if(!quiet&&d.state==='live')toast('دومينك صار شغال 🎉');return}
+  const was=d.state,j=await dmCall('status',d.host);if(j.err==='off'){d.api='off';if(!quiet)toast('خدمة الفحص غير متاحة الحين، جرّب بعد شوي');return}
+  dmApply(j);if(curPage==='dash-domain')rerender();if(d.state==='live'&&was!=='live')toast('دومينك صار شغال 🎉');else if(!quiet)toast(d.state==='dns'?'ما وصلنا السجل للحين، تأكد منه وانتظر شوي':'الربط ماشي، باقي شوي');}
 
 function pLoyalty(){
   if(!isPro(myPlan()))return topbar('الولاء والعروض')+proLock('بطاقة الأختام والعروض الخاصة');
@@ -3706,7 +3754,7 @@ let curPage='dash';
 function dashRender(page){
   if(!SUB&&SRC!=='fb')ensureSub();
   if(page==='dash-admin'&&!ADM&&isAdmin())admLoad();
-  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+planBanner())+PAGES[page]();dashEnter(page);$('#db').classList.remove('open');document.body.classList.remove('pvopen');
+  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+planBanner())+PAGES[page]();dashEnter(page);if(page==='dash-domain')dmPoll();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
   const pv=$('#pvPhone');if(pv){mountMenu(pv,S,'live');loyFocus()}
   if($('[data-tq]')||$('#qrBox'))loadQR().then(drawQRs);
 
@@ -3866,6 +3914,7 @@ function importRows(rows){rows=(rows||[]).filter(r=>r&&r.some(c=>String(c).trim(
 $('#mbox').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeM()});
 
 $('#v-dash').addEventListener('click',e=>{
+  const cp=e.target.closest('[data-copytxt]');if(cp&&cp.closest('#mainD')){copy(cp.dataset.copytxt);return}
   const a=e.target.closest('[data-d]');if(!a||a.tagName==='INPUT'||a.tagName==='SELECT')return;
   const d=a.dataset.d,id=a.dataset.id,v=a.dataset.v;
   if(d==='drawer'){$('#db').classList.toggle('open');return}
@@ -4052,7 +4101,10 @@ $('#v-dash').addEventListener('click',e=>{
   if(d==='of'){of=v;UI.ol=24;rerender();return}
   if(d==='adv'){const o=S.orders.find(x=>x.id===id);o.st=OST[o.st][3];orderUpdate(o);save();if(o.st==='done'&&o.ph)loySync(o.ph);rerender();toast(o.bk?'تحدّثت حالة الحجز':'تحدّثت حالة الطلب');return}
   if(d==='cancel'){const o=S.orders.find(x=>x.id===id);confirmM(o.bk?'إلغاء الحجز؟ الموعد يرجع متاح للعملاء.':'إلغاء الطلب؟',()=>{o.st='cancel';orderUpdate(o);bkRelease(o);save();rerender();toast(o.bk?'انلغى الحجز ورجع الموعد متاح':'انلغى الطلب')},o.bk?'نعم، ألغِ الحجز':'نعم، ألغِ الطلب');return}
-  if(d==='dm-save'){const n=$('#dm').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');if(n&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n)){toast('اكتب الدومين بهذا الشكل: example.com');return}if(!n){toast('اكتب الدومين أولاً');return}S.domain.name=n;S.domain.state='req';save();sendReq({kind:'domain',domain:n});rerender();const msg=`السلام عليكم، أبغى أربط دوميني ${n} بواجهتي في وِفادة\nالنشاط: ${S.biz.name}\nالرابط: ${link()}`;waGo(`https://wa.me/${SALES_WA}?text=${encUC(msg)}`);toast('وصل طلبك، بنتواصل معك على واتساب');return}
+  if(d==='dm-connect'){dmConnect(a);return}
+  if(d==='dm-check'){const b=a.closest('button');if(b){b.disabled=true}dmCheck(false);return}
+  if(d==='dm-remove'){confirmM(`نلغي ربط <b dir="ltr">${esc(S.domain.host||'')}</b>؟ واجهتك تبقى شغالة على رابط وِفادة.`,async()=>{const h=S.domain.host;if(SRC==='fb'&&!S.demo&&h){await dmCall('remove',h);try{await FB.fs.deleteDoc(fsd('domains',h))}catch(e){}}S.domain={name:'',state:'none'};save();rerender();toast('ألغينا ربط الدومين')},'نعم، ألغِ الربط');return}
+  if(d==='dm-save'){const n=(($('#dm')||{}).value||S.domain.name||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');if(n&&!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(n)){toast('اكتب الدومين بهذا الشكل: example.com');return}if(!n){toast('اكتب الدومين أولاً');return}S.domain.name=n;S.domain.state='req';save();sendReq({kind:'domain',domain:n});rerender();const msg=`السلام عليكم، أبغى أربط دوميني ${n} بواجهتي في وِفادة\nالنشاط: ${S.biz.name}\nالرابط: ${link()}`;waGo(`https://wa.me/${SALES_WA}?text=${encUC(msg)}`);toast('وصل طلبك، بنتواصل معك على واتساب');return}
   if(d==='bill'){bill=v;rerender();return}
   if(d==='reset'){confirmM('نمسح كل محتوى واجهتك ونرجعها فاضية؟',()=>{const t=S.biz.type;const keep={...S.biz},cr=S.created;S=emptyState(t);S.created=cr;S.biz={...S.biz,name:keep.name,slug:keep.slug,whats:keep.whats};save();rerender();toast('رجعت واجهتك فاضية')});return}
   if(a.dataset.plan){subReqModal(a.dataset.plan);return}
@@ -4269,7 +4321,7 @@ function revealTo(el){if(!MO||!el)return;const lim=el.getBoundingClientRect().bo
 let ENT_PG=null;
 function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_PG===page)return;ENT_PG=page;m.classList.remove('ent');[...m.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,8)));m.querySelectorAll('.kp').forEach(k=>[...k.children].forEach((c,i)=>c.style.setProperty('--i',i)));void m.offsetWidth;m.classList.add('ent');clearTimeout(dashEnter.t);dashEnter.t=setTimeout(()=>m.classList.remove('ent'),950)}
 (async()=>{
-  const pm=new URLSearchParams(location.search).get('m');
+  const pm=new URLSearchParams(location.search).get('m')||window.__WF_SLUG;
   if(pm){await fbInit();bootPublic(pm.toLowerCase());return}
   let had=false;try{had=!!localStorage.getItem('wf-auth')}catch(e){}
   if(!had)had=await fbSessionExists();

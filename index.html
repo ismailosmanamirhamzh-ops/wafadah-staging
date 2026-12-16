@@ -1138,7 +1138,7 @@ footer.site a{color:#dbe6df}
     <div style="display:grid;gap:10px;max-width:320px"><span class="mark"><svg viewBox="0 0 120 140" aria-hidden="true"><path class="ma" d="M20 132V62a40 40 0 0 1 80 0v70" fill="none" stroke="currentColor" stroke-width="9"/><path d="M38 132V70a22 22 0 0 1 44 0v62z" fill="#c9a66b"/><g transform="translate(60 35)" fill="#c9a66b"><rect x="-5" y="-5" width="10" height="10"/><rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/></g></svg>وِفادة</span><p style="color:#a9bdb2">واجهات رقمية فاخرة للمطاعم والكوفيهات والعيادات والفنادق والصالونات والمتاجر ومعارض السيارات، من مكة المكرمة.</p></div>
     <div><b>المنصة</b><button data-go="features">المزايا</button><button data-go="ops">التشغيل</button><a href="#help">دليل التشغيل</a><button data-go="pricing">الأسعار</button><button data-go="faq">الأسئلة الشائعة</button></div>
     <div><b>تواصل</b><a href="https://wa.me/966574395924" target="_blank" rel="noopener" dir="ltr">0574395924</a><a href="https://wa.me/966595500027" target="_blank" rel="noopener" dir="ltr">0595500027</a><span style="color:#d9c08c;font-size:13px;opacity:.85">واتساب واتصال</span><a href="mailto:info@wafadah.com" dir="ltr">info@wafadah.com</a><span style="color:#d9c08c;font-size:13px;opacity:.85">البريد الإلكتروني</span></div>
-    <div><b>الحلول</b><a href="menu-electronic/">منيو إلكتروني بالباركود</a><a href="cashier-system/">نظام كاشير</a><a href="appointment-booking/">حجز مواعيد</a><a href="hotel-system/">نظام فنادق</a><a href="online-store/">متجر إلكتروني</a><a href="restaurant-management/">برنامج إدارة مطاعم</a><a href="cafe-menu/">منيو كوفي</a></div>
+    <div><b>الحلول</b><a href="menu-electronic/">منيو إلكتروني بالباركود</a><a href="cashier-system/">نظام كاشير</a><a href="appointment-booking/">حجز مواعيد</a><a href="hotel-system/">نظام فنادق</a><a href="online-store/">متجر إلكتروني</a><a href="car-dealer-website/">موقع معرض سيارات</a><a href="restaurant-management/">برنامج إدارة مطاعم</a><a href="cafe-menu/">منيو كوفي</a></div>
     <div><b>ابدأ</b><a href="#start">أنشئ واجهتك</a><a href="#demo">شاهد مثال حي</a><button data-go="contact">تواصل معنا</button></div>
   </div>
   <div class="wrap fb"><span>© 2026 وِفادة. جميع الحقوق محفوظة.</span><span><a href="#help" class="fl">مركز المساعدة</a> · <a href="#terms" class="fl">الشروط والأحكام</a> · <a href="#privacy" class="fl">سياسة الخصوصية</a></span></div>
@@ -4725,6 +4725,19 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn.th-royal .bd span[class=""],.mn.th-noir .bd span[class=""],.mn.th-night .bd span[class=""]{color:#e2c68f;background:#e2c68f1a}
 .mi.car .cmo b{font:inherit;font-weight:800}
 .mn.th-royal .mi.car,.mn.th-noir .mi.car,.mn.th-night .mi.car{box-shadow:0 14px 30px -18px #000}
+
+/* luxe v2.1: rest of landing */
+@media(min-width:1080px){#v-home .types{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}}
+#v-home .ty .a{border-radius:999px 999px 16px 16px;overflow:hidden;box-shadow:0 0 0 1px rgba(201,166,107,.35)}
+#v-home .ty .a img{transition:transform .6s}
+#v-home .ty:hover .a img{transform:scale(1.06)}
+#v-home .ty:hover{box-shadow:0 22px 44px -26px rgba(15,61,48,.5),0 0 0 1px rgba(201,166,107,.55)}
+#v-home .band .kick{color:#9a7a42}
+#v-home .band .kick::before{background:linear-gradient(90deg,transparent,#c9a66b);opacity:1}
+#v-home .end{background:var(--geo) center/72px repeat,radial-gradient(120% 95% at 50% 0%,#1d6650 0%,#0f3d30 42%,#081f19 100%);box-shadow:inset 0 1px 0 rgba(226,198,143,.45),0 -30px 120px -50px rgba(226,198,143,.4)}
+#v-home .end h2{font-family:'Amiri',serif;font-weight:700;font-size:clamp(34px,4.6vw,58px);color:#f6f1e6}
+#v-home .end p{color:#cfe0d8}
+#v-home .end .btn{background:linear-gradient(135deg,#ecd6a4 0%,#c9a66b 48%,#a98345 100%);color:#10241d;border:0;box-shadow:0 18px 40px -14px rgba(201,166,107,.65)}
 </style>
 <div hidden aria-hidden="true" id="sbxh"><a data-sandbox tabindex="-1"></a><a data-sandbox="cafe" tabindex="-1"></a><a data-sandbox="clinic" tabindex="-1"></a><a data-sandbox="hotel" tabindex="-1"></a><a data-sandbox="salon" tabindex="-1"></a><a data-sandbox="store" tabindex="-1"></a></div>
 </body>

@@ -4819,7 +4819,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 }
 @media (prefers-reduced-motion:reduce){.mn.th-cine *,.mn-intro *{animation:none!important}.mn.th-cine .mn-list .mi,.mn.th-cine .mn-sec .sh,.mn.th-cine .kk,.mn.th-cine .fc,.mn.th-cine .oc{opacity:1;translate:none;transition:none}.mn.th-cine .mn-amb{display:none}}
 /* cinema v2: header fix, calmer motion, primecut-style brand + showcase */
-.mn.th-cine .mn-hero{background:var(--m-bg);height:300px}
+.mn.th-cine .mn-hero{background:var(--m-bg);height:300px;z-index:1;isolation:isolate}
 .mn.th-cine .mn-hero::after{inset:-2px 0 -2px;z-index:2;background:linear-gradient(180deg,#0005 0%,#0000 28%,#0000 45%,color-mix(in srgb,var(--m-bg) 70%,transparent) 78%,var(--m-bg) 100%)}
 .mn.th-cine .mn-hero .sl,.mn.th-cine .mn-hero>video{transform:translateY(var(--py,0)) scale(var(--hs,1));transform-origin:50% 30%;will-change:transform}
 .mn.th-cine .mn-hero .sl img,.mn.th-cine .mn-hero video{animation:cnKB 30s ease-in-out infinite alternate}

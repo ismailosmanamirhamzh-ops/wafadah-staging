@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261219c">
+<meta name="wf-build" content="20261219d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -1845,7 +1845,7 @@ async function cloudSave(){
   const used=new Set([...vparts.map(x=>'fs:'+x),...S.items.map(i=>i.img),...S.items.flatMap(i=>i.imgs||[]),S.biz.logo,S.biz.cover,...(S.biz.slides||[]),...(S.biz.offers||[]).map(o=>o.img),S.biz.promoImg,S.biz.aboutImg,...S.secs.map(x=>x.ban),...S.items.map(i=>i.img2)].filter(v=>v&&String(v).startsWith('fs:')).map(v=>v.slice(3)));
   for(const id of Object.keys(IMG)){if(!used.has(id)){delete IMG[id];FB.fs.deleteDoc(fsd('stores',UID,'imgs',id)).catch(()=>{})}}
 }
-const SLUG_RES=['img','tests','tools','menu-electronic','cashier-system','appointment-booking','hotel-system','online-store','car-dealer-website','restaurant-management','cafe-menu','showcase','index','sw','robots','sitemap','llms','admin','api','www','app','dash','login','start','help','terms','privacy','demo','shops','static','assets'];
+const SLUG_RES=['img','tests','tools','menu-electronic','cashier-system','appointment-booking','hotel-system','online-store','car-dealer-website','furniture-website','real-estate-website','restaurant-management','cafe-menu','showcase','index','sw','robots','sitemap','llms','admin','api','www','app','dash','login','start','help','terms','privacy','demo','shops','static','assets'];
 const PRODH=()=>window.__WF_HOST||/(^|\.)wafadah\.com$/.test(location.hostname);
 const pubURL=sl=>PRODH()?`https://wafadah.com/${encodeURIComponent(sl)}`:`${location.origin}${location.pathname}?m=${encodeURIComponent(sl)}`;
 async function claimSlug(slug,old){
@@ -3832,6 +3832,12 @@ SXA.mig=()=>{modal(`<h2 class="h3">${ic('refresh')}انقل منيوك من أي
   $('#mg-t').oninput=()=>{parsed=null;$('#mgF .btn').textContent='معاينة'}};
 function migSave(r){const t=T();let n=0;r.forEach(s=>{let sec=S.secs.find(x=>x.name===s.name);if(!sec){sec={id:uid(),name:s.name};S.secs.push(sec)}s.items.forEach(i=>{S.items.push({id:uid(),sec:sec.id,name:i.name,desc:i.desc||'',price:i.price,old:'',badges:[],art:t.art,bg:TILES[S.items.length%TILES.length],meta:'',on:true,img:'',opts:[]});n++})});save();closeM();rerender();toast(`نقلنا ${nAr(n,'صنفاً واحداً','صنفين','أصناف','صنفاً')} لواجهتك. أضف الصور والسعرات من «${contentN()}»`)}
 
+/* [AI-3] Happy Hour suggestion right inside #dash-loyalty */
+function hhSuggest(){if(!LIM('quiet'))return `<div class="hhsg"><span>${ic('spark')}<b>اقتراح ذكي لأوقات الهدوء</b> نكتشف أضعف ساعاتك ونقترح عرضها تلقائياً، متاح في الباقة الاحترافية.</span><button class="btn sm gh" data-sx="upg" data-f="عروض أوقات الهدوء الذكية" data-v="pro">ترقية</button></div>`;const q=quietScan();
+  if(!q)return `<div class="hhsg"><span>${ic('spark')}<b>اقتراح ذكي لأوقات الهدوء</b> نقترح لك أنسب ساعات العرض تلقائياً بعد وصول 12 طلباً خلال 4 أسابيع.</span></div>`;
+  const has=(S.biz.hh||[]).some(h=>h.f===hh2(q.s));
+  return `<div class="hhsg on"><span>${ic('spark')}<b>اقتراح ذكي: من ${hAr(q.s)} إلى ${hAr(q.e)}</b> أضعف فترة عندك (${nAr(q.v,'طلب واحد','طلبين','طلبات','طلباً')} مقابل الذروة عند ${hAr(q.peak)}). عرض 15% فيها يحرّك المبيعات بدون ما يأثر على وقت الذروة.</span>${has?'<em>مُضاف ✓</em>':`<button class="btn sm gd" data-sx="quiet-mk" data-v="${q.s}">أنشئ العرض بضغطة</button>`}</div>`}
+
 function topbar(title,extra=''){if(isSolo())return soloBar(title,extra);return `<div class="tb"><div class="tbh"><button class="ib mob" data-d="drawer" aria-label="القائمة">${ic('menu')}</button><h1 title="${esc(String(title).replace(/<[^>]*>/g,''))}">${title}</h1><div class="tbg"><a class="btn gh sm" href="#menu" aria-label="معاينة واجهتي">${ic('eye')}<span class="tl">معاينة</span></a><button class="btn sm" data-d="share" aria-label="انسخ رابط الواجهة">${ic('copy')}<span class="tl">انسخ الرابط</span></button>${S?acctMenu():''}</div></div>${extra?`<div class="tbx">${extra}</div>`:''}</div>${S&&curPage!=='dash-admin'?alertsHTML():''}`}
 function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=daysLeft(SUB,S);
   if(!S.demo&&(!b.whats||b.whats==='966555012345'))a.push(['أضف رقم واتساب نشاطك لتصلك الطلبات والحجوزات عليه مباشرة.','dash-info','أضف الرقم']);
@@ -4047,7 +4053,7 @@ function pLoyalty(){
     ${(S.biz.cpns||[]).map((c,k)=>`<div class="cprow"><input class="in" dir="ltr" data-cp="c" data-k="${k}" value="${esc(c.c)}" maxlength="20" aria-label="الكود"><input class="in" type="number" min="1" inputmode="numeric" data-cp="v" data-k="${k}" value="${esc(c.v)}" aria-label="القيمة"><select class="in" data-cp="k" data-k="${k}" aria-label="النوع"><option value="pct" ${c.k!=='amt'?'selected':''}>٪ نسبة</option><option value="amt" ${c.k==='amt'?'selected':''}>${SAR} مبلغ</option></select><label class="sw"><input type="checkbox" data-cp="on" data-k="${k}" ${c.on!==false?'checked':''} aria-label="مفعّل"><span></span></label><button class="btn gh sm" data-d="cp-del" data-k="${k}" aria-label="حذف الكود">حذف</button></div>`).join('')}
     ${(S.biz.cpns||[]).length<20?`<button class="btn gh" data-d="cp-new" style="justify-self:start">+ أضف كود خصم</button>`:''}</div>
   <div class="pnl"><div><h2 class="h3">عروض بالوقت (Happy Hour)</h2><span class="note">خصم يتفعّل لحاله في أوقات تحددها، مثل «عرض الصباح» من 7 إلى 11. يظهر للزبون شريط بالعرض، والخصم يتطبق تلقائياً على طلبه.</span></div>
-    ${(S.biz.hh||[]).map((h,k)=>`<div class="hhrow"><div class="g3"><label class="f">اسم العرض<input class="in" data-hh="n" data-k="${k}" value="${esc(h.n||'')}" maxlength="30"></label><label class="f">الخصم %<input class="in" type="number" min="1" max="90" data-hh="v" data-k="${k}" value="${esc(h.v||'')}"></label><label class="f">من<input class="in" type="time" data-hh="f" data-k="${k}" value="${esc(h.f||'07:00')}"></label><label class="f">إلى<input class="in" type="time" data-hh="t" data-k="${k}" value="${esc(h.t||'11:00')}"></label></div>
+    ${hhSuggest()}${(S.biz.hh||[]).map((h,k)=>`<div class="hhrow"><div class="g3"><label class="f">اسم العرض<input class="in" data-hh="n" data-k="${k}" value="${esc(h.n||'')}" maxlength="30"></label><label class="f">الخصم %<input class="in" type="number" min="1" max="90" data-hh="v" data-k="${k}" value="${esc(h.v||'')}"></label><label class="f">من<input class="in" type="time" data-hh="f" data-k="${k}" value="${esc(h.f||'07:00')}"></label><label class="f">إلى<input class="in" type="time" data-hh="t" data-k="${k}" value="${esc(h.t||'11:00')}"></label></div>
     <div class="ckb">${HH_D.map((n,i)=>`<button class="chip" data-d="hh-day" data-k="${k}" data-v="${i}" aria-pressed="${!(h.d&&h.d.length)||h.d.includes(i)}">${n}</button>`).join('')}</div>
     <div class="lr"><label class="sw"><input type="checkbox" data-hh="on" data-k="${k}" ${h.on!==false?'checked':''} aria-label="تفعيل العرض"><span></span></label><span class="note" style="margin:0">${hhNow({biz:{hh:[h]}})?'<b style="color:var(--okc)">فعّال الآن</b>':'يشتغل في وقته تلقائياً'}</span><button class="btn gh sm" data-d="hh-del" data-k="${k}">حذف</button></div></div>`).join('')}
     ${(S.biz.hh||[]).length<6?`<button class="btn gh" data-d="hh-new" style="justify-self:start">+ أضف عرض بالوقت</button>`:''}</div>
@@ -6149,6 +6155,13 @@ body.pitch #v-dash [dir=ltr].note,body.pitch .admtab~* .note[dir=ltr]{filter:blu
 .mn .pwarn{margin:10px 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#8a1f16;font-size:13px;font-weight:600}
 .mn .mn-surge{margin:0 14px 12px;padding:11px 14px;border-radius:14px;background:linear-gradient(135deg,#3a2a0c,#6b4a12);color:#fbe7b5;font-size:12.5px;line-height:1.6}.mn .mn-surge b{display:block;font-size:13.5px;color:#fff}
 .mgl{margin:8px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.8}
+
+.hhsg{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:10px 0 14px;padding:12px 14px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--gold,#c9a66b) 60%,transparent);background:color-mix(in srgb,var(--gold,#c9a66b) 8%,transparent);font-size:13px;line-height:1.7}
+.hhsg.on{border-style:solid}.hhsg b{margin-inline-end:6px}.hhsg .ico{width:16px;height:16px;vertical-align:-3px;margin-inline-end:4px}.hhsg em{font-style:normal;color:var(--okc,#2f9e6b);font-weight:700;white-space:nowrap}.hhsg .btn{flex:none}
+.mn .cgs .chip{background:var(--m-card);color:var(--m-ink);border:1px solid var(--m-line)}
+.mn .cgs .chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#fullM .mn-qrow .mn-q,#fullM .mn-q{max-width:none}
+.db .sb a.on:not(.mark),.db .sb a.on:not(.mark):hover,.db .sb a.on:not(.mark):focus-visible{background:linear-gradient(135deg,#ecd6a4 0%,#c9a66b 55%,#a98345 100%);color:#1c1408;transform:none}
 </style>
 <style id="dashlux">.qstudio{display:grid;gap:10px;width:100%;margin-top:10px;padding-top:14px;border-top:1px dashed var(--line)}
 .qspv{max-width:260px;margin:0 auto;width:100%}

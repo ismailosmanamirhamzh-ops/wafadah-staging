@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:K;src:url(fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:KR;src:url(fonts/Amiri-Regular.ttf)}
+@font-face{font-family:C;src:url(fonts/Cormorant.ttf);font-weight:300 700}
+@font-face{font-family:N;src:url(fonts/IBMPlexSansArabic-Regular.ttf);font-weight:300 400}
+@font-face{font-family:N;src:url(fonts/IBMPlexSansArabic-Medium.ttf);font-weight:500}
+@font-face{font-family:N;src:url(fonts/IBMPlexSansArabic-SemiBold.ttf);font-weight:600}
+@font-face{font-family:N;src:url(fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700 900}
+:root{--em:#0F3D30;--night:#0A1915;--g:#C9A66B;--gl:#F1E1BC;--gd:#9B783E;--iv:#F6F1E6;--mu:#a9c2b7;--blue:#0F3170;--u:1px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden;background:var(--night)}
+body{font-family:N;color:var(--iv);-webkit-font-smoothing:antialiased}
+#st{position:absolute;left:0;top:0;overflow:hidden;background:var(--night)}
+.L{position:absolute;inset:0}
+#bg{background:radial-gradient(70% 60% at 50% 42%,#155040 0%,#0F3D30 42%,#0A1915 100%)}
+#pat{inset:-240px;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23c9a66b' stroke-width='1.3'%3E%3Crect x='42' y='42' width='36' height='36'/%3E%3Crect x='42' y='42' width='36' height='36' transform='rotate(45 60 60)'/%3E%3Cpath d='M0 60h24M96 60h24M60 0v24M60 96v24'/%3E%3C/g%3E%3C/svg%3E")}
+#vig{background:radial-gradient(80% 75% at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none;z-index:40}
+#grain{z-index:41;opacity:.05;mix-blend-mode:overlay}
+.beat{position:absolute;inset:0;display:none}
+.gold{color:var(--g)}.gl{color:var(--gl)}.mu{color:var(--mu)}
+.foil{background:linear-gradient(100deg,#9B783E 0%,#C9A66B 22%,#F1E1BC 45%,#C9A66B 62%,#9B783E 82%,#F1E1BC 100%);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.k{font-family:K;font-weight:700}
+.ab{position:absolute}
+.cc{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+/* caption */
+.cap{position:absolute;left:0;right:0;text-align:center;z-index:30}
+.cap .t{display:inline-block;font-family:K;font-weight:700;line-height:1.35;text-shadow:0 6px 30px rgba(0,0,0,.55)}
+.cap .s{display:block;font-family:N;font-weight:600;color:var(--mu);margin-top:calc(var(--u)*6)}
+.wr span{display:inline-block;white-space:pre}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+/* b-roll */
+.vid{position:absolute;overflow:hidden;background:#000}
+.vid video,.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,21,.15),rgba(10,25,21,.55) 70%,rgba(10,25,21,.92))}
+.vid.blue::after{background:linear-gradient(180deg,rgba(15,49,112,.1),rgba(15,49,112,.45) 70%,rgba(10,20,50,.9))}
+.H .vid.full{inset:0}
+.V .vid.full{left:calc(var(--u)*60);right:calc(var(--u)*60);top:calc(var(--u)*170);height:calc(var(--u)*1060);border-radius:calc(var(--u)*470) calc(var(--u)*470) calc(var(--u)*30) calc(var(--u)*30);box-shadow:0 0 0 2px var(--g),0 40px 90px -30px #000}
+/* phone */
+.ph{position:absolute;border-radius:calc(var(--u)*58);background:#0b0b0b;padding:calc(var(--u)*11);box-shadow:0 0 0 2px rgba(201,166,107,.75),0 60px 120px -40px rgba(0,0,0,.85)}
+.ph .sc{position:relative;width:100%;height:100%;border-radius:calc(var(--u)*48);overflow:hidden;background:#111}
+.ph .sc img{position:absolute;left:0;top:0;width:100%;display:block}
+.ph .nt{position:absolute;top:calc(var(--u)*22);left:50%;transform:translateX(-50%);width:32%;height:calc(var(--u)*30);border-radius:99px;background:#000;z-index:3}
+/* browser */
+.bw{position:absolute;border-radius:calc(var(--u)*20);overflow:hidden;background:#f3eee4;box-shadow:0 0 0 2px rgba(201,166,107,.6),0 60px 120px -40px rgba(0,0,0,.85)}
+.bw .bar{height:calc(var(--u)*44);background:#e8e1d2;display:flex;align-items:center;gap:calc(var(--u)*10);padding:0 calc(var(--u)*18);direction:ltr}
+.bw .bar i{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:#cdbf9f}
+.bw .bar b{margin-left:calc(var(--u)*16);flex:1;max-width:60%;height:calc(var(--u)*26);border-radius:99px;background:#fff;font:500 calc(var(--u)*15)/calc(var(--u)*26) N;color:#5a5a50;padding:0 calc(var(--u)*14);text-align:left}
+.bw .vp{position:relative;overflow:hidden;height:calc(100% - var(--u)*44)}
+.bw .vp img{position:absolute;left:0;top:0;width:100%;display:block}
+/* chips / cards */
+.chip{display:inline-flex;align-items:center;gap:calc(var(--u)*10);padding:calc(var(--u)*12) calc(var(--u)*26);border-radius:99px;border:1px solid rgba(201,166,107,.55);background:rgba(10,25,21,.55);backdrop-filter:blur(8px);font:600 calc(var(--u)*30)/1.2 N;color:var(--iv);white-space:nowrap}
+.chip.on{background:linear-gradient(135deg,#F1E1BC,#C9A66B 55%,#9B783E);color:#10241d;border-color:transparent}
+.gcard{border-radius:calc(var(--u)*28);border:1px solid rgba(201,166,107,.55);background:linear-gradient(160deg,rgba(21,80,64,.85),rgba(10,25,21,.92));box-shadow:0 40px 80px -40px #000;padding:calc(var(--u)*30)}
+.stamp{position:absolute;display:grid;place-items:center;border-radius:50%;border:calc(var(--u)*5) solid #C9A66B;color:#F1E1BC;font-family:K;font-weight:700;text-align:center;box-shadow:0 0 0 calc(var(--u)*8) rgba(201,166,107,.18),0 30px 60px -20px #000;background:radial-gradient(circle,#155040,#0A1915)}
+.arch{position:absolute;z-index:6;overflow:hidden;border-radius:999px 999px calc(var(--u)*24) calc(var(--u)*24);box-shadow:0 0 0 2px rgba(201,166,107,.8),0 30px 60px -30px #000;background:#000}
+.arch img{width:100%;height:100%;object-fit:cover;display:block}
+.arch .lb{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*40) 0 calc(var(--u)*18);text-align:center;font:700 calc(var(--u)*30)/1.2 K;color:#fff;background:linear-gradient(transparent,rgba(10,25,21,.92))}
+.arch.rb{box-shadow:0 0 0 3px #3b6fe0,0 0 60px rgba(59,111,224,.55)}
+.arch.rb .lb{background:linear-gradient(transparent,rgba(15,49,112,.95))}
+.fal{display:inline-block;margin-top:calc(var(--u)*6);font:600 calc(var(--u)*18)/1 N;color:#F1E1BC;border:1px solid #C9A66B;border-radius:99px;padding:calc(var(--u)*6) calc(var(--u)*12)}
+.cnt{font-variant-numeric:tabular-nums}
+.ic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sweep{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(241,225,188,.28) 50%,transparent 65%);background-size:300% 100%;mix-blend-mode:screen;z-index:35}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:99px;font:700 calc(var(--u)*34)/1 N;color:#10241d;background:linear-gradient(135deg,#F1E1BC,#C9A66B 55%,#9B783E);padding:calc(var(--u)*26) calc(var(--u)*54);box-shadow:0 20px 50px -20px rgba(201,166,107,.8)}
+</style></head><body>
+<div id="st"><div id="bg" class="L"></div><div id="pat" class="L"></div><canvas id="dust" class="L"></canvas><div id="beats" class="L"></div><div id="vig" class="L"></div></div>
+<script>
+const Q=new URLSearchParams(location.search),VID=Q.get('v')||'hero',VERT=Q.get('ar')==='v';
+const W=VERT?1080:1920,H=VERT?1920:1080,u=VERT?1080/1080:1080/1080; // unit = 1px at 1080 short side
+const st=document.getElementById('st');st.style.width=W+'px';st.style.height=H+'px';document.body.style.width=W+'px';document.body.style.height=H+'px';
+st.classList.add(VERT?'V':'H');
+const px=n=>`calc(var(--u)*${n})`;
+/* ---------- assets ---------- */
+const LOGO=(sz,col='#C9A66B')=>`<svg class="logo" width="${sz}" height="${sz*140/120}" viewBox="0 0 120 140" overflow="visible"><path class="lg-a" pathLength="1" d="M20 132V62a40 40 0 0 1 80 0v70" fill="none" stroke="${col}" stroke-width="5"/><path class="lg-d" d="M38 132V70a22 22 0 0 1 44 0v62z" fill="${col}"/><g class="lg-s" transform="translate(60 35)" fill="${col}"><rect x="-4.5" y="-4.5" width="9" height="9"/><rect x="-4.5" y="-4.5" width="9" height="9" transform="rotate(45)"/></g><path class="lg-b" pathLength="1" d="M8 133h104" stroke="${col}" stroke-width="2.2"/></svg>`;
+const WM=(fs)=>`<div class="k foil" style="font-size:${fs}px;line-height:1.2">وِفادة</div><div style="font-family:C;font-weight:600;font-size:${Math.round(fs*.17)}px;letter-spacing:${Math.round(fs*.09)}px;color:#C9A66B;direction:ltr;margin-top:${Math.round(fs*.06)}px">WAFADAH</div>`;
+const I={
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>',chef:'<path d="M7 14v6h10v-6"/><path d="M7 14a4 4 0 1 1 2-7.5A4 4 0 0 1 15 6a4 4 0 1 1 2 8z"/>',
+ box:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/>',
+ tv:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 5 5"/>',
+ pin:'<path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',tr:'<path d="M4 5h8M8 3v2M5 9c1.5 3 4 5 7 6M11 5c-1 4-3 7-6 9"/><path d="M13 21l4-10 4 10M14.5 17.5h5"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',sofa:'<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 11h20v6H2zM5 17v3M19 17v3"/>',
+ link:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const ic=(n,s,col='currentColor')=>`<svg class="ic" style="width:${s}px;height:${s}px;color:${col}" viewBox="0 0 24 24">${I[n]}</svg>`;
+const SH=n=>`shots/${n}.png`, BR=n=>`br/${n}.webm`, BS=n=>`br/${n}.jpg`;
+/* ---------- beats ---------- */
+const BEATS=[];function B(a,b,html,hook){BEATS.push({a,b,html,hook})}
+const fx=(kind,at,d=.6)=>`data-fx="${kind}" data-at="${at}" data-d="${d}"`;
+const WR=(txt,at,step=.09)=>`<span class="wr" data-w="${at}" data-st="${step}">${txt}</span>`;
+const CAP=(t,at,s='',fs=VERT?78:84,y=VERT?1500:870)=>`<div class="cap" style="top:${y}px"><span class="t" style="font-size:${fs}px">${WR(t,at)}</span>${s?`<span class="s" style="font-size:${Math.round(fs*.44)}px" ${fx('up',at+.35)}>${s}</span>`:''}</div>`;
+const VBG=(n,cls='')=>`<div class="vid full ${cls}" data-vid="${n}"><video src="${BR(n)}" muted playsinline preload="auto"></video></div>`;
+const IBG=(src,cls='')=>`<div class="vid full ${cls}" data-kb="1"><img src="${src}"></div>`;
+const PHONE=(src,x,y,w,extra='')=>`<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w*2.12)}px" ${extra}><div class="sc"><img src="${src}"></div><span class="nt"></span></div>`;
+const BROW=(src,x,y,w,h,url='wafadah.com/#dash',extra='')=>`<div class="bw" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${extra}><div class="bar"><i></i><i></i><i></i><b>${url}</b></div><div class="vp"><img src="${src}"></div></div>`;
+const CX=(w)=>Math.round((W-w)/2);
+const SECT=[['مطعم','rest','rest'],['كافيه','cafe','cafe'],['فندق وشاليه','hotel','hotel'],['عيادة','clinic','clinic'],['صالون','salon','salon'],['متجر','store','store'],['أثاث ومطابخ','kitchen','kitchen'],['معرض سيارات','cars','cars'],['عقار','villa','villa']];
+
+function HERO(){
+ const cy=VERT?640:470;
+ B(0,4.25,`${VBG('arch')}
+  <div class="cc" style="top:${VERT?420:170}px" data-hook="door">${LOGO(VERT?300:250)}</div>
+  ${CAP('الانطباع الأول… يصنع الفارق',1.6,'مهما كان نشاطك، عميلك يحكم عليك من أول نظرة',VERT?84:88,VERT?1330:760)}`,(t,r)=>{const v=r.querySelector('[data-vid]');v.style.opacity=.25+.75*E(cl((t-1.2)/1.6));
+   const lg=r.querySelector('.logo');lg.querySelector('.lg-a').style.strokeDashoffset=1-EIO(cl(t/1.6));lg.querySelector('.lg-b').style.strokeDashoffset=1-EIO(cl((t-.6)/1.2));
+   lg.querySelector('.lg-d').style.opacity=E(cl((t-1.1)/.7));lg.querySelector('.lg-s').style.opacity=E(cl((t-1.5)/.5));
+   const sc=1+.06*t;r.querySelector('[data-hook=door]').style.transform=`translateX(-50%) scale(${sc})`;});
+ // sector montage
+ const TS=[4.25,4.95,5.65,6.85,7.55,8.25,9.0,10.3,11.15,12.62];
+ let h='';SECT.forEach((s,i)=>{h+=s[2]==='store'?IBG(BS('store'),'sx'):VBG(s[2],'sx'+(s[2]==='villa'?' blue':''))});
+ const thumbs=SECT.map((s,i)=>{const n=SECT.length,tw=VERT?102:150,gap=VERT?10:22,tot=n*tw+(n-1)*gap,x=(W-tot)/2+(n-1-i)*(tw+gap);return `<div class="arch${s[2]==='villa'?' rb':''} th" style="left:${x}px;top:${VERT?1640:820}px;width:${tw}px;height:${Math.round(tw*1.32)}px" data-i="${i}"><img src="${BS(s[2])}"><span class="lb" style="font-size:${VERT?15:21}px">${s[0]}</span></div>`}).join('');
+ B(4.25,12.62,`${h}<div class="cap" style="top:${VERT?1300:330}px"><span class="t k" style="font-size:${VERT?150:170}px" data-hook="name"></span><div data-hook="fal" style="opacity:0"><span class="fal" style="font-size:${VERT?30:30}px">رخصة فال · REGA</span></div></div>${thumbs}`,(t,r)=>{const T=t+4.25;let k=0;for(let i=0;i<TS.length-1;i++)if(T>=TS[i])k=i;
+   r.querySelectorAll('.sx').forEach((e,i)=>{const on=i===k,prev=i===k-1;const a=on?E(cl((T-TS[i])/.35)):prev?1:0;e.style.display=(on||prev)?'block':'none';e.style.opacity=a;e.style.zIndex=on?2:1;e.style.transform=`scale(${1.08-.06*cl((T-TS[i])/(TS[i+1]-TS[i]))})`});
+   const nm=r.querySelector('[data-hook=name]');if(nm.dataset.k!=k){nm.dataset.k=k;nm.textContent=SECT[k][0];nm.className='t k '+(SECT[k][2]==='villa'?'':'foil')}
+   const p=E(cl((T-TS[k])/.4));nm.style.opacity=p;nm.style.transform=`translateY(${(1-p)*40}px)`;nm.style.filter=`blur(${(1-p)*8}px)`;nm.style.color=SECT[k][2]==='villa'?'#fff':'';
+   r.querySelector('[data-hook=fal]').style.opacity=SECT[k][2]==='villa'?E(cl((T-TS[8]-.2)/.4)):0;
+   r.querySelectorAll('.th').forEach((e,i)=>{const q=EB(cl((T-TS[i])/.5));e.style.opacity=cl((T-TS[i])/.25);e.style.transform=`translateY(${(1-q)*60}px) scale(${i===k?1.08:1})`;e.style.filter=i===k?'none':'brightness(.75)'})});
+ // grid -> phones
+ const gw=VERT?260:210,gh=Math.round(gw*1.25),gg=VERT?26:22,gx0=(W-(3*gw+2*gg))/2,gy0=VERT?300:120;
+ const grid=SECT.map((s,i)=>{const c=i%3,rr=Math.floor(i/3);return `<div class="arch gd${s[2]==='villa'?' rb':''}" style="left:${gx0+(2-c)*(gw+gg)}px;top:${gy0+rr*(gh+gg)}px;width:${gw}px;height:${gh}px" data-i="${i}"><img src="${BS(s[2])}"><span class="lb" style="font-size:${VERT?30:26}px">${s[0]}</span></div>`}).join('');
+ const pw=VERT?330:300,py=VERT?330:150;
+ B(12.62,17.33,`${grid}
+  ${PHONE(SH('p_hotel'),VERT?W/2-pw*1.5-30:W/2-pw*1.62,py+60,pw,'data-p="0"')}${PHONE(SH('p_realty'),VERT?W/2+pw*.5+30:W/2+pw*.62,py+60,pw,'data-p="2"')}${PHONE(SH('p_restaurant'),CX(pw*1.12),py,Math.round(pw*1.12),'data-p="1"')}
+  ${CAP('<span class="ltr foil" style="font-family:N;font-weight:800">9</span> قطاعات كبرى · منظومة واحدة',1.4,'',VERT?80:76,VERT?1560:905)}`,(t,r)=>{const g=r.querySelectorAll('.gd');g.forEach((e,i)=>{const a=E(cl((t-i*.05)/.4)),b=EIO(cl((t-1.5)/.9));e.style.opacity=a*(1-b);e.style.transform=`translate(${(W/2-(parseFloat(e.style.left)+gw/2))*b}px,${(H/2-(parseFloat(e.style.top)+gh/2))*b}px) scale(${1-.6*b})`});
+   r.querySelectorAll('[data-p]').forEach(e=>{const i=+e.dataset.p,p=EB(cl((t-1.9-(i===1?0:.15))/.8));e.style.opacity=cl((t-1.9)/.4);e.style.transform=`translateY(${(1-p)*160}px) rotate(${i===0?-4:i===2?4:0}deg) scale(${.85+.15*p})`;
+    const img=e.querySelector('img');img.style.transform=`translateY(${-Math.max(0,t-2.8)*14}px)`})});
+ B(17.33,21.17,`<div class="L" style="background:radial-gradient(60% 50% at 50% 45%,rgba(201,166,107,.22),transparent 70%)" data-hook="halo"></div>
+  <div class="cc" style="top:${VERT?560:200}px" ${fx('blur',.1,.9)}>${LOGO(VERT?220:170)}</div><div class="cc" style="top:${VERT?850:420}px" ${fx('blur',.35,.9)}>${WM(VERT?220:190)}</div>
+  ${CAP('ليست مجرد موقع عادي',1.1,'منظومة ضيافة رقمية متكاملة',VERT?86:80,VERT?1380:830)}<div class="sweep" data-hook="sw"></div>`,(t,r)=>{r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-.6)/1.6)}% 0`;r.querySelector('[data-hook=halo]').style.transform=`scale(${1+.08*t})`});
+ const LS=['p_lang_pop','p_lang_en','p_lang_ur','p_lang_fr','p_lang_tr','p_lang_id','p_lang_bn'],LN=['العربية','English','اردو','Français','Türkçe','Indonesia','বাংলা'];
+ const pw2=VERT?470:380;
+ B(21.17,27.3,`${PHONE(SH('p_restaurant'),VERT?CX(pw2):W/2+60,VERT?230:110,pw2,'data-hook="ph"')}
+  <div class="ab" style="${VERT?`left:0;right:0;top:${230+pw2*2.12+40}px;text-align:center`:`right:${W/2+120}px;top:250px;width:640px;text-align:right`}">
+   <div class="k foil" style="font-size:${VERT?120:130}px;line-height:1.2" ${fx('up',.2)}><span class="ltr">7</span> لغات</div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px;${VERT?'justify-content:center;padding:0 60px':''};margin-top:20px" data-hook="chips">${LN.map((l,i)=>`<span class="chip" data-i="${i}" style="font-size:${VERT?26:26}px">${l}</span>`).join('')}</div>
+   <div style="margin-top:${VERT?40:56}px" data-hook="zero"><span class="k" style="font-size:${VERT?100:112}px;color:#F1E1BC"><span class="ltr">0%</span> عمولة</span><div class="mu" style="font:600 ${VERT?32:32}px N;margin-top:6px">طلبات وحجوزات مباشرة لك</div></div>
+  </div>`,(t,r)=>{const k=Math.min(6,Math.floor(Math.max(0,t-.6)/.62));const img=r.querySelector('[data-hook=ph] img');const src=SH(LS[k]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+   const ph=r.querySelector('[data-hook=ph]');const p=EB(cl(t/.8));ph.style.transform=`translateY(${(1-p)*120}px) rotate(${VERT?0:3}deg)`;ph.style.opacity=cl(t/.3);
+   r.querySelectorAll('[data-hook=chips] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=E(cl((t-.4-i*.08)/.4))});
+   const z=r.querySelector('[data-hook=zero]');const zp=EB(cl((t-4.2)/.6));z.style.opacity=cl((t-4.2)/.3);z.style.transform=`scale(${.6+.4*zp})`});
+ const OPS=[[0,'d_dash-pos','كاشير','cash'],[1.25,'d_dash-kitchen','شاشة مطبخ','chef'],[2.05,'d_dash-stock','مخزون','box'],[2.9,'d_dash-books','محاسبة','chart'],[3.85,'d_dash-qr','طباعة','print'],[4.85,'d_dash-kitchen','شاشة عرض','tv']];
+ const bwW=VERT?1000:1500,bwH=VERT?640:770;
+ B(27.3,33.1,`${BROW(SH('d_dash-pos'),CX(bwW),VERT?330:70,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+  <div class="ab" style="left:0;right:0;top:${VERT?1060:880}px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;padding:0 40px" data-hook="ops">${OPS.map(o=>`<span class="chip" style="font-size:${VERT?32:30}px">${ic(o[3],VERT?32:30)}${o[2]}</span>`).join('')}</div>
+  ${VERT?CAP('كاشير · مطبخ · محاسبة · طباعة · TV',.4,'تشغيل نشاطك كامل من لوحة وحدة',64,1380):''}`,(t,r)=>{let k=0;OPS.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(OPS[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+   const lt=t-OPS[k][0];img.style.transform=`translateY(${-Math.min(lt,1.3)*(k===3?40:18)}px) scale(${1.04-.04*E(cl(lt/.5))})`;img.style.opacity=E(cl(lt/.3));
+   const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg) translateY(${(1-p)*80}px)`;bw.style.opacity=p;
+   r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=E(cl((t-OPS[i][0]+.15)/.3))*.9+.1*(i<=k?1:0)})});
+ // AI
+ const aiCard=(x,y,w,icn,ttl,sub,at)=>`<div class="gcard ab" style="left:${x}px;top:${y}px;width:${w}px" ${fx('up',at,.6)}><div style="display:flex;gap:16px;align-items:center"><span style="width:${VERT?64:58}px;height:${VERT?64:58}px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#F1E1BC,#C9A66B);flex:none">${ic(icn,VERT?34:30,'#10241d')}</span><div><div style="font:700 ${VERT?36:32}px/1.3 N">${ttl}</div><div class="mu" style="font:500 ${VERT?26:23}px/1.4 N">${sub}</div></div></div></div>`;
+ B(33.1,44.3,`${VBG('gold','aig')}${VBG('villa','aiv blue')}${VBG('living','ail')}
+  <div class="ab" style="left:0;right:0;top:${VERT?110:60}px;text-align:center" ${fx('blur',.1,.8)}><span class="k foil" style="font-size:${VERT?150:150}px;line-height:1.2"><span class="ltr">+16</span> أداة ذكاء اصطناعي</span></div>
+  <div data-s="0">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'scan','تبني قائمتك','صوّر منيوك الورقي ويتحول لأصناف جاهزة',.5)}</div>
+  <div data-s="1">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'tr','وتترجمها','قائمتك بـ 7 لغات في ثوانٍ',0)}</div>
+  <div data-s="2">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'home','لعقاراتك','إعلان عقاري مكتوب بالذكاء الاصطناعي',0)}</div>
+  <div data-s="3">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'sofa','ولأثاثك','مصمم الغرف الذكي يقترح باقة من منتجاتك',0)}</div>
+  ${CAP('في ثوانٍ',8.6,'',VERT?90:90,VERT?1640:880)}<div class="sweep" data-hook="sw"></div>`,(t,r)=>{const S=[0,2.9,5.4,8.2];let k=0;S.forEach((s,i)=>{if(t>=s)k=i});
+   const g=r.querySelector('.aig'),v=r.querySelector('.aiv'),l=r.querySelector('.ail');g.style.opacity=k<2?1:0;v.style.opacity=k===2?E(cl((t-S[2])/.4)):k>2?1-E(cl((t-S[3])/.4)):0;l.style.opacity=k===3?E(cl((t-S[3])/.4)):0;
+   r.querySelectorAll('[data-s]').forEach(e=>{const i=+e.dataset.s;const on=i===k;e.style.display=(on||i===k-1)?'block':'none';const p=on?E(cl((t-S[i])/.5)):1-E(cl((t-S[k])/.3));e.style.opacity=p;e.style.transform=`translateY(${(1-p)*40}px)`});
+   r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*((t*0.45)%1)}% 0`});
+ B(44.3,49.62,`${BROW(SH('d_dash'),CX(VERT?1000:1300),VERT?330:90,VERT?1000:1300,VERT?640:680,'wafadah.com/#dash','data-hook="bw"')}
+  <div class="stamp" style="left:${VERT?CX(300):W/2-640}px;top:${VERT?1010:560}px;width:${VERT?300:280}px;height:${VERT?300:280}px" data-hook="st"><div><div class="ltr cnt" style="font-size:${VERT?120:112}px;line-height:1" data-c="0,5,1.3,1.4">0</div><div style="font:700 ${VERT?36:34}px N;color:#C9A66B">دقائق</div></div></div>
+  ${CAP('جاهز في <span class="ltr">5</span> دقائق فقط',1.2,'كل قوة نشاطك… في مكان واحد',VERT?84:76,VERT?1420:860)}`,(t,r)=>{const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.8));bw.style.transform=`scale(${.9+.1*p})`;bw.style.opacity=p;bw.querySelector('img').style.transform=`translateY(${-t*16}px)`;
+   const s=r.querySelector('[data-hook=st]');const q=EB(cl((t-1.1)/.6));s.style.opacity=cl((t-1.1)/.3);s.style.transform=`scale(${.4+.6*q}) rotate(${(1-q)*-30}deg)`});
+ B(49.62,57.73,`<div class="L" style="background:radial-gradient(60% 55% at 50% 45%,#165542,#0F3D30 55%,#0A1915)"></div>
+  <div class="cc" style="top:${VERT?420:120}px">${LOGO(VERT?220:170)}</div><div class="cc" style="top:${VERT?720:345}px" ${fx('blur',.4,1)}>${WM(VERT?230:190)}</div>
+  <div class="cc k" style="top:${VERT?1090:635}px;font-size:${VERT?74:70}px;color:#F6F1E6" ${fx('up',1.2,.7)}>فخامة الحضور · قوة التشغيل</div>
+  <div class="cc" style="top:${VERT?1260:765}px" ${fx('pop',3.2,.7)}><span class="btn" style="font-size:${VERT?40:36}px">ابدأ تجربتك المجانية · <span class="ltr">14</span>&nbsp;يوماً</span></div>
+  <div class="cc" style="top:${VERT?1420:905}px" ${fx('up',3.8,.7)}><span class="ltr" style="font:700 ${VERT?54:48}px N;letter-spacing:3px;color:#C9A66B">wafadah.com</span></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{const lg=r.querySelector('.logo');lg.querySelector('.lg-a').style.strokeDashoffset=1-EIO(cl(t/1.4));lg.querySelector('.lg-b').style.strokeDashoffset=1-EIO(cl((t-.4)/1));lg.querySelector('.lg-d').style.opacity=E(cl((t-.9)/.6));lg.querySelector('.lg-s').style.opacity=E(cl((t-1.2)/.5));
+   r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-2)/1.8)}% 0`});
+}
+
+function PRO(){
+ const pw=VERT?420:360;
+ B(0,4.15,`${PHONE(SH('p_restaurant'),CX(pw),VERT?300:120,pw,'data-hook="ph"')}<div class="L" data-hook="glow" style="background:radial-gradient(45% 45% at 50% 45%,rgba(201,166,107,.35),transparent 70%);opacity:0"></div>
+  ${CAP('أكبر من مجرد قائمة عرض',1.3,'عندما يكبر نشاطك…',VERT?86:80,VERT?1420:880)}`,(t,r)=>{const p=EIO(cl((t-1.2)/2.4));const ph=r.querySelector('[data-hook=ph]');ph.style.transform=`scale(${1+p*(VERT?.3:.9)})`;ph.style.opacity=1-E(cl((t-1.2)/1.4))*.92;r.querySelector('[data-hook=glow]').style.opacity=p});
+ const cw=VERT?820:1000;
+ B(4.15,8.2,`${VBG('gold')}<div class="gcard ab" style="left:${CX(cw)}px;top:${VERT?420:150}px;width:${cw}px;text-align:center;padding:${VERT?60:50}px" data-hook="card">
+   <div class="mu" style="font:600 ${VERT?34:30}px N">وِفادة</div><div class="k foil" style="font-size:${VERT?120:150}px;line-height:1.3">الباقة الاحترافية</div>
+   <div style="font:600 ${VERT?38:34}px N;color:#F6F1E6;margin-top:10px">صُممت للتشغيل والنمو</div></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{const c=r.querySelector('[data-hook=card]');const p=EB(cl(t/.9));c.style.opacity=cl(t/.4);c.style.transform=`perspective(1600px) rotateY(${(1-p)*-28}deg) rotateX(${Math.sin(t*1.2)*3}deg) scale(${.8+.2*p})`;
+   r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-.8)/1.6)}% 0`});
+ const P3=[[0,'d_dash-kitchen','شاشة مطبخ حية','chef'],[3.6,'d_dash-kitchen','لوحة طلبات لحظية','cart'],[5.6,'d_dash-loyalty','كوبونات وكاش باك','tag']];
+ const bwW=VERT?1000:1440,bwH=VERT?660:740;
+ B(8.2,18.3,`${BROW(SH('d_dash-kitchen'),CX(bwW),VERT?330:80,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+  <div class="ab" style="left:0;right:0;top:${VERT?1050:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap" data-hook="ops">${P3.map(o=>`<span class="chip" style="font-size:${VERT?32:30}px">${ic(o[3],30)}${o[2]}</span>`).join('')}</div>
+  <div class="stamp" style="left:${VERT?CX(280):W-420}px;top:${VERT?1240:560}px;width:280px;height:280px" data-hook="st"><div style="font-size:44px;line-height:1.1"><span class="ltr" style="font-size:96px">0%</span><br>عمولة</div></div>`,(t,r)=>{let k=0;P3.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(P3[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);const lt=t-P3[k][0];img.style.transform=`translateY(${-Math.min(lt,3)*22}px)`;img.style.opacity=E(cl(lt/.35));
+   const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.opacity=p;bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg)`;
+   r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=t>=P3[i][0]-.2?1:.35});
+   const s=r.querySelector('[data-hook=st]');const q=EB(cl((t-8.2)/.6));s.style.opacity=cl((t-8.2)/.25);s.style.transform=`scale(${.4+.6*q}) rotate(${(1-q)*-25}deg)`});
+ const CN=[['5','فروع','pin'],['5','موظفين','users'],['30','عملية AI يومياً','spark']];
+ const bw2=VERT?1000:900;
+ B(18.3,27.25,`<div class="ab" style="left:0;right:0;top:${VERT?240:110}px;display:flex;justify-content:center;gap:${VERT?24:30}px">${CN.map((c,i)=>`<div class="gcard" style="width:${VERT?310:330}px;text-align:center" ${fx('up',.15+i*.45,.6)}><div style="color:#C9A66B">${ic(c[2],52)}</div><div class="k foil ltr cnt" style="font-size:${VERT?110:110}px;line-height:1.15" data-c="0,${c[0]},${.3+i*.45},1.2">0</div><div style="font:600 ${VERT?30:30}px N">${c[1]}</div></div>`).join('')}</div>
+  ${BROW(SH('d_dash-qr'),CX(bw2),VERT?760:540,bw2,VERT?560:430,'wafadah.com/#dash-qr','data-hook="bw"')}
+  ${CAP('استوديو طباعة فاخر',4.6,'',VERT?80:0,VERT?1400:1000)}`,(t,r)=>{const bw=r.querySelector('[data-hook=bw]');const p=E(cl((t-4.2)/.8));bw.style.opacity=p;bw.style.transform=`translateY(${(1-p)*120}px)`;bw.querySelector('img').style.transform=`translateY(${-Math.max(0,t-4.6)*30}px)`});
+ B(27.25,32.52,`<div class="L" style="background:radial-gradient(60% 55% at 50% 45%,#165542,#0F3D30 55%,#0A1915)"></div><div class="cc" style="top:${VERT?440:130}px" ${fx('blur',0,.8)}>${LOGO(VERT?200:150)}</div><div class="cc" style="top:${VERT?720:330}px" ${fx('blur',.2,.8)}>${WM(VERT?200:160)}</div>
+  <div class="cc" style="top:${VERT?1120:640}px" data-hook="btn"><span class="btn" style="font-size:${VERT?40:38}px">جرّب الاحترافية&nbsp;<span class="ltr">14</span>&nbsp;يوماً مجاناً</span></div>
+  <div class="cc" style="top:${VERT?1300:790}px" ${fx('up',1.4,.6)}><span class="ltr" style="font:700 ${VERT?52:46}px N;letter-spacing:3px;color:#C9A66B">wafadah.com</span></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{const b=r.querySelector('[data-hook=btn]');const p=EB(cl((t-.7)/.6));b.style.opacity=cl((t-.7)/.3);b.style.transform=`translateX(-50%) scale(${(.6+.4*p)*(1+.03*Math.sin(Math.max(0,t-1.4)*4))})`;
+   r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-1)/1.6)}% 0`});
+}
+
+function GOLD(){
+ B(0,8.1,`${VBG('city')}<div class="L" style="background:radial-gradient(55% 50% at 50% 42%,rgba(201,166,107,.32),transparent 70%)" data-hook="halo"></div>
+  <div class="cc" style="top:${VERT?380:110}px">${LOGO(VERT?240:180)}</div><div class="cc" style="top:${VERT?700:340}px" ${fx('blur',1.4,1)}><div class="k foil" style="font-size:${VERT?170:150}px;line-height:1.2">وِفادة الذهبية</div></div>
+  ${CAP('فريق تشغيل وتسويق وذكاء اصطناعي',3.2,'يعمل لعلامتك على مدار الساعة · <span class="ltr">24/7</span>',VERT?70:72,VERT?1300:760)}<div class="sweep" data-hook="sw"></div>`,(t,r)=>{const lg=r.querySelector('.logo');lg.querySelector('.lg-a').style.strokeDashoffset=1-EIO(cl(t/1.8));lg.querySelector('.lg-b').style.strokeDashoffset=1-EIO(cl((t-.5)/1.2));lg.querySelector('.lg-d').style.opacity=E(cl((t-1.2)/.7));lg.querySelector('.lg-s').style.opacity=E(cl((t-1.6)/.5));
+   r.querySelector('[data-vid]').style.opacity=.35+.4*E(cl(t/3));r.querySelector('[data-hook=halo]').style.transform=`scale(${1+.05*t})`;r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-2.4)/1.8)}% 0`});
+ const chat=[['ar','أهلاً بك! أنصحك بطبق المشاوي الملكي 🌿'],['en','Welcome! Our royal grill is a must-try.'],['ur','خوش آمدید! شاہی گرل ضرور آزمائیں۔'],['fr','Bienvenue ! Essayez notre grill royal.']];
+ B(8.1,20.45,`<div class="ab" style="left:0;right:0;top:${VERT?150:70}px;text-align:center" data-hook="c150"><div class="k foil ltr cnt" style="font-size:${VERT?220:200}px;line-height:1.1" data-c="0,150,.2,1.6">0</div><div style="font:700 ${VERT?44:40}px N">عملية ذكاء اصطناعي يومياً</div></div>
+  <div class="gcard ab" style="left:${VERT?90:W/2-560}px;top:${VERT?640:480}px;width:${VERT?900:540}px" data-hook="chat"><div style="display:flex;gap:12px;align-items:center;margin-bottom:16px"><span style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#F1E1BC,#C9A66B)">${ic('chat',28,'#10241d')}</span><b style="font:700 32px N">الكونسيرج الذكي</b><span class="chip" style="font-size:20px;padding:6px 14px;margin-inline-start:auto"><span class="ltr">7</span> لغات</span></div>
+   ${chat.map((c,i)=>`<div data-b="${i}" style="margin:10px 0;padding:14px 20px;border-radius:20px;background:${i%2?'rgba(246,241,230,.1)':'rgba(201,166,107,.18)'};font:500 ${VERT?30:26}px/1.5 N;direction:${c[0]==='ar'||c[0]==='ur'?'rtl':'ltr'};text-align:${c[0]==='ar'||c[0]==='ur'?'right':'left'}">${c[1]}</div>`).join('')}</div>
+  <div class="ab" data-hook="split" style="${VERT?`left:90px;top:640px;width:900px;height:900px`:`left:${W/2+40}px;top:480px;width:600px;height:400px`};border-radius:28px;overflow:hidden;box-shadow:0 0 0 2px #C9A66B">
+   <div class="vid blue" data-vid="villa" style="left:0;top:0;width:50%;height:100%"><video src="${BR('villa')}" muted playsinline preload="auto"></video></div>
+   <div class="vid" data-vid="living" style="right:0;top:0;width:50%;height:100%"><video src="${BR('living')}" muted playsinline preload="auto"></video></div>
+   <div class="ab" style="left:0;right:0;bottom:16px;display:flex;justify-content:space-around"><span class="chip" style="font-size:22px;border-color:#3b6fe0">العقار</span><span class="chip" style="font-size:22px">الأثاث</span></div></div>
+  ${CAP('كونسيرج بـ <span class="ltr">7</span> لغات · عقار وأثاث بالذكاء الاصطناعي',6.2,'',VERT?58:56,VERT?1600:950)}`,(t,r)=>{const c=r.querySelector('[data-hook=c150]');const p=E(cl(t/.7));c.style.opacity=p;c.style.transform=`translateY(${(1-Math.max(0,cl((t-4.6)/.6)))*0}px) scale(${1-.35*E(cl((t-3.4)/.8))})`;c.style.transformOrigin='50% 0';
+   const ch=r.querySelector('[data-hook=chat]');const q=E(cl((t-3.6)/.6));ch.style.opacity=q*(VERT?1-E(cl((t-7.6)/.5)):1);ch.style.transform=`translateY(${(1-q)*60}px)`;ch.querySelectorAll('[data-b]').forEach((b,i)=>{const z=E(cl((t-4.2-i*.65)/.4));b.style.opacity=z;b.style.transform=`translateY(${(1-z)*20}px)`});
+   const sp=r.querySelector('[data-hook=split]');const s=E(cl((t-7.8)/.7));sp.style.opacity=s;sp.style.transform=`scale(${.9+.1*s})`});
+ const G3=[[0,'d_dash','15 فرعاً · 25 موظفاً','pin'],[2.6,'d_dash-reports','مخزون ومحاسبة وقائمة دخل','chart'],[5.4,'d_dash-kitchen','شاشة تلفاز حية','tv'],[7.6,'d_dash','⚡ وضع الذروة','bolt'],[9.6,'d_dash','دومينك الخاص','link']];
+ const bwW=VERT?1000:1440,bwH=VERT?660:720;
+ B(20.45,33.05,`${BROW(SH('d_dash'),CX(bwW),VERT?330:90,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+  <div class="ab" style="left:0;right:0;top:${VERT?1060:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 40px" data-hook="ops">${G3.map(o=>`<span class="chip" style="font-size:${VERT?30:28}px">${o[3]==='bolt'?'':ic(o[3],28)}${o[2]}</span>`).join('')}</div>`,(t,r)=>{let k=0;G3.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(G3[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);const lt=t-G3[k][0];img.style.transform=`translateY(${-Math.min(lt,2.4)*20}px)`;img.style.opacity=E(cl(lt/.35));
+   const bar=r.querySelector('.bar b');bar.textContent=k===4?'yourbrand.com':'wafadah.com/#dash';bar.style.color=k===4?'#9B783E':'';bar.style.fontWeight=k===4?'800':'500';
+   const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.opacity=p;bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg)`;
+   r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=t>=G3[i][0]-.2?1:.35})});
+ const sys=[['web','موقع'],['cash','كاشير'],['chart','محاسبة'],['spark','ذكاء اصطناعي']];
+ B(33.05,40.12,`<div class="L" style="background:radial-gradient(60% 55% at 50% 45%,#1a5a46,#0F3D30 55%,#0A1915)"></div>
+  <div class="cc" style="top:${VERT?560:250}px" data-hook="door">${LOGO(VERT?260:200)}</div>
+  ${sys.map((s,i)=>`<div class="ab" data-s="${i}" style="left:${W/2-60}px;top:${(VERT?560:250)+60}px;width:120px;text-align:center"><span style="width:110px;height:110px;border-radius:30px;display:grid;place-items:center;background:linear-gradient(135deg,#F1E1BC,#C9A66B);margin:auto">${ic(s[0],60,'#10241d')}</span><div style="font:700 26px N;margin-top:10px">${s[1]}</div></div>`).join('')}
+  ${CAP('قيمة <span class="ltr">4</span> أنظمة · في باقة ذهبية واحدة',2.2,'',VERT?72:74,VERT?1000:560)}
+  <div class="cc" style="top:${VERT?1260:740}px" ${fx('pop',4.2,.6)}><span class="btn" style="font-size:${VERT?42:38}px">ابدأ الباقة الذهبية الآن</span></div>
+  <div class="cc" style="top:${VERT?1420:880}px" ${fx('up',4.8,.6)}><span class="ltr" style="font:700 ${VERT?52:46}px N;letter-spacing:3px;color:#C9A66B">wafadah.com</span></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{
+   const R=VERT?360:430;r.querySelectorAll('[data-s]').forEach((e,i)=>{const ang=(i/4)*Math.PI*2+Math.PI/4;const a=E(cl((t-i*.12)/.5)),m=EIO(cl((t-1.2)/1));const x=Math.cos(ang)*R*(1-m),y=Math.sin(ang)*R*.55*(1-m);e.style.opacity=a*(1-m);e.style.transform=`translate(${x}px,${y}px) scale(${1-.6*m})`});
+   const d=r.querySelector('[data-hook=door]');const g=EB(cl((t-1.8)/.6));d.style.transform=`translateX(-50%) scale(${.8+.2*g})`;d.style.filter=`drop-shadow(0 0 ${30*g}px rgba(241,225,188,.8))`;
+   r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-2)/1.8)}% 0`});
+}
+({hero:HERO,pro:PRO,gold:GOLD})[VID]();
+const DUR={hero:57.73,pro:32.52,gold:40.12}[VID];
+
+/* ================= engine ================= */
+const cl=x=>Math.max(0,Math.min(1,x));
+const E=x=>1-Math.pow(1-x,3);
+const EIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const EB=x=>{const c1=1.70158,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const root=document.getElementById('beats');
+BEATS.forEach(b=>{const d=document.createElement('div');d.className='beat';d.innerHTML=b.html;root.appendChild(d);b.el=d;
+ d.querySelectorAll('.wr').forEach(w=>{const at=+w.dataset.w,stp=+w.dataset.st;const parts=w.innerHTML.split(/ (?![^<]*>)/);w.innerHTML=parts.map((x,k)=>`<span data-fx="wd" data-at="${(at+k*stp).toFixed(3)}" data-d=".55">${x}</span>`).join(' ')});
+ b.fx=[...d.querySelectorAll('[data-fx]')];b.cnt=[...d.querySelectorAll('[data-c]')];b.vids=[...d.querySelectorAll('video')];b.kb=[...d.querySelectorAll('[data-kb] img')];
+ d.querySelectorAll('.logo .lg-a,.logo .lg-b').forEach(p=>p.style.strokeDasharray=1)});
+function applyFx(e,lt){const at=+e.dataset.at,d=+e.dataset.d,raw=cl((lt-at)/d),p=E(raw),k=e.dataset.fx;let o=1,tr='',f='';
+ switch(k){case'up':o=p;tr=`translateY(${(1-p)*40}px)`;break;case'wd':o=p;tr=`translateY(${(1-p)*30}px)`;f=`blur(${(1-p)*8}px)`;break;
+ case'pop':{const q=EB(raw);o=cl(raw*2);tr=`scale(${.5+.5*q})`;break}case'blur':o=p;f=`blur(${(1-p)*22}px)`;tr=`scale(${1.08-.08*p})`;break;case'fade':o=p;break}
+ if(e.classList.contains('cc'))tr='translateX(-50%) '+tr;e.style.opacity=o;e.style.transform=tr;e.style.filter=f}
+const seek=(v,t)=>new Promise(res=>{if(!v.duration||isNaN(v.duration)){res();return}const tt=Math.max(0,Math.min(v.duration-.05,t));if(Math.abs(v.currentTime-tt)<.001){res();return}const done=()=>{v.removeEventListener('seeked',done);res()};v.addEventListener('seeked',done);v.currentTime=tt;setTimeout(done,1500)});
+async function render(T){
+ document.getElementById('pat').style.transform=`translate(${(T*6)%120}px,${(T*3)%120}px)`;drawDust(T);
+ const jobs=[];
+ for(const b of BEATS){const s=b.a-.18,e=b.b+.3;if(T<s||T>e){b.el.style.display='none';continue}
+  b.el.style.display='block';const lt=T-b.a;const fi=E(cl((T-s)/.45)),fo=1-E(cl((T-(b.b-.05))/.35));const o=Math.min(fi,fo);
+  b.el.style.opacity=o;b.el.style.transform=`scale(${fo<1?1-.03*(1-fo):1.02-.02*fi})`;b.el.style.filter=(fo<1||fi<1)?`blur(${(1-Math.min(fo,fi))*9}px)`:'';
+  for(const x of b.fx)applyFx(x,lt);
+  for(const c of b.cnt){const [a,z,at,d]=c.dataset.c.split(',').map(Number);c.textContent=Math.round(a+(z-a)*E(cl((lt-at)/d))).toLocaleString('en-US')}
+  for(const k of b.kb){k.style.transform=`scale(${1.12-.08*cl(lt/6)}) translateX(${lt*4}px)`}
+  if(b.hook)b.hook(lt,b.el);
+  for(const v of b.vids){const box=v.parentElement;if(box.offsetParent===null&&getComputedStyle(box).display==='none')continue;const vt=Math.max(0,lt-(+box.dataset.off||0))*.92;jobs.push(seek(v,vt%((v.duration||6)-.1)));v.style.transform=`scale(${1.06-.05*cl(lt/8)})`}}
+ await Promise.all(jobs)}
+const cv=document.getElementById('dust');cv.width=W;cv.height=H;const cx=cv.getContext('2d');const PR=[];let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+for(let i=0;i<80;i++)PR.push({x:rnd()*W,y:rnd()*H,r:.8+rnd()*2.4,s:8+rnd()*24,ph:rnd()*6.28,a:.12+rnd()*.45});
+function drawDust(T){cx.clearRect(0,0,W,H);for(const p of PR){const y=((p.y-T*p.s)%(H+100)+H+100)%(H+100)-50,x=p.x+Math.sin(T*.4+p.ph)*30;const a=p.a*(.6+.4*Math.sin(T*1.2+p.ph));cx.beginPath();cx.fillStyle=`rgba(241,225,188,${a})`;cx.arc(x,y,p.r,0,6.283);cx.fill()}}
+window.render=render;window.DUR=DUR;
+const PRE=new Set([...document.documentElement.innerHTML.matchAll(/(?:shots|br)\/[\w.-]+\.(?:jpg|png)/g)].map(m=>m[0]));
+const vids=[...document.querySelectorAll('video')];
+window.READY=Promise.all([...[...PRE].map(u=>new Promise(r=>{const i=new Image();i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(r,r)};i.onerror=r;i.src=u})),...vids.map(v=>new Promise(r=>{if(v.readyState>=1)r();v.addEventListener('loadedmetadata',r);v.addEventListener('error',r);setTimeout(r,8000);v.load()}))]).then(()=>document.fonts.ready).then(()=>PRE.size+vids.length);
+render(0);
+</script></body></html>

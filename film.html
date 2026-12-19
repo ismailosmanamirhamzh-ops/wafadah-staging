@@ -33,7 +33,7 @@ body{font-family:N;color:var(--iv);-webkit-font-smoothing:antialiased}
 /* b-roll */
 .vid{position:absolute;overflow:hidden;background:#000}
 .vid video,.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,21,.15),rgba(10,25,21,.55) 70%,rgba(10,25,21,.92))}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,21,.25),rgba(10,25,21,.6) 70%,rgba(10,25,21,.94))}
 .vid.blue::after{background:linear-gradient(180deg,rgba(15,49,112,.1),rgba(15,49,112,.45) 70%,rgba(10,20,50,.9))}
 .H .vid.full{inset:0}
 .V .vid.full{left:calc(var(--u)*60);right:calc(var(--u)*60);top:calc(var(--u)*170);height:calc(var(--u)*1060);border-radius:calc(var(--u)*470) calc(var(--u)*470) calc(var(--u)*30) calc(var(--u)*30);box-shadow:0 0 0 2px var(--g),0 40px 90px -30px #000}
@@ -113,7 +113,7 @@ function HERO(){
  B(4.25,12.62,`${h}<div class="cap" style="top:${VERT?1300:330}px"><span class="t k" style="font-size:${VERT?150:170}px" data-hook="name"></span><div data-hook="fal" style="opacity:0"><span class="fal" style="font-size:${VERT?30:30}px">رخصة فال · REGA</span></div></div>${thumbs}`,(t,r)=>{const T=t+4.25;let k=0;for(let i=0;i<TS.length-1;i++)if(T>=TS[i])k=i;
    r.querySelectorAll('.sx').forEach((e,i)=>{const on=i===k,prev=i===k-1;const a=on?E(cl((T-TS[i])/.35)):prev?1:0;e.style.display=(on||prev)?'block':'none';e.style.opacity=a;e.style.zIndex=on?2:1;e.style.transform=`scale(${1.08-.06*cl((T-TS[i])/(TS[i+1]-TS[i]))})`});
    const nm=r.querySelector('[data-hook=name]');if(nm.dataset.k!=k){nm.dataset.k=k;nm.textContent=SECT[k][0];nm.className='t k '+(SECT[k][2]==='villa'?'':'foil')}
-   const p=E(cl((T-TS[k])/.4));nm.style.opacity=p;nm.style.transform=`translateY(${(1-p)*40}px)`;nm.style.filter=`blur(${(1-p)*8}px)`;nm.style.color=SECT[k][2]==='villa'?'#fff':'';
+   const p=E(cl((T-TS[k])/.4));nm.style.opacity=p;nm.style.transform=`translateY(${(1-p)*40}px)`;nm.style.filter=`blur(${(1-p)*8}px) drop-shadow(0 6px 22px rgba(0,0,0,.85))`;nm.style.color=SECT[k][2]==='villa'?'#fff':'';
    r.querySelector('[data-hook=fal]').style.opacity=SECT[k][2]==='villa'?E(cl((T-TS[8]-.2)/.4)):0;
    r.querySelectorAll('.th').forEach((e,i)=>{const q=EB(cl((T-TS[i])/.5));e.style.opacity=cl((T-TS[i])/.25);e.style.transform=`translateY(${(1-q)*60}px) scale(${i===k?1.08:1})`;e.style.filter=i===k?'none':'brightness(.75)'})});
  // grid -> phones

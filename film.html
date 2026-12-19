@@ -176,13 +176,15 @@ function HERO(){
 function PRO(){
  const pw=VERT?420:360;
  B(0,4.15,`${PHONE(SH('p_restaurant'),CX(pw),VERT?300:120,pw,'data-hook="ph"')}<div class="L" data-hook="glow" style="background:radial-gradient(45% 45% at 50% 45%,rgba(201,166,107,.35),transparent 70%);opacity:0"></div>
-  ${CAP('أكبر من مجرد قائمة عرض',1.3,'عندما يكبر نشاطك…',VERT?86:80,VERT?1420:880)}`,(t,r)=>{const p=EIO(cl((t-1.2)/2.4));const ph=r.querySelector('[data-hook=ph]');ph.style.transform=`scale(${1+p*(VERT?.3:.9)})`;ph.style.opacity=1-E(cl((t-1.2)/1.4))*.92;r.querySelector('[data-hook=glow]').style.opacity=p});
+  ${[['cash','كاشير'],['chef','مطبخ'],['cart','طلبات'],['tag','ولاء'],['chart','تقارير'],['users','فريق']].map((c,i)=>`<div class="ab" data-o="${i}" style="left:${W/2-70}px;top:${(VERT?300:120)+pw*1.06-70}px;width:140px;text-align:center;opacity:0"><span style="width:${VERT?110:100}px;height:${VERT?110:100}px;border-radius:28px;display:grid;place-items:center;margin:auto;background:linear-gradient(160deg,rgba(21,80,64,.9),rgba(10,25,21,.95));border:1px solid #C9A66B;box-shadow:0 0 40px rgba(201,166,107,.35)">${ic(c[0],VERT?54:48,'#F1E1BC')}</span><div style="font:700 ${VERT?30:26}px N;margin-top:10px;color:#F1E1BC">${c[1]}</div></div>`).join('')}
+  ${CAP('أكبر من مجرد قائمة عرض',1.3,'عندما يكبر نشاطك…',VERT?86:80,VERT?1420:880)}`,(t,r)=>{const p=EIO(cl((t-1.0)/2.2));const ph=r.querySelector('[data-hook=ph]');ph.style.transform=`scale(${1-.25*p})`;ph.style.opacity=1-E(cl((t-1.0)/1.6))*.75;r.querySelector('[data-hook=glow]').style.opacity=p;
+   r.querySelectorAll('[data-o]').forEach(e=>{const i=+e.dataset.o,a=(i/6)*Math.PI*2-Math.PI/2,q=EB(cl((t-1.1-i*.12)/.7));const R=(VERT?400:560)*q,ry=VERT?.9:.62;e.style.opacity=cl((t-1.1-i*.12)/.3);e.style.transform=`translate(${Math.cos(a)*R}px,${Math.sin(a)*R*ry}px) scale(${.6+.4*q})`})});
  const cw=VERT?820:1000;
  B(4.15,8.2,`${VBG('gold')}<div class="gcard ab" style="left:${CX(cw)}px;top:${VERT?420:150}px;width:${cw}px;text-align:center;padding:${VERT?60:50}px" data-hook="card">
    <div class="mu" style="font:600 ${VERT?34:30}px N">وِفادة</div><div class="k foil" style="font-size:${VERT?120:150}px;line-height:1.3">الباقة الاحترافية</div>
    <div style="font:600 ${VERT?38:34}px N;color:#F6F1E6;margin-top:10px">صُممت للتشغيل والنمو</div></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{const c=r.querySelector('[data-hook=card]');const p=EB(cl(t/.9));c.style.opacity=cl(t/.4);c.style.transform=`perspective(1600px) rotateY(${(1-p)*-28}deg) rotateX(${Math.sin(t*1.2)*3}deg) scale(${.8+.2*p})`;
    r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-.8)/1.6)}% 0`});
- const P3=[[0,'d_dash-kitchen','شاشة مطبخ حية','chef'],[3.6,'d_dash-kitchen','لوحة طلبات لحظية','cart'],[5.6,'d_dash-loyalty','كوبونات وكاش باك','tag']];
+ const P3=[[0,'d_dash-kitchen','شاشة مطبخ حية','chef'],[3.6,'d_dash-orders','لوحة طلبات لحظية','cart'],[5.6,'d_dash-loyalty','كوبونات وكاش باك','tag']];
  const bwW=VERT?1000:1440,bwH=VERT?660:740;
  B(8.2,18.3,`${BROWM(P3.map(o=>SH(o[1])),CX(bwW),VERT?330:80,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
   <div class="ab" style="left:0;right:0;top:${VERT?1050:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap" data-hook="ops">${P3.map(o=>`<span class="chip" style="font-size:${VERT?32:30}px">${ic(o[3],30)}${o[2]}</span>`).join('')}</div>

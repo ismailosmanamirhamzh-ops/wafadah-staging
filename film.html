@@ -111,7 +111,7 @@ function HERO(){
    const sc=1+.06*t;r.querySelector('[data-hook=door]').style.transform=`translateX(-50%) scale(${sc})`;});
  // sector montage
  const TS=[4.25,4.95,5.65,6.85,7.55,8.25,9.0,10.3,11.15,12.62];
- let h='';SECT.forEach((s,i)=>{h+=s[2]==='store'?IBG(BS('store'),'sx'):VBG(s[2],'sx'+(s[2]==='villa'?' blue':''))});
+ const STILL=['cafe','clinic','salon','store','cars'];let h='';SECT.forEach((s,i)=>{h+=STILL.includes(s[2])?IBG(BS(s[2]),'sx'):VBG(s[2],'sx'+(s[2]==='villa'?' blue':''))});
  const thumbs=SECT.map((s,i)=>{const n=SECT.length,tw=VERT?102:150,gap=VERT?10:22,tot=n*tw+(n-1)*gap,x=(W-tot)/2+(n-1-i)*(tw+gap);return `<div class="arch${s[2]==='villa'?' rb':''} th" style="left:${x}px;top:${VERT?1640:820}px;width:${tw}px;height:${Math.round(tw*1.32)}px" data-i="${i}"><img src="${BS(s[2])}"><span class="lb" style="font-size:${VERT?15:21}px">${s[0]}</span></div>`}).join('');
  B(4.25,12.62,`${h}<div class="cap" style="top:${VERT?1300:330}px"><span class="t k" style="font-size:${VERT?150:170}px" data-hook="name"></span><div data-hook="fal" style="opacity:0"><span class="fal" style="font-size:${VERT?30:30}px">رخصة فال · REGA</span></div></div>${thumbs}`,(t,r)=>{const T=t+4.25;let k=0;for(let i=0;i<TS.length-1;i++)if(T>=TS[i])k=i;
    r.querySelectorAll('.sx').forEach((e,i)=>{const on=i===k,prev=i===k-1;const a=on?E(cl((T-TS[i])/.35)):prev?1:0;e.style.display=(on||prev)?'block':'none';e.style.opacity=a;e.style.zIndex=on?2:1;e.style.transform=`scale(${1.08-.06*cl((T-TS[i])/(TS[i+1]-TS[i]))})`});
@@ -152,7 +152,7 @@ function HERO(){
  // AI
  const aiCard=(x,y,w,icn,ttl,sub,at)=>`<div class="gcard ab" style="left:${x}px;top:${y}px;width:${w}px" ${fx('up',at,.6)}><div style="display:flex;gap:16px;align-items:center"><span style="width:${VERT?64:58}px;height:${VERT?64:58}px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#F1E1BC,#C9A66B);flex:none">${ic(icn,VERT?34:30,'#10241d')}</span><div><div style="font:700 ${VERT?36:32}px/1.3 N">${ttl}</div><div class="mu" style="font:500 ${VERT?26:23}px/1.4 N">${sub}</div></div></div></div>`;
  B(33.1,44.3,`${VBG('gold','aig')}${VBG('villa','aiv blue')}${VBG('living','ail')}
-  <div class="ab" style="left:0;right:0;top:${VERT?110:60}px;text-align:center" ${fx('blur',.1,.8)}><span class="k foil" style="font-size:${VERT?150:150}px;line-height:1.2"><span class="ltr">+16</span> أداة ذكاء اصطناعي</span></div>
+  <div class="ab" style="left:0;right:0;top:${VERT?40:60}px;text-align:center;z-index:5" ${fx('blur',.1,.8)}><span class="k foil" style="font-size:${VERT?100:150}px;line-height:1.2"><span class="ltr">+16</span> أداة ذكاء اصطناعي</span></div>
   <div data-s="0">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'scan','تبني قائمتك','صوّر منيوك الورقي ويتحول لأصناف جاهزة',.5)}</div>
   <div data-s="1">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'tr','وتترجمها','قائمتك بـ 7 لغات في ثوانٍ',0)}</div>
   <div data-s="2">${aiCard(VERT?90:CX(780),VERT?1260:430,VERT?900:780,'home','لعقاراتك','إعلان عقاري مكتوب بالذكاء الاصطناعي',0)}</div>

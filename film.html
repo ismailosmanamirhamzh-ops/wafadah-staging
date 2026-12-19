@@ -96,6 +96,9 @@ const IBG=(src,cls='')=>`<div class="vid full ${cls}" data-kb="1"><img src="${sr
 const PHONE=(src,x,y,w,extra='')=>`<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w*2.12)}px" ${extra}><div class="sc"><img src="${src}"></div><span class="nt"></span></div>`;
 const BROW=(src,x,y,w,h,url='wafadah.com/#dash',extra='')=>`<div class="bw" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${extra}><div class="bar"><i></i><i></i><i></i><b>${url}</b></div><div class="vp"><img src="${src}"></div></div>`;
 const CX=(w)=>Math.round((W-w)/2);
+const PHONEM=(srcs,x,y,w,extra='')=>`<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w*2.12)}px" ${extra}><div class="sc">${srcs.map((s,i)=>`<img src="${s}" data-k="${i}" style="opacity:${i?0:1}">`).join('')}</div><span class="nt"></span></div>`;
+const BROWM=(srcs,x,y,w,h,url='wafadah.com/#dash',extra='')=>`<div class="bw" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${extra}><div class="bar"><i></i><i></i><i></i><b>${url}</b></div><div class="vp">${srcs.map((s,i)=>`<img src="${s}" data-k="${i}" style="opacity:${i?0:1}">`).join('')}</div></div>`;
+const SHOWK=(box,k,lt,move)=>{box.querySelectorAll('img[data-k]').forEach(im=>{const on=+im.dataset.k===k;im.style.opacity=on?E(cl(lt/.3)):0;im.style.zIndex=on?2:1;if(on&&move)im.style.transform=move})};
 const SECT=[['مطعم','rest','rest'],['كافيه','cafe','cafe'],['فندق وشاليه','hotel','hotel'],['عيادة','clinic','clinic'],['صالون','salon','salon'],['متجر','store','store'],['أثاث ومطابخ','kitchen','kitchen'],['معرض سيارات','cars','cars'],['عقار','villa','villa']];
 
 function HERO(){
@@ -130,21 +133,20 @@ function HERO(){
   ${CAP('ليست مجرد موقع عادي',1.1,'منظومة ضيافة رقمية متكاملة',VERT?86:80,VERT?1380:830)}<div class="sweep" data-hook="sw"></div>`,(t,r)=>{r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-.6)/1.6)}% 0`;r.querySelector('[data-hook=halo]').style.transform=`scale(${1+.08*t})`});
  const LS=['p_lang_pop','p_lang_en','p_lang_ur','p_lang_fr','p_lang_tr','p_lang_id','p_lang_bn'],LN=['العربية','English','اردو','Français','Türkçe','Indonesia','বাংলা'];
  const pw2=VERT?470:380;
- B(21.17,27.3,`${PHONE(SH('p_restaurant'),VERT?CX(pw2):W/2+60,VERT?230:110,pw2,'data-hook="ph"')}
+ B(21.17,27.3,`${PHONEM(LS.map(SH),VERT?CX(pw2):W/2+60,VERT?230:110,pw2,'data-hook="ph"')}
   <div class="ab" style="${VERT?`left:0;right:0;top:${230+pw2*2.12+40}px;text-align:center`:`right:${W/2+120}px;top:250px;width:640px;text-align:right`}">
    <div class="k foil" style="font-size:${VERT?120:130}px;line-height:1.2" ${fx('up',.2)}><span class="ltr">7</span> لغات</div>
    <div style="display:flex;flex-wrap:wrap;gap:12px;${VERT?'justify-content:center;padding:0 60px':''};margin-top:20px" data-hook="chips">${LN.map((l,i)=>`<span class="chip" data-i="${i}" style="font-size:${VERT?26:26}px">${l}</span>`).join('')}</div>
    <div style="margin-top:${VERT?40:56}px" data-hook="zero"><span class="k" style="font-size:${VERT?100:112}px;color:#F1E1BC"><span class="ltr">0%</span> عمولة</span><div class="mu" style="font:600 ${VERT?32:32}px N;margin-top:6px">طلبات وحجوزات مباشرة لك</div></div>
-  </div>`,(t,r)=>{const k=Math.min(6,Math.floor(Math.max(0,t-.6)/.62));const img=r.querySelector('[data-hook=ph] img');const src=SH(LS[k]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+  </div>`,(t,r)=>{const k=Math.min(6,Math.floor(Math.max(0,t-.6)/.62));SHOWK(r.querySelector('[data-hook=ph]'),k,k?t-.6-k*.62:9,'');
    const ph=r.querySelector('[data-hook=ph]');const p=EB(cl(t/.8));ph.style.transform=`translateY(${(1-p)*120}px) rotate(${VERT?0:3}deg)`;ph.style.opacity=cl(t/.3);
    r.querySelectorAll('[data-hook=chips] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=E(cl((t-.4-i*.08)/.4))});
    const z=r.querySelector('[data-hook=zero]');const zp=EB(cl((t-4.2)/.6));z.style.opacity=cl((t-4.2)/.3);z.style.transform=`scale(${.6+.4*zp})`});
  const OPS=[[0,'d_dash-pos','كاشير','cash'],[1.25,'d_dash-kitchen','شاشة مطبخ','chef'],[2.05,'d_dash-stock','مخزون','box'],[2.9,'d_dash-books','محاسبة','chart'],[3.85,'d_dash-qr','طباعة','print'],[4.85,'d_dash-kitchen','شاشة عرض','tv']];
  const bwW=VERT?1000:1500,bwH=VERT?640:770;
- B(27.3,33.1,`${BROW(SH('d_dash-pos'),CX(bwW),VERT?330:70,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+ B(27.3,33.1,`${BROWM(OPS.map(o=>SH(o[1])),CX(bwW),VERT?330:70,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
   <div class="ab" style="left:0;right:0;top:${VERT?1060:880}px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;padding:0 40px" data-hook="ops">${OPS.map(o=>`<span class="chip" style="font-size:${VERT?32:30}px">${ic(o[3],VERT?32:30)}${o[2]}</span>`).join('')}</div>
-  ${VERT?CAP('كاشير · مطبخ · محاسبة · طباعة · TV',.4,'تشغيل نشاطك كامل من لوحة وحدة',64,1380):''}`,(t,r)=>{let k=0;OPS.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(OPS[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-   const lt=t-OPS[k][0];img.style.transform=`translateY(${-Math.min(lt,1.3)*(k===3?40:18)}px) scale(${1.04-.04*E(cl(lt/.5))})`;img.style.opacity=E(cl(lt/.3));
+  ${VERT?CAP('كاشير · مطبخ · محاسبة · طباعة · TV',.4,'تشغيل نشاطك كامل من لوحة وحدة',64,1380):''}`,(t,r)=>{let k=0;OPS.forEach((o,i)=>{if(t>=o[0])k=i});const lt=t-OPS[k][0];SHOWK(r.querySelector('[data-hook=bw]'),k,k?lt:9,`translateY(${-Math.min(lt,1.3)*(k===3?40:18)}px) scale(${1.04-.04*E(cl(lt/.5))})`);
    const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg) translateY(${(1-p)*80}px)`;bw.style.opacity=p;
    r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=E(cl((t-OPS[i][0]+.15)/.3))*.9+.1*(i<=k?1:0)})});
  // AI
@@ -166,7 +168,7 @@ function HERO(){
  B(49.62,57.73,`<div class="L" style="background:radial-gradient(60% 55% at 50% 45%,#165542,#0F3D30 55%,#0A1915)"></div>
   <div class="cc" style="top:${VERT?420:120}px">${LOGO(VERT?220:170)}</div><div class="cc" style="top:${VERT?720:345}px" ${fx('blur',.4,1)}>${WM(VERT?230:190)}</div>
   <div class="cc k" style="top:${VERT?1090:635}px;font-size:${VERT?74:70}px;color:#F6F1E6" ${fx('up',1.2,.7)}>فخامة الحضور · قوة التشغيل</div>
-  <div class="cc" style="top:${VERT?1260:765}px" ${fx('pop',3.2,.7)}><span class="btn" style="font-size:${VERT?40:36}px">ابدأ تجربتك المجانية · <span class="ltr">14</span>&nbsp;يوماً</span></div>
+  <div class="cc" style="top:${VERT?1260:765}px" ${fx('pop',3.2,.7)}><span class="btn" style="font-size:${VERT?40:36}px">ابدأ تجربتك المجانية الآن</span></div>
   <div class="cc" style="top:${VERT?1420:905}px" ${fx('up',3.8,.7)}><span class="ltr" style="font:700 ${VERT?54:48}px N;letter-spacing:3px;color:#C9A66B">wafadah.com</span></div><div class="sweep" data-hook="sw"></div>`,(t,r)=>{const lg=r.querySelector('.logo');lg.querySelector('.lg-a').style.strokeDashoffset=1-EIO(cl(t/1.4));lg.querySelector('.lg-b').style.strokeDashoffset=1-EIO(cl((t-.4)/1));lg.querySelector('.lg-d').style.opacity=E(cl((t-.9)/.6));lg.querySelector('.lg-s').style.opacity=E(cl((t-1.2)/.5));
    r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-2)/1.8)}% 0`});
 }
@@ -182,9 +184,9 @@ function PRO(){
    r.querySelector('[data-hook=sw]').style.backgroundPosition=`${130-180*cl((t-.8)/1.6)}% 0`});
  const P3=[[0,'d_dash-kitchen','شاشة مطبخ حية','chef'],[3.6,'d_dash-kitchen','لوحة طلبات لحظية','cart'],[5.6,'d_dash-loyalty','كوبونات وكاش باك','tag']];
  const bwW=VERT?1000:1440,bwH=VERT?660:740;
- B(8.2,18.3,`${BROW(SH('d_dash-kitchen'),CX(bwW),VERT?330:80,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+ B(8.2,18.3,`${BROWM(P3.map(o=>SH(o[1])),CX(bwW),VERT?330:80,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
   <div class="ab" style="left:0;right:0;top:${VERT?1050:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap" data-hook="ops">${P3.map(o=>`<span class="chip" style="font-size:${VERT?32:30}px">${ic(o[3],30)}${o[2]}</span>`).join('')}</div>
-  <div class="stamp" style="left:${VERT?CX(280):W-420}px;top:${VERT?1240:560}px;width:280px;height:280px" data-hook="st"><div style="font-size:44px;line-height:1.1"><span class="ltr" style="font-size:96px">0%</span><br>عمولة</div></div>`,(t,r)=>{let k=0;P3.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(P3[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);const lt=t-P3[k][0];img.style.transform=`translateY(${-Math.min(lt,3)*22}px)`;img.style.opacity=E(cl(lt/.35));
+  <div class="stamp" style="left:${VERT?CX(280):W-420}px;top:${VERT?1240:560}px;width:280px;height:280px" data-hook="st"><div style="font-size:44px;line-height:1.1"><span class="ltr" style="font-size:96px">0%</span><br>عمولة</div></div>`,(t,r)=>{let k=0;P3.forEach((o,i)=>{if(t>=o[0])k=i});const lt=t-P3[k][0];SHOWK(r.querySelector('[data-hook=bw]'),k,k?lt:9,`translateY(${-Math.min(lt,3)*22}px)`);
    const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.opacity=p;bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg)`;
    r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=t>=P3[i][0]-.2?1:.35});
    const s=r.querySelector('[data-hook=st]');const q=EB(cl((t-8.2)/.6));s.style.opacity=cl((t-8.2)/.25);s.style.transform=`scale(${.4+.6*q}) rotate(${(1-q)*-25}deg)`});
@@ -217,8 +219,8 @@ function GOLD(){
    const sp=r.querySelector('[data-hook=split]');const s=E(cl((t-7.8)/.7));sp.style.opacity=s;sp.style.transform=`scale(${.9+.1*s})`});
  const G3=[[0,'d_dash','15 فرعاً · 25 موظفاً','pin'],[2.6,'d_dash-reports','مخزون ومحاسبة وقائمة دخل','chart'],[5.4,'d_dash-kitchen','شاشة تلفاز حية','tv'],[7.6,'d_dash','⚡ وضع الذروة','bolt'],[9.6,'d_dash','دومينك الخاص','link']];
  const bwW=VERT?1000:1440,bwH=VERT?660:720;
- B(20.45,33.05,`${BROW(SH('d_dash'),CX(bwW),VERT?330:90,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
-  <div class="ab" style="left:0;right:0;top:${VERT?1060:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 40px" data-hook="ops">${G3.map(o=>`<span class="chip" style="font-size:${VERT?30:28}px">${o[3]==='bolt'?'':ic(o[3],28)}${o[2]}</span>`).join('')}</div>`,(t,r)=>{let k=0;G3.forEach((o,i)=>{if(t>=o[0])k=i});const img=r.querySelector('[data-hook=bw] img');const src=SH(G3[k][1]);if(img.getAttribute('src')!==src)img.setAttribute('src',src);const lt=t-G3[k][0];img.style.transform=`translateY(${-Math.min(lt,2.4)*20}px)`;img.style.opacity=E(cl(lt/.35));
+ B(20.45,33.05,`${BROWM(G3.map(o=>SH(o[1])),CX(bwW),VERT?330:90,bwW,bwH,'wafadah.com/#dash','data-hook="bw"')}
+  <div class="ab" style="left:0;right:0;top:${VERT?1060:860}px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 40px" data-hook="ops">${G3.map(o=>`<span class="chip" style="font-size:${VERT?30:28}px">${o[3]==='bolt'?'':ic(o[3],28)}${o[2]}</span>`).join('')}</div>`,(t,r)=>{let k=0;G3.forEach((o,i)=>{if(t>=o[0])k=i});const lt=t-G3[k][0];SHOWK(r.querySelector('[data-hook=bw]'),k,k?lt:9,`translateY(${-Math.min(lt,2.4)*20}px)`);
    const bar=r.querySelector('.bar b');bar.textContent=k===4?'yourbrand.com':'wafadah.com/#dash';bar.style.color=k===4?'#9B783E':'';bar.style.fontWeight=k===4?'800':'500';
    const bw=r.querySelector('[data-hook=bw]');const p=E(cl(t/.7));bw.style.opacity=p;bw.style.transform=`perspective(2200px) rotateX(${(1-p)*14}deg)`;
    r.querySelectorAll('[data-hook=ops] .chip').forEach((c,i)=>{c.classList.toggle('on',i===k);c.style.opacity=t>=G3[i][0]-.2?1:.35})});

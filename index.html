@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261219i">
+<meta name="wf-build" content="20261219j">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -3257,7 +3257,7 @@ function admExtPage(rows){const t=UI.at;try{if(t==='ctl')return ctlHTML(rows);if
 const LIMK=[['br','الفروع'],['staff','الموظفين'],['ai','طلبات المساعد/يوم'],['cg','محادثات المضيف/شهر'],['scan','قراءة المنيو/شهر'],['desc','الأوصاف الذكية/شهر'],['photo','تحسين الصور/شهر'],['camp','الحملات/شهر'],['stats','أيام الإحصائيات']];
 const FLAGK=[['cg','مضيف وِفادة الذكي'],['camp','مهندس الحملات'],['voice','الأوامر الصوتية'],['group','الطلب الجماعي'],['gift','بطاقات الإهداء'],['refer','رابط التوصية'],['stories','الستوري الحي'],['weather','المنيو حسب الطقس'],['picker','محتار وش أطلب'],['restock','التنبؤ بالمخزون']];
 function ctlHTML(){const C=CFG||{},P=C.price||{},L=C.lim||{},F=C.flags||{};
-  return `${isAdmin()?secPanelHTML():''}<div class="two"><div class="pnl form"><h2 class="h3">الأسعار والحدود</h2><p class="note">أي تعديل هنا ينطبق فوراً على المنصة دون الرجوع للمطور. اترك الخانة فارغة لاعتماد القيمة الافتراضية.</p>
+  return `${isAdmin()?secPanelHTML():''}${isAdmin()?vidAdmHTML():''}<div class="two"><div class="pnl form"><h2 class="h3">الأسعار والحدود</h2><p class="note">أي تعديل هنا ينطبق فوراً على المنصة دون الرجوع للمطور. اترك الخانة فارغة لاعتماد القيمة الافتراضية.</p>
   <div class="scroll"><table class="tbl ctlt"><thead><tr><th></th>${['basic','pro','gold'].map(k=>`<th>${esc(PLAN_N[k])}</th>`).join('')}</tr></thead><tbody>
   <tr><th>السعر السنوي</th>${['basic','pro','gold'].map(k=>`<td><input class="in sm" type="number" data-cf="price.${k}.y" value="${esc((P[k]||{}).y||'')}" placeholder="${(PLANS.find(x=>x.k===k)||{}).y||''}"></td>`).join('')}</tr>
   <tr><th>السعر الشهري</th>${['basic','pro','gold'].map(k=>`<td><input class="in sm" type="number" data-cf="price.${k}.m" value="${esc((P[k]||{}).m===undefined?'':(P[k]||{}).m)}" placeholder="${(PLANS.find(x=>x.k===k)||{}).m||''}"></td>`).join('')}</tr>
@@ -3977,6 +3977,36 @@ Object.assign(EN_HOME,{"بفخامة":"crafted with elegance","جرّب الآن
  "جولة داخل لوحة التحكم":"A tour inside the dashboard","المنيو والذكاء الاصطناعي":"Menu & AI","الكاشير والمطبخ KDS":"Cashier & KDS","الأرباح والمخزون":"Profit & inventory","الطباعة والـ NFC والتلفاز":"Print, NFC & TV","اختر تبويباً وشوف قوة الداخل قبل ما تسجّل":"Pick a tab and see what's inside before you sign up","ماسح المنيو":"Menu scanner","صوّر منيوك الورقي ويتحول لأصناف":"Snap your paper menu, get items","مصمّم الستوري":"Story designer","ستوري جاهزة لعروضك":"Ready stories for your offers","أوصاف فاخرة":"Luxury descriptions","وصف لكل صنف بضغطة":"A description per item in one tap","الوردية الحالية":"Current shift","مفتوحة · أحمد":"Open · Ahmed","طلبات المطبخ":"Kitchen orders","قيد التحضير":"Preparing","جاهز":"Ready","تكلفة الطعام":"Food cost","قائمة الدخل":"Income statement","صافي الربح":"Net profit","الملخص التنفيذي اليومي":"Daily executive summary","أصناف قاربت النفاد":"Items running low","استوديو القوالب":"Template studio","5 قوالب للطباعة":"5 print templates","بطاقة NFC للطاولة":"NFC table card","شاشة العرض للتلفاز":"TV display screen","/tv على أي شاشة":"/tv on any screen","طاولة 7":"Table 7","برجر الفحم × 2":"Charcoal burger × 2","مندي دجاج":"Chicken mandi","المنيو والأصناف":"Menu & items","الكاشير":"Cashier","التقارير":"Reports","الطباعة":"Print",
  "وِفادة مقابل البدائل":"Wafadah vs the alternatives","المنيو التقليدي":"Traditional menu","تطبيقات التوصيل":"Delivery apps","لماذا وِفادة؟":"Why Wafadah?","العمولة على طلباتك":"Commission on your orders","بيانات عملائك لك":"Your customer data is yours","كاشير ونقاط بيع":"POS & cashier","مخزون وتكلفة الطعام":"Inventory & food cost","شاشة مطبخ وطباعة":"Kitchen screen & printing","9 قطاعات بقوالب جاهزة":"9 sectors with ready templates","ذكاء اصطناعي للمحتوى والمنيو":"AI for content & menu","ولاء وأكواد خصم ضمن الباقة":"Loyalty & coupons included","دومينك واسمك الخاص":"Your own domain & brand","7 لغات":"7 languages","مطاعم فقط غالباً":"Mostly restaurants only","20–25%":"20–25%","محجوبة عنك":"Hidden from you","جزئياً":"Partly","إضافات مدفوعة":"Paid add-ons","بشروط المنصة":"Platform's terms","أحياناً":"Sometimes","محدود":"Limited","البند":"Item",
  "توصيل وتركيب مجاني · ضمان 10 سنوات":"Free delivery & installation · 10-year warranty","رخصة فال · معاينة بموعد":"FAL licensed · viewings by appointment","فحص شامل · حجز تجربة قيادة":"Full inspection · test-drive booking","أزرق ملكي":"Royal blue","مطعم، كوفي، عيادة، فندق، صالون، متجر، معرض سيارات، أثاث ومطابخ أو مكتب عقاري، ويُجهَّز لك القالب بالأقسام وطريقة الطلب المناسبة.":"Restaurant, café, clinic, hotel, salon, store, car dealership, furniture & kitchens or real-estate office. Your template comes ready with the right sections and ordering flow.","مقارنة بلمحة واحدة مع منصات المنيو التقليدية وتطبيقات التوصيل.":"At a glance: how we compare with traditional menu platforms and delivery apps.","REGA · فال":"REGA · FAL","لا. المنصة تخدم المطاعم والكوفيهات والعيادات والفنادق والشقق الفندقية والصالونات والمتاجر ومعارض السيارات ومعارض الأثاث والمطابخ والمكاتب العقارية. كل نشاط له قالب وطريقة طلب أو حجز تناسبه.":"No. The platform serves restaurants, cafés, clinics, hotels, serviced apartments, salons, stores, car dealerships, furniture & kitchen showrooms and real-estate offices. Each business gets a template and an ordering or booking flow that fits.","لمعارض السيارات والأثاث":"For car & furniture showrooms","للمكاتب والمطورين العقاريين":"For real-estate offices & developers"});
+
+/* ===================== VIDEO-1..4 · intro videos (motion graphics) ===================== */
+const VID_DEF={
+ hero:{n:'الفيديو التعريفي',d:'0:57',h:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/e4d10420-4d35-47e2-ba02-61338de6c754.mp4',v:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/4b32e550-2532-482b-93f7-b675394e14eb.mp4',p:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/34b05aee-dc53-4370-a343-bd1de5216642.jpg',pv:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/ffc00830-f11f-440c-83bb-fb692e427337.jpg',on:true},
+ pro:{n:'جولة الاحترافية',d:'0:32',h:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/2a5c2818-28a9-4f1b-9ed3-09d1a335d710.mp4',v:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/da3ed3a6-8cc1-4a09-bb2c-a8fdc3aef2bf.mp4',p:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/df4e7276-c7f5-45b3-ada8-4d7fbd7a7ce1.jpg',pv:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/dec4eae0-a39b-4e0d-a3f0-0176b922fa88.jpg',on:true},
+ gold:{n:'قوة الذهبية والـ AI',d:'0:40',h:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/990da0d4-8650-47c1-8b89-5c43c91d5d52.mp4',v:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/34bb0199-5ece-4621-9689-978003c6868e.mp4',p:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/3d3a8283-5475-403b-b77a-d7aafc29871d.jpg',pv:'https://d2ol7oe51mr4n9.cloudfront.net/user_3NSJjMslgHoF6YWHks4BiZX1d0p/623a6c19-1df5-4e5f-8adb-b97c7975a7eb.jpg',on:true}};
+function vidCfg(k){const c=((typeof CFG!=='undefined'&&CFG&&CFG.vids)||{})[k]||{},d=VID_DEF[k]||{};const o={...d};['h','v','p','d'].forEach(f=>{if(c[f])o[f]=c[f]});if(c.on===false)o.on=false;return o}
+const vidOk=k=>{const o=vidCfg(k);return o.on!==false&&!!(o.h||o.v)};
+const VID_LBL={hero:d=>`شاهد وِفادة في ${d==='0:57'?'57 ثانية':d}`,pro:d=>`شاهد جولة الاحترافية (${d})`,gold:d=>`شاهد قوة الذهبية والـ AI (${d})`};
+const PLAYI='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 8.2v7.6L16 12z" fill="currentColor"/></svg>';
+function vidBtns(){try{
+  const cta=document.querySelector('#v-home .hero .cta');if(cta){let b=cta.querySelector('[data-vplay=hero]');if(vidOk('hero')){if(!b){b=document.createElement('button');b.type='button';b.className='btn gh lg vpb';b.dataset.vplay='hero';cta.appendChild(b)}b.innerHTML=PLAYI+'<span>'+VID_LBL.hero(vidCfg('hero').d)+'</span>'}else if(b)b.remove()}
+  document.querySelectorAll('.plans .pl').forEach(pl=>{const k=pl.classList.contains('gold')?'gold':pl.classList.contains('hot')?'pro':'';if(!k)return;let b=pl.querySelector('[data-vplay]');if(vidOk(k)){if(!b){b=document.createElement('button');b.type='button';b.className='vpl'+(k==='gold'?' g':'');b.dataset.vplay=k;const a=pl.querySelector(':scope>a.btn,:scope>button.btn,:scope>span.btn');a?pl.insertBefore(b,a):pl.appendChild(b)}b.innerHTML=PLAYI+'<span>'+VID_LBL[k](vidCfg(k).d)+'</span>'}else if(b)b.remove()});
+  if(typeof SITE_L!=='undefined'&&SITE_L==='en')document.querySelectorAll('[data-vplay] span').forEach(s=>{const t=s.textContent;s.textContent=t.replace('شاهد وِفادة في 57 ثانية','Watch Wafadah in 57 seconds').replace(/^شاهد جولة الاحترافية \((.+)\)$/,'Watch the Pro tour ($1)').replace(/^شاهد قوة الذهبية والـ AI \((.+)\)$/,'See Gold & AI in action ($1)')})}catch(e){}}
+let VPL=null;
+function vidOpen(k){const o=vidCfg(k);if(!o.h&&!o.v)return;const mob=matchMedia('(max-width:760px),(orientation:portrait) and (max-width:1024px)').matches;const src=mob?(o.v||o.h):(o.h||o.v);
+  vidClose();const en=typeof SITE_L!=='undefined'&&SITE_L==='en';const w=document.createElement('div');w.className='vpm'+(mob&&o.v?' tall':'');w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',o.n);
+  w.innerHTML=`<div class="vpx"><button type="button" class="vpc" data-vclose aria-label="${en?'Close':'إغلاق'}">×</button><div class="vpv"><video controls playsinline autoplay preload="auto" ${(mob&&o.v&&o.pv?o.pv:o.p)?`poster="${esc(mob&&o.v&&o.pv?o.pv:o.p)}"`:''} src="${esc(src)}"></video></div><a class="btn gd vpgo" href="#start" data-vgo="${k}">${en?'Start your free trial now →':'ابدأ تجربتك المجانية الآن ←'}</a></div>`;
+  document.body.appendChild(w);document.documentElement.classList.add('vpo');VPL={w,last:document.activeElement};const v=w.querySelector('video');try{const p=v.play();p&&p.catch(()=>{})}catch(e){}setTimeout(()=>{const c=w.querySelector('.vpc');c&&c.focus()},30);
+  try{if(typeof track==='function')track('video',k)}catch(e){}}
+function vidClose(){if(!VPL)return;const v=VPL.w.querySelector('video');try{v.pause();v.removeAttribute('src');v.load()}catch(e){}VPL.w.remove();document.documentElement.classList.remove('vpo');try{VPL.last&&VPL.last.focus&&VPL.last.focus()}catch(e){}VPL=null}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-vplay]');if(p){e.preventDefault();vidOpen(p.dataset.vplay);return}
+  if(VPL){if(e.target.closest('[data-vclose]')||e.target===VPL.w){vidClose();return}const g=e.target.closest('[data-vgo]');if(g){try{sessionStorage.setItem('wf-plan-intent',g.dataset.vgo)}catch(er){}vidClose()}}});
+document.addEventListener('keydown',e=>{if(VPL&&e.key==='Escape')vidClose()});
+addEventListener('hashchange',()=>{if(VPL)vidClose()});
+(function(){const box=document.getElementById('plansHome');if(box&&'MutationObserver' in window)new MutationObserver(()=>vidBtns()).observe(box,{childList:true});setTimeout(vidBtns,0);setTimeout(vidBtns,2500)})();
+/* owner control room card */
+function vidAdmHTML(){const row=k=>{const o=vidCfg(k),c=((CFG&&CFG.vids)||{})[k]||{};return `<tr><th>${esc(o.n)}</th><td><input class="in sm" dir="ltr" data-vf="${k}.h" value="${esc(c.h||'')}" placeholder="${esc(VID_DEF[k].h||'https://…16x9.mp4')}"></td><td><input class="in sm" dir="ltr" data-vf="${k}.v" value="${esc(c.v||'')}" placeholder="${esc(VID_DEF[k].v||'https://…9x16.mp4')}"></td><td><input class="in sm" dir="ltr" data-vf="${k}.p" value="${esc(c.p||'')}" placeholder="${esc(VID_DEF[k].p||'https://…poster.jpg')}"></td><td><input class="in sm" dir="ltr" style="width:70px" data-vf="${k}.d" value="${esc(c.d||'')}" placeholder="${esc(VID_DEF[k].d)}"></td><td><select class="in sm" data-vf="${k}.on"><option value="1" ${o.on!==false?'selected':''}>ظاهر</option><option value="0" ${o.on===false?'selected':''}>مخفي</option></select></td><td>${(o.h||o.v)?`<button class="btn sm gh" data-vplay="${k}">تشغيل</button>`:''}</td></tr>`};
+  return `<div class="pnl form"><h2 class="h3">🎬 الفيديوهات التعريفية</h2><p class="note">روابط الفيديوهات الثلاثة في الرئيسية وبطاقتي الأسعار. اترك الخانة فارغة لاعتماد الرابط الافتراضي، واختر «مخفي» لإخفاء الزر.</p><div class="scroll"><table class="tbl ctlt"><thead><tr><th></th><th>كمبيوتر 16:9</th><th>جوال 9:16</th><th>الغلاف</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>${['hero','pro','gold'].map(row).join('')}</tbody></table></div><button class="btn" data-sx="vid-save">احفظ الفيديوهات</button></div>`}
+SXA['vid-save']=()=>{const V=JSON.parse(JSON.stringify((CFG&&CFG.vids)||{}));$$('[data-vf]').forEach(i=>{const [k,f]=i.dataset.vf.split('.');V[k]=V[k]||{};const val=i.value.trim();if(f==='on'){V[k].on=val!=='0';return}if(val&&f!=='d'&&!/^https:\/\//.test(val)){return}if(val)V[k][f]=val;else delete V[k][f]});cfgSave({vids:V},'حُفظت الفيديوهات')};
 
 function topbar(title,extra=''){if(isSolo())return soloBar(title,extra);return `<div class="tb"><div class="tbh"><button class="ib mob" data-d="drawer" aria-label="القائمة">${ic('menu')}</button><h1 title="${esc(String(title).replace(/<[^>]*>/g,''))}">${title}</h1><div class="tbg"><a class="btn gh sm" href="#menu" aria-label="معاينة واجهتي">${ic('eye')}<span class="tl">معاينة</span></a><button class="btn sm" data-d="share" aria-label="انسخ رابط الواجهة">${ic('copy')}<span class="tl">انسخ الرابط</span></button>${S?acctMenu():''}</div></div>${extra?`<div class="tbx">${extra}</div>`:''}</div>${S&&curPage!=='dash-admin'?alertsHTML():''}`}
 function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=daysLeft(SUB,S);
@@ -6928,6 +6958,30 @@ html[dir=ltr] #modal .box>.mx,#modal .box[dir=ltr]>.mx{justify-self:start}
 .admtab{border-radius:22px}.admtab button{border-radius:16px}
 .roi .roit span{display:block}
 @media(max-width:560px){.db .tbh{flex-wrap:wrap;row-gap:10px}.db .tb h1{order:3;flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip;font-size:clamp(25px,7.4vw,30px)}.db .tbh>.ib{order:1}.db .tbg{order:2;flex:0 0 auto;margin-inline-start:auto}}
+
+</style>
+<style id="vid14">
+/* ===== intro video buttons + luxury modal player ===== */
+#v-home .hero .cta .vpb{color:#F6F1E6;border:1px solid rgba(201,166,107,.7);background:rgba(10,25,21,.35);gap:10px}
+#v-home .hero .cta .vpb svg{color:#e2c68f;flex:none}
+#v-home .hero .cta .vpb:hover{background:rgba(201,166,107,.16)}
+.vpl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:4px 0 10px;border-radius:14px;border:1px solid rgba(201,166,107,.6);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;transition:background .2s}
+.vpl svg{color:#b8925a;flex:none}
+.vpl:hover{background:rgba(201,166,107,.12)}
+.vpl.g{background:linear-gradient(135deg,#efe0b9,#c9a66b 55%,#9c783c);color:#10241d;border-color:transparent;box-shadow:0 12px 28px -16px rgba(156,120,60,.9)}
+.vpl.g svg{color:#10241d}
+html.vpo{overflow:hidden}
+.vpm{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:clamp(12px,3vw,40px);background:rgba(10,25,21,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:vpIn .3s ease both}
+@keyframes vpIn{from{opacity:0}}
+.vpx{position:relative;width:min(1100px,100%);display:grid;gap:16px;justify-items:center}
+.vpm.tall .vpx{width:min(430px,100%)}
+.vpv{width:100%;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #c9a66b,0 40px 100px -30px #000}
+.vpv video{display:block;width:100%;max-height:calc(100svh - 170px);background:#000}
+.vpm.tall .vpv video{aspect-ratio:9/16;object-fit:contain}
+.vpc{position:absolute;top:-6px;inset-inline-end:-6px;transform:translateY(-100%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,166,107,.7);background:rgba(10,25,21,.8);color:#f6f1e6;font-size:26px;line-height:1;cursor:pointer}
+.vpm.tall .vpc{top:10px;inset-inline-end:10px;transform:none;z-index:2}
+.vpgo{min-height:52px;padding-inline:28px;font-size:16px}
+@media(prefers-reduced-motion:reduce){.vpm{animation:none}}
 
 </style>
 <div hidden aria-hidden="true" id="sbxh"><button type="button" data-sandbox tabindex="-1"></button><button type="button" data-sandbox="cafe" tabindex="-1"></button><button type="button" data-sandbox="clinic" tabindex="-1"></button><button type="button" data-sandbox="hotel" tabindex="-1"></button><button type="button" data-sandbox="salon" tabindex="-1"></button><button type="button" data-sandbox="store" tabindex="-1"></button><button type="button" data-sandbox="furn" tabindex="-1"></button><button type="button" data-sandbox="realty" tabindex="-1"></button></div>

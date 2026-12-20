@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261219k">
+<meta name="wf-build" content="20261220a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -1829,8 +1829,37 @@ async function aiGen0(parts,ms){if(window.__aiMock){const t=await window.__aiMoc
 async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
 async function aiText(prompt,ms=40000){const r=await aiGen(prompt,ms);return r.response.text().trim().replace(/\*\*/g,'').replace(/^["«“']+|["»”']+$/g,'').trim()}
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
-async function aiMenuFromImage(f){const kind=T().mode==='book'?'خدمات وأسعار':'منيو';let data,mt=f.type&&/^image\/(jpeg|png|webp)$/.test(f.type)?f.type:'image/jpeg';if(f.type==='application/pdf'){if(f.size>15e6)throw new Error('pdf-too-big');data=await fileB64(f);mt='application/pdf'}else if(f.size>3e6||mt!==f.type){const u=await shrink(f,1800);data=String(u).split(',')[1];mt='image/jpeg'}else data=await fileB64(f);
-  return aiJSON([{text:`هذا ملف (صورة أو PDF) يحتوي ${kind} لنشاط تجاري في السعودية. استخرج كل العناصر بدقة كما هي مكتوبة. أرجع JSON فقط بهذا الشكل بدون أي نص آخر: {"items":[{"section":"اسم القسم كما في الصورة أو اقترح اسم مناسب","name":"اسم العنصر بالعربي","price":رقم,"old":رقم السعر قبل الخصم أو 0,"desc":"وصف قصير إن وجد في الصورة وإلا فارغ","name_en":"الاسم بالإنجليزي إن وجد أو ترجمة دقيقة","cal":"السعرات إن وجدت وإلا فارغ"}]}. حوّل الأرقام الهندية إلى أرقام عادية. لا تخترع عناصر غير موجودة.`},{inlineData:{mimeType:mt,data}}])}
+let AIVM=null;
+async function aiVisionModels(){if(AIVM)return AIVM;await aiModel();const b=`https://www.gstatic.com/firebasejs/${AI_V}/`;const [a,ai]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-ai.js')]);const app=a.getApps().find(x=>x.name==='wf-ai');const A=ai.getAI(app,{backend:new ai.GoogleAIBackend()});
+  AIVM=['gemini-3.5-flash','gemini-flash-latest'].map(n=>ai.getGenerativeModel(A,{model:n,generationConfig:{temperature:0,maxOutputTokens:32768,responseMimeType:'application/json'}}));return AIVM}
+function aiParseItems(t){t=String(t||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');try{const j=JSON.parse(t);return Array.isArray(j)?j:(j.items||[])}catch(e){}
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{const j=JSON.parse(t.slice(a,b+1));return Array.isArray(j)?j:(j.items||[])}catch(e){}}
+  const out=[];for(const m of t.matchAll(/\{[^{}]*"name"\s*:[^{}]*\}/g)){try{out.push(JSON.parse(m[0]))}catch(e){}}return out}
+const AR_D=v=>String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.');
+async function aiPrepImg(f){if(f.type==='application/pdf'){if(f.size>15e6)throw new Error('pdf-too-big');return{data:await fileB64(f),mt:'application/pdf'}}
+  const ok=/^image\/(jpeg|png|webp)$/.test(f.type);if(ok&&f.size<=7e6)return{data:await fileB64(f),mt:f.type};
+  const u=await shrink(f,3200,.92);if(!u)throw new Error('img-decode');return{data:String(u).split(',')[1],mt:'image/jpeg'}}
+async function aiMenuFromImage(f){const kind=T().mode==='book'?'قائمة خدمات وأسعار':'منيو';const {data,mt}=await aiPrepImg(f);
+  const prompt=`أنت خبير في قراءة ${kind} المطاعم والمقاهي والمحلات في السعودية من الصور. الصورة المرفقة ${kind} (قد تكون صورة جوال مائلة أو بأعمدة متعددة أو ملف PDF).
+اقرأها بعناية سطراً سطراً وعموداً عموداً (العربي من اليمين لليسار)، واربط كل اسم بالسعر المقابل له في نفس السطر أو نفس الصف حتى لو كان بعيداً عنه أو مفصولاً بنقاط.
+القواعد:
+- انسخ الأسماء العربية حرفياً كما هي مكتوبة بدون إعادة صياغة أو تصحيح أو ترجمة.
+- اسم القسم: العنوان الكبير الذي يسبق مجموعة الأصناف (مثل: المشويات، المشروبات الباردة). إذا ما فيه عنوان، اقترح اسماً قصيراً مناسباً.
+- إذا الصنف له أكثر من حجم أو سعر (صغير/وسط/كبير، نص/حبة، 250مل/500مل) أنشئ عنصراً لكل حجم واكتب الحجم بين قوسين بعد الاسم.
+- السعر رقم فقط بالأرقام الإنجليزية (حوّل ٠١٢٣٤٥٦٧٨٩ إلى 0123456789) بدون ريال أو ر.س. إذا السعر غير واضح اكتب 0.
+- old: السعر قبل الخصم إذا كان مشطوباً أو مذكوراً، وإلا 0.
+- desc: الوصف أو المكونات المكتوبة تحت الصنف فقط، وإلا "".
+- name_en: الاسم الإنجليزي إذا مكتوب في المنيو، وإلا ترجمة قصيرة دقيقة.
+- cal: السعرات إذا مكتوبة، وإلا "".
+- تجاهل الشعار والعناوين والعبارات التسويقية وأرقام الهاتف والعناوين وساعات العمل والضريبة.
+- لا تخترع أي صنف غير موجود، ولا تكرر الصنف نفسه.
+أرجع JSON فقط: {"items":[{"section":"","name":"","price":0,"old":0,"desc":"","name_en":"","cal":""}]}`;
+  const parts=[{text:prompt},{inlineData:{mimeType:mt,data}}];
+  if(window.__aiMock){const t=await window.__aiMock(parts);return{items:aiParseItems(t)}}
+  if(cbOpen('ai'))throw new Error('unavailable: circuit open');
+  const ms=await aiVisionModels();let err;
+  for(const m of ms){try{const r=await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),150000))]);const its=aiParseItems(r.response.text());cbOk('ai');if(its.length)return{items:its};err=new Error('empty')}catch(e){err=e;if(!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout|empty|JSON/i.test(String(e&&e.message)))throw e}}
+  throw err}
 async function loadImgs(uid){try{const q=await FB.fs.getDocs(fsc('stores',uid,'imgs'));q.forEach(d=>{IMG[d.id]=d.data().d})}catch(e){}}
 async function loadStore(uid){
   const snap=await FB.fs.getDoc(fsd('stores',uid));
@@ -5606,7 +5635,7 @@ function itemForm(it,secId){
     if(isNew)S.items.push({id:uid(),on:true,cr:Date.now(),art:it.art,bg:it.bg,...d});else Object.assign(S.items.find(x=>x.id===it.id),d);
     syncStock();save();closeM();rerender();toast(isNew?'انضاف العنصر':'انحفظت التعديلات')});
 }
-function shrink(file,max){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>{toast('تعذّرت قراءة هذه الصورة، جرّب صورة بصيغة JPG أو PNG');res('')};im.src=r.result};r.onerror=()=>{toast('تعذر قراءة الصورة');res('')};r.readAsDataURL(file)})}
+function shrink(file,max,q){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q||.82))};im.onerror=()=>{toast('تعذّرت قراءة هذه الصورة، جرّب صورة بصيغة JPG أو PNG');res('')};im.src=r.result};r.onerror=()=>{toast('تعذر قراءة الصورة');res('')};r.readAsDataURL(file)})}
 function secForm(s){modal(`<h2 class="h3">${s?'تعديل القسم':'قسم جديد'}</h2><form id="sf" class="form"><label class="f">اسم القسم<input class="in" id="sf-n" value="${esc(s?s.name:'')}" required maxlength="30"></label>${hasEn(S)?`<label class="f">اسم القسم بالإنجليزي<input class="in" dir="ltr" id="sf-ne" value="${esc(s&&s.name_en||'')}" maxlength="30"></label>`:''}${secExtForm(s)}<div class="acts"><button class="btn">حفظ</button><button class="btn gh" type="button" data-close>إلغاء</button></div></form>`);
   UI.sfBan=null;secExtBind();$('#mbox').classList.add('wide');
   $('#sf').addEventListener('submit',e=>{e.preventDefault();const n=$('#sf-n').value.trim(),ne=($('#sf-ne')||{value:''}).value.trim();if(!n)return;let x=s;if(s){s.name=n;s.name_en=ne}else{x={id:uid(),name:n,name_en:ne};S.secs.push(x)}secExtRead(x);save();closeM();rerender()})}
@@ -5614,8 +5643,8 @@ function confirmM(msg,fn,ok){modal(`<h2 class="h3">متأكد؟</h2><p>${msg}</p
 function importForm(){
   modal(`<h2 class="h3">استيراد المنيو</h2>
   <div class="segt" role="tablist"><button type="button" role="tab" aria-selected="true" data-imt="file">ملف إكسل</button><button type="button" role="tab" aria-selected="false" data-imt="ai">${ic('spark')}من صورة أو PDF</button><button type="button" role="tab" aria-selected="false" data-imt="text">لصق نص</button></div>
-  <div data-imp="ai" class="form" hidden><p class="note">صوّر منيوك الورقي أو ارفع صورته، والذكاء الاصطناعي يقرأ الأسماء والأسعار. تراجعها وتعدّلها قبل ما نضيفها. الأفضل صورة واضحة ومستقيمة، وكل صنف بسطر.</p>
-    <div class="acts"><label class="btn">${ic('spark')}ارفع صورة المنيو أو ملف PDF<input type="file" id="im-ai" hidden accept="image/*,application/pdf"></label></div><div class="aiprog" id="im-aip" hidden><i><b></b></i><span>جاري القراءة...</span></div></div>
+  <div data-imp="ai" class="form" hidden><p class="note">صوّر منيوك الورقي أو ارفع صوره (تقدر تختار أكثر من صفحة مرة وحدة)، والذكاء الاصطناعي يقرأ الأقسام والأسماء والأسعار. تراجعها وتعدّلها قبل ما نضيفها. الأفضل صورة واضحة ومستقيمة بإضاءة جيدة، صفحة بكل صورة.</p>
+    <div class="acts"><label class="btn">${ic('spark')}ارفع صورة المنيو أو ملف PDF<input type="file" id="im-ai" hidden multiple accept="image/*,application/pdf"></label></div><div class="aiprog" id="im-aip" hidden><i><b></b></i><span>جاري القراءة...</span></div></div>
   <div data-imp="file" class="form"><p class="note">ارفع ملف إكسل (xlsx) أو CSV فيه عمود للاسم وعمود للسعر، ونقدر نقرأ كمان: القسم، الوصف، السعر قبل الخصم، ${T().meta==='cal'?'السعرات':'المدة أو الحجم'}، والاسم بالإنجليزي. أول سطر يكون عناوين الأعمدة.</p>
     <div class="acts"><label class="btn">اختر الملف<input type="file" id="im-f" hidden accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label><button type="button" class="btn gh" id="im-tpl">نزّل قالب جاهز</button>${S.items.length?'<button type="button" class="btn gh" id="im-exp">صدّر منيوك الحالي</button>':''}</div>
     <p class="note" id="im-st" aria-live="polite"></p></div>
@@ -5627,15 +5656,23 @@ function importForm(){
   $('#im-tpl').addEventListener('click',()=>{const t=T(),ex=t.mode==='book'?[['الخدمات','استشارة','150','','30 دقيقة','جلسة تقييم كاملة','Consultation'],['الخدمات','جلسة متابعة','100','120','20 دقيقة','',''],['الباقات','باقة شاملة','450','600','90 دقيقة','أفضل قيمة','Full package']]:[['الأطباق الرئيسية','مندي دجاج','38','','850','أرز بسمتي مع دجاج مدخن','Chicken mandi'],['الأطباق الرئيسية','كبسة لحم','52','60','920','',''],['المشروبات','عصير برتقال','12','','120','طازج يومياً','Orange juice']];
     dlCSV([['القسم','الاسم','السعر','السعر قبل الخصم',t.meta==='cal'?'السعرات':'المدة أو الحجم','الوصف','الاسم بالإنجليزي']].concat(ex),'قالب-منيو-وفادة.csv')});
   const ex=$('#im-exp');if(ex)ex.addEventListener('click',()=>{dlCSV([['القسم','الاسم','السعر','السعر قبل الخصم',T().meta==='cal'?'السعرات':'المدة أو الحجم','الوصف','الاسم بالإنجليزي']].concat(S.items.map(i=>[(S.secs.find(s=>s.id===i.sec)||{}).name||'',i.name,i.price,i.old||'',i.meta||'',i.desc||'',i.name_en||''])),`منيو-${S.biz.slug||'wafadah'}.csv`)});
-  $('#im-ai').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const pr=$('#im-aip'),bar=$('#im-aip b'),lb=$('#im-aip span');pr.hidden=false;
-    lb.textContent='الذكاء الاصطناعي يقرأ منيوك...';bar.style.width='15%';const tk=setInterval(()=>{const w=parseFloat(bar.style.width)||15;if(w<92)bar.style.width=(w+3)+'%'},900);
-    try{const r=await aiMenuFromImage(f);clearInterval(tk);const its=(r&&r.items||[]).filter(x=>x&&x.name).slice(0,300);if(!its.length)throw new Error('empty');bar.style.width='100%';aiReview(its);return}catch(er){clearInterval(tk);console.warn('AI',er)}
-    lb.textContent='نجهز أداة القراءة...';bar.style.width='0';
+  $('#im-ai').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,10);e.target.value='';if(!fs.length)return;const f=fs[0];const pr=$('#im-aip'),bar=$('#im-aip b'),lb=$('#im-aip span');pr.hidden=false;$('#im-aix')&&$('#im-aix').remove();
+    bar.style.width='8%';const tk=setInterval(()=>{const w=parseFloat(bar.style.width)||8;if(w<94)bar.style.width=(w+1.2)+'%'},900);let all=[],bad=0,lastErr=null;
+    for(let k=0;k<fs.length;k++){lb.textContent=fs.length>1?`الذكاء الاصطناعي يقرأ الصفحة ${k+1} من ${fs.length}...`:'الذكاء الاصطناعي يقرأ منيوك بدقة، ممكن ياخذ دقيقة...';
+      try{const r=await aiMenuFromImage(fs[k]);const its=(r&&r.items||[]).filter(x=>x&&String(x.name||'').trim());if(its.length)all=all.concat(its);else bad++}catch(er){bad++;lastErr=er;console.warn('AI',er)}}
+    clearInterval(tk);
+    if(all.length){const seen=new Set();all=all.map(x=>({...x,name:String(x.name).trim(),section:String(x.section||'').trim(),price:AR_D(x.price),old:AR_D(x.old)})).filter(x=>{const key=x.section+'|'+x.name+'|'+x.price;if(seen.has(key))return false;seen.add(key);return true}).slice(0,400);
+      bar.style.width='100%';if(bad)toast(`ما قدرنا نقرأ ${nAr(bad,'صفحة واحدة','صفحتين','صفحات','صفحة')}، تقدر ترفعها مرة ثانية بصورة أوضح`);aiReview(all);return}
+    bar.style.width='0';const m=String(lastErr&&lastErr.message||'');
+    lb.textContent=/pdf-too-big/.test(m)?'ملف PDF كبير (أكثر من 15 ميجا). صدّره بحجم أصغر أو ارفع صور الصفحات.':/img-decode/.test(m)?'ما قدرنا نفتح الصورة. صوّرها بصيغة JPG أو PNG (لو آيفون: الإعدادات ← الكاميرا ← الصيغ ← الأكثر توافقاً).':/timeout|unavailable|429|503|overloaded|network|fetch|App Check|401|403/i.test(m)?'خدمة الذكاء الاصطناعي مزحومة أو الاتصال ضعيف. جرّب مرة ثانية بعد لحظات.':'ما قدر الذكاء الاصطناعي يطلع أصناف من هالصورة. جرّب صورة أوضح ومستقيمة، صفحة بكل صورة.';
+    pr.insertAdjacentHTML('afterend',`<div class="acts" id="im-aix"><button type="button" class="btn sm" id="im-air">${ic('spark')}أعد المحاولة</button><button type="button" class="btn gh sm" id="im-aio">قراءة بدون ذكاء اصطناعي (أقل دقة)</button></div>`);
+    $('#im-air').onclick=()=>{const dt=new DataTransfer();fs.forEach(x=>dt.items.add(x));const inp=$('#im-ai');inp.files=dt.files;inp.dispatchEvent(new Event('change'))};
+    $('#im-aio').onclick=async()=>{$('#im-aix').remove();if(/pdf/.test(f.type)){lb.textContent='القراءة بدون ذكاء اصطناعي ما تدعم PDF، ارفع صورة.';return}lb.textContent='نجهز أداة القراءة...';
     try{await loadTess();const r=await Tesseract.recognize(f,'ara+eng',{logger:m=>{if(m.status==='recognizing text'){bar.style.width=Math.round(m.progress*100)+'%';lb.textContent='جاري قراءة الصورة '+Math.round(m.progress*100)+'%'}else lb.textContent='نجهز أداة القراءة...'}});
       const lines=String(r.data.text||'').split('\n').map(l=>l.replace(/[|_~•·*]+/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>1&&/[\u0600-\u06FFa-zA-Z]/.test(l));
       if(!lines.length){lb.textContent='ما قدرنا نقرأ نص واضح من الصورة. جرّب صورة أوضح.';return}
       $$('[data-imt]').forEach(x=>x.setAttribute('aria-selected',x.dataset.imt==='text'));$$('[data-imp]').forEach(x=>x.hidden=x.dataset.imp!=='text');$('#im-t').value=lines.join('\n');toast(`قرأنا ${nAr(lines.length,'سطر واحد','سطرين','أسطر','سطراً')}، راجعها وعدّل قبل الإضافة`)}
-    catch(er){lb.textContent='تعذر تشغيل القراءة. تأكد من الإنترنت وجرّب مرة ثانية.'}});
+    catch(er){lb.textContent='تعذر تشغيل القراءة. تأكد من الإنترنت وجرّب مرة ثانية.'}}});
   $('#im-f').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const st=$('#im-st');st.textContent='جاري قراءة الملف...';
     try{let rows;if(/\.csv$/i.test(f.name)||f.type==='text/csv'){rows=parseCSV(await f.text())}else{await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
       const n=importRows(rows);if(n<0){st.textContent='ما لقينا عمود «الاسم». تأكد إن أول سطر فيه عناوين الأعمدة، أو نزّل القالب الجاهز وعبّه.';return}

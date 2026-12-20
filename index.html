@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221c">
+<meta name="wf-build" content="20261221d">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -4039,7 +4039,7 @@ function vidAdmHTML(){const row=k=>{const o=vidCfg(k),c=((CFG&&CFG.vids)||{})[k]
   return `<div class="pnl form"><h2 class="h3">🎬 الفيديوهات التعريفية</h2><p class="note">روابط الفيديوهات الثلاثة في الرئيسية وبطاقتي الأسعار. اترك الخانة فارغة لاعتماد الرابط الافتراضي، واختر «مخفي» لإخفاء الزر.</p><div class="scroll"><table class="tbl ctlt"><thead><tr><th></th><th>كمبيوتر 16:9</th><th>جوال 9:16</th><th>الغلاف</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>${['hero','pro','gold'].map(row).join('')}</tbody></table></div><button class="btn" data-sx="vid-save">احفظ الفيديوهات</button></div>`}
 SXA['vid-save']=()=>{const V=JSON.parse(JSON.stringify((CFG&&CFG.vids)||{}));$$('[data-vf]').forEach(i=>{const [k,f]=i.dataset.vf.split('.');V[k]=V[k]||{};const val=i.value.trim();if(f==='on'){V[k].on=val!=='0';return}if(val&&f!=='d'&&!/^https:\/\//.test(val)){return}if(val)V[k][f]=val;else delete V[k][f]});cfgSave({vids:V},'حُفظت الفيديوهات')};
 
-function topbar(title,extra=''){if(isSolo())return soloBar(title,extra);return `<div class="tb"><div class="tbh"><button class="ib mob" data-d="drawer" aria-label="القائمة">${ic('menu')}</button><h1 title="${esc(String(title).replace(/<[^>]*>/g,''))}">${title}</h1><div class="tbg"><a class="btn gh sm" href="#menu" aria-label="معاينة واجهتي">${ic('eye')}<span class="tl">معاينة</span></a><button class="btn sm" data-d="share" aria-label="انسخ رابط الواجهة">${ic('copy')}<span class="tl">انسخ الرابط</span></button>${S?acctMenu():''}</div></div>${extra?`<div class="tbx">${extra}</div>`:''}</div>${S&&curPage!=='dash-admin'?alertsHTML():''}`}
+function topbar(title,extra=''){if(isSolo())return soloBar(title,extra);return `<div class="tb"><div class="tbh"><button class="ib mob" data-d="drawer" aria-label="القائمة">${ic('menu')}</button><h1 title="${esc(String(title).replace(/<[^>]*>/g,''))}">${title}</h1><div class="tbg"><a class="btn gh sm" href="#menu" aria-label="معاينة واجهتي">${ic('eye')}<span class="tl">معاينة</span></a><button class="btn sm" data-d="share" aria-label="انسخ رابط الواجهة">${ic('copy')}<span class="tl">انسخ الرابط</span></button>${S?acctMenu():''}${S&&!isSolo()?`<button class="btn sm coachm" data-sx="coach" aria-label="مساعد التشغيل">${ic('spark')}</button>`:''}</div></div>${extra?`<div class="tbx">${extra}</div>`:''}</div>${S&&curPage!=='dash-admin'?alertsHTML():''}`}
 function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=daysLeft(SUB,S);
   if(!S.demo&&(!b.whats||b.whats==='966555012345'))a.push(['أضف رقم واتساب نشاطك لتصلك الطلبات والحجوزات عليه مباشرة.','dash-info','أضف الرقم']);
   if(!S.items.length)a.push(['واجهتك فارغة. أضف أول '+T().word+' أو استورد قائمتك من إكسل.','dash-content','أضف الآن']);
@@ -7016,7 +7016,7 @@ body.indash :is(#v-dash,#modal) :is(table,.num,.kp,.mk,.post-t){font-variant-num
 body.indash .mn{font-weight:400;font-size:16px;font-variant-numeric:normal;font-feature-settings:normal;-webkit-font-smoothing:auto}
 
 /* ===== mobile polish 20261221c ===== */
-body.indash :is(#v-dash,#modal,#toast){font-kerning:none}
+body.indash :is(#v-dash,#modal,#toast),body.indash :is(#v-dash,#modal,#toast) :not(.mn,.mn *){font-kerning:none!important;font-feature-settings:'kern' 0,'tnum' 1}
 .db .kp>.pnl{min-width:0}
 .db .kp>.pnl>b{overflow-wrap:anywhere}
 @media (max-width:760px){
@@ -7024,14 +7024,15 @@ body.indash :is(#v-dash,#modal,#toast){font-kerning:none}
  .db .kp>.pnl{padding:18px 16px}
  .db .kp>.pnl>b{font-size:clamp(26px,8.4vw,40px);letter-spacing:-.3px}
  .db .kp>.pnl>b[style*="font-size:18px"],.db .kp>.pnl>b[style*="font-size:22px"]{font-size:17px!important;line-height:1.5}
- .coachb{padding:10px;inset-inline-end:14px;bottom:86px;opacity:.94}
- .coachb svg{width:16px;height:16px}
+ .coachb{display:none!important}
+ .tbg .coachm{display:inline-flex!important}
  #v-dash .db>main,#v-dash main{padding-bottom:96px}
 }
 body.indash #v-dash :is(.rw .n,.rw .n *){min-width:0;overflow-wrap:anywhere}
 body.indash #v-dash .rw{flex-wrap:wrap}
 body.indash #v-dash .rw>.acts,body.indash #v-dash .rw>div:last-child{flex:0 1 auto;min-width:0}
 #heritage .mnf{padding-top:clamp(56px,7vw,72px)}
+.tbg .coachm{display:none}.tbg .coachm svg{color:var(--gold,#c9a66b)}
 @media (max-width:560px){body.indash #v-dash .rw:has(>.admact){flex-direction:column;align-items:stretch;gap:10px}body.indash #v-dash .rw>.admact{display:flex;gap:8px;flex-wrap:wrap}body.indash #v-dash .rw>.admact .btn{flex:1 1 0}}
 .nav.stuck::before{content:"";position:absolute;z-index:-1;inset-inline:calc(-1 * max(4vw,12px) - 1px);top:-14px;height:14px;background:var(--bg);pointer-events:none}
 </style>

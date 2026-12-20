@@ -1,5 +1,5 @@
 /* وِفادة service worker: offline shell only, never serves stale app code while online */
-const C='wf-shell-v12';
+const C='wf-shell-v13';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||r.mode!=='navigate')return;

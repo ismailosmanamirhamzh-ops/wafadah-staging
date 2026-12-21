@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221j">
+<meta name="wf-build" content="20261221k">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -1674,7 +1674,7 @@ function QR(el,o){if(typeof o==='string')o={text:o};o=Object.assign({width:256,h
   c.width=full;c.height=full;c.style.width=sz+'px';c.style.height=sz+'px';c.setAttribute('role','img');c.setAttribute('aria-label','QR');
   const g=c.getContext('2d');g.fillStyle=o.colorLight;g.fillRect(0,0,full,full);g.fillStyle=o.colorDark;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])g.fillRect((x+q)*px,(y+q)*px,px,px);
   el.innerHTML='';el.appendChild(c);this._el=el;this.matrix=M}
-QR.CorrectLevel={L:0,M:1,Q:2,H:3};QR.matrix=(t,l)=>make(t,l==null?1:l);
+QR.CorrectLevel={L:0,M:1,Q:2,H:3};QR.matrix=(t,l)=>make(t,typeof l==='string'?(QR.CorrectLevel[l]??1):(l==null?1:l));
 window.QRCode=QR;
 })();
 </script>
@@ -2689,7 +2689,7 @@ domain:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M1
 loyalty:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
 plan:'<path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/>',
 info:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',del:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>',mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 const kitchenN=()=>S&&S.biz.type==='furn'?'مراحل الطلبات':S&&S.biz.type==='store'?'تجهيز الطلبات':S&&S.biz.type==='cafe'?'شاشة تحضير البار':'شاشة المطبخ';
 const contentN=()=>({restaurant:'المنيو والأصناف',cafe:'المنيو والمشروبات',clinic:'الخدمات والأطباء',hotel:'الوحدات والخدمات',salon:'الخدمات والباقات',store:'المنتجات',cars:'السيارات',furn:'المنتجات والتفصيل',realty:'العقارات'})[S.biz.type]||'المنيو والعناصر';
@@ -6748,7 +6748,7 @@ html[dir=ltr] #modal .box>.mx,#modal .box[dir=ltr]>.mx{justify-self:start}
 @media(max-width:1100px){#v-home[dir=ltr] .nav .lk button[data-go=ops]{display:none}}
 #v-home[dir=ltr] .hero h1{font-size:clamp(42px,5vw,74px);line-height:1.12}
 /* ===== dashboard: prestige edition ===== */
-@media (min-width:981px){.db{grid-template-columns:300px minmax(0,1fr)}}
+@media (min-width:901px){.db{grid-template-columns:300px minmax(0,1fr)}}
 .db .sb{padding:26px 16px 20px;gap:3px;background:var(--geo) center/120px repeat,linear-gradient(180deg,rgba(201,166,107,.07),transparent 180px),linear-gradient(180deg,#0f3d30 0%,#0a2e24 55%,#051a14 100%);box-shadow:inset 1px 0 0 rgba(226,198,143,.22),inset -1px 0 0 rgba(0,0,0,.25)}
 .db .sb::-webkit-scrollbar{width:6px}.db .sb::-webkit-scrollbar-thumb{background:#ffffff1f;border-radius:6px}
 .db .sb{scrollbar-width:thin;scrollbar-color:#ffffff22 transparent}
@@ -6778,7 +6778,7 @@ html[dir=ltr] #modal .box>.mx,#modal .box[dir=ltr]>.mx{justify-self:start}
 .db .kp>.pnl>span{font-size:14px;letter-spacing:.3px}
 .db .kp>.pnl>b{font:700 44px/1.1 'IBM Plex Sans Arabic',sans-serif;letter-spacing:-.5px;color:var(--pl)}
 .db .btn:not(.gh):not(.dn):not(.sm.gh){box-shadow:0 10px 22px -14px rgba(15,61,48,.8)}
-@media (max-width:980px){.db .sb{width:300px}}
+@media (max-width:900px){.db .sb{width:300px}}
 :root[data-theme=dark] .db .pnl{border-color:var(--line);box-shadow:0 22px 44px -34px #000}
 </style>
 <style id="cine">.pnl.cinenew{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:radial-gradient(120% 140% at 100% 0%,#1d6650,#0f3d30 55%,#081f19);color:#f6f1e6;border:1px solid #c9a66b66}

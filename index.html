@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221h">
+<meta name="wf-build" content="20261221i">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -59,7 +59,7 @@ select.in{height:46px;min-height:46px;padding-block:0}
 <meta property="og:title" content="وِفادة | واجهة نشاطك بفخامة تليق بضيوفك">
 <meta property="og:description" content="وِفادة منصة سعودية لمطعمك أو كوفيك أو عيادتك أو صالونك أو متجرك: منيو وخدمات فخمة برابط وباركود، وطلبات وحجوزات بدون عمولة. جرّب 14 يوم مجاناً.">
 <meta property="og:url" content="https://wafadah.com/">
-<meta property="og:image" content="https://wafadah.com/img/og2.jpg">
+<meta property="og:image" content="https://wafadah.com/img/og3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -68,7 +68,7 @@ select.in{height:46px;min-height:46px;padding-block:0}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="وِفادة | واجهة نشاطك بفخامة تليق بضيوفك">
 <meta name="twitter:description" content="وِفادة منصة سعودية لمطعمك أو كوفيك أو عيادتك أو صالونك أو متجرك: منيو وخدمات فخمة برابط وباركود، وطلبات وحجوزات بدون عمولة. جرّب 14 يوم مجاناً.">
-<meta name="twitter:image" content="https://wafadah.com/img/og2.jpg">
+<meta name="twitter:image" content="https://wafadah.com/img/og3.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f3d30'/%3E%3Cpath d='M9 27V15.5a7 7 0 0 1 14 0V27' fill='none' stroke='%23c9a66b' stroke-width='2.6'/%3E%3Cpath d='M12.6 27v-10a3.4 3.4 0 0 1 6.8 0v10z' fill='%23c9a66b'/%3E%3C/svg%3E">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"وِفادة","url":"https://wafadah.com/","logo":"https://wafadah.com/img/r_cover.webp","contactPoint":{"@type":"ContactPoint","telephone":"+966574395924","email":"info@wafadah.com","contactType":"customer service","areaServed":"SA","availableLanguage":["ar","en"]}},{"@type":"WebSite","name":"وِفادة","url":"https://wafadah.com/","inLanguage":"ar"},{"@type":"SoftwareApplication","name":"منصة وِفادة","applicationCategory":"BusinessApplication","operatingSystem":"Web","description":"منيو رقمي وواجهة خدمات للمطاعم والكوفيهات والعيادات والصالونات والفنادق والمتاجر ومعارض السيارات مع طلبات وحجوزات على واتساب.","offers":[{"@type":"Offer","name":"الأساسية","price":"490","priceCurrency":"SAR"},{"@type":"Offer","name":"الاحترافية","price":"890","priceCurrency":"SAR"},{"@type":"Offer","name":"وِفادة الذهبية","price":"3999","priceCurrency":"SAR"}]}]}</script>
 <link rel="preconnect" href="https://images.unsplash.com">
@@ -7167,6 +7167,12 @@ body:has(#fullM .mn-sheet:not([hidden])),body:has(#fullM .mn-pop.on){overflow:hi
 }
 @media(max-width:640px){.ost{gap:8px}}
 .phone:empty{background:radial-gradient(circle at 50% 30%,#1a4a3c 0%,#0d241d 65%,#091612 100%)}
+
+/* ===== 20261221i: eliminate cinematic hero bottom seam & subpixel flicker ===== */
+.mn.th-cine .mn-hero{background:transparent!important;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 48%,rgba(0,0,0,.62) 72%,transparent 96%);mask-image:linear-gradient(180deg,#000 0%,#000 48%,rgba(0,0,0,.62) 72%,transparent 96%)}
+.mn.th-cine .mn-hero::after{inset:0!important;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,transparent 32%,transparent 65%,rgba(0,0,0,.34) 100%)!important}
+.mn.th-cine .mn-hero .sl,.mn.th-cine .mn-hero .sl img,.mn.th-cine .mn-hero>video{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mn.th-cine .mn-amb{top:280px}
 
 </style>
 <style id="vid14">

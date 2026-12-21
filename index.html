@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221g">
+<meta name="wf-build" content="20261221h">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -1824,7 +1824,8 @@ const safeCol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||''))?c:'#7b261c';
 const handle=h=>String(h||'').trim().replace(/^@/,'').replace(/^https?:\/\/[^/]+\//,'').replace(/[^\w.\-]/g,'').slice(0,40);
 const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||'').trim())?String(u).trim():'';
 const HQ={"car_lot":"photo-1791656184137-4a0523f7349f","car_lc_silver":"photo-1551254311-d96bb5d8f11f","car_lc_black":"photo-1588129582944-e2e5297b854a","car_lc_drive":"photo-1692985973827-62dfc31ef012","car_tucson":"photo-1706082072635-d19df8f0f3fb","car_infiniti":"photo-1758411898226-5b91498e87e0","car_amg":"photo-1755288348835-dc6c29852299","car_ix3":"photo-1764588070182-8bea428915a5","car_corolla":"photo-1623869675781-80aa31012a5a","grill":"photo-1750190624608-57ceddba8d69","kabsa":"photo-1696950169170-a433c9eefac4","burger":"photo-1568901346375-23c9450c58cd","burger2":"photo-1607013251379-e6eecfffe234","hummus":"photo-1637949385162-e416fb15b2ce","fries":"photo-1518013431117-eb1465fa5752","salad":"photo-1777891257688-cdf5c386bbb2","cheesecake":"photo-1607257882338-70f7dd2ae344","kunafa":"photo-1778447812923-88a9e3e6b567","saffcake":"photo-1588195538326-c5b1e9f80a1b","cookies":"photo-1558961363-fa8fdf82db35","mojito":"photo-1653542772393-71ffa417b1c4","tea":"photo-1507281549113-040fcfef650e","latte":"photo-1760163178873-7644a924519e","cortado":"photo-1519532059956-a63a37af5deb","iced":"photo-1517701550927-30cf4ba1dba5","coldbrew":"photo-1561641377-f7456d23aa9b","v60":"photo-1545665613-29394cee622b","croissant":"photo-1623334044303-241021148842","c_cover":"photo-1572231086568-6984943e6629","r_cover":"photo-1603496987674-79600a000f55","d_cover":"photo-1704455306925-1401c3012117","exam":"photo-1771442873038-dda05b6ca447","whiten":"photo-1606811856475-5e6fcdc6e509","veneer":"photo-1698749778813-ad5f2814e50f","aligner":"photo-1590062033099-a43ac5f82979","h_cover":"photo-1625244724120-1fd1d34d00f6","deluxe":"photo-1618773928121-c32242e63f39","family":"photo-1631049307729-d5db33d15ed1","view":"photo-1771775529138-a7a20ba7e032","late":"photo-1641924676578-ed2792eb24de","s_cover":"photo-1610475680335-dafab5475150","haircut":"photo-1657105052497-f996284ffff8","beard":"photo-1503951914875-452162b0f3f1","groom":"photo-1587909209111-5097ee578ec3","perfume":"photo-1734779754989-b38186c26ab5","oud":"photo-1640869116016-93c00ba94b28","gift":"photo-1592903297149-37fb25202dfa","f_kitchen":"photo-1502005097973-6a7082348e28","f_closet":"photo-1618236444721-4a8dba415c15","f_ward":"photo-1631048499455-4f9e26f23b9f","f_majlis":"photo-1637649228998-6c78a67dfa6c","f_classic":"photo-1617972582658-45dd3162f128","f_bed":"photo-1505693416388-ac5ce068fe85","f_bed2":"photo-1616486029423-aaa4789e8c9a","f_dining":"photo-1604578762246-41134e37f9cc","r_villa":"photo-1613977257365-aaae5a9817ff","r_villa2":"photo-1602343168117-bb8ffe3e2e9f","r_villa3":"photo-1622015663381-d2e05ae91b72","r_apt":"photo-1600493505873-cddd69453072","r_apt2":"photo-1628592102751-ba83b0314276","r_land":"photo-1598674214328-b187c7bd6d73","r_bld":"photo-1597047084897-51e81819a499"},HQR=Object.fromEntries(Object.entries(HQ).map(([k,v])=>[v,k]));
-const imgSrc=(v,sm)=>{if(!v)return '';v=String(v);if(v.startsWith('fs:'))return safeImg(IMG[v.slice(3)]||'');const m=v.match(/^img\/([\w-]+)\.(jpg|webp)$/);if(m){const h=HQ[m[1]];return h?`https://images.unsplash.com/${h}?auto=format&fit=crop&w=${sm?360:(innerWidth<700?900:1200)}&q=${sm?72:76}`:`img/${sm?'s/':''}${m[1]}.webp`}return safeImg(v)};
+const LIMG=new Set(["grill","kabsa","burger","burger2","hummus","fries","salad","cheesecake","kunafa","saffcake","cookies","mojito","tea","latte","cortado","iced","coldbrew","v60","croissant","c_cover","r_cover","d_cover","exam","whiten","veneer","aligner","h_cover","deluxe","family","view","late","s_cover","haircut","beard","groom","perfume","oud","gift"]);
+const imgSrc=(v,sm)=>{if(!v)return '';v=String(v);if(v.startsWith('fs:'))return safeImg(IMG[v.slice(3)]||'');const m=v.match(/^img\/([\w-]+)\.(jpg|webp)$/);if(m){if(LIMG.has(m[1]))return `img/${sm?'s/':''}${m[1]}.webp`;const h=HQ[m[1]];return h?`https://images.unsplash.com/${h}?auto=format&fit=crop&w=${sm?320:(innerWidth<700?640:960)}&q=${sm?72:74}`:`img/${sm?'s/':''}${m[1]}.webp`}return safeImg(v)};
 addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;const m=String(t.src).match(/images\.unsplash\.com\/(photo-[\w-]+)\?.*w=(\d+)/);if(m&&HQR[m[1]]){t.src=`img/${+m[2]<500?'s/':''}${HQR[m[1]]}.webp`}},true);
 async function fbInit(){
   try{
@@ -2072,7 +2073,7 @@ function menuHTML(st,ctx){
   const ini=esc((b.name||'و').replace(/^(مطعم|محمصة|مجمع|صالون|أجنحة|متجر|كوفي|عيادة)\s+/,'').trim().replace(/^ال/,'').charAt(0)||'و');
   const lg=imgSrc(b.logo)?`<img src="${esc(imgSrc(b.logo))}" alt="">`:ini;
   const sl=slidesOf(b),vs=pro&&vidSrc(b.video);
-  const hero=vs?`<video class="hv" src="${esc(vs)}" autoplay muted loop playsinline preload="auto" ${sl[0]?`poster="${esc(sl[0])}"`:''} aria-hidden="true"></video>`:sl.length?sl.map((u,k)=>`<div class="sl ${k?'':'on'}"><img src="${esc(u)}" alt="" ${k?'loading="lazy"':(ctx==='pub'?'fetchpriority="high"':'')} decoding="async"></div>`).join('')+(sl.length>1?`<div class="mn-dots">${sl.map((_,k)=>`<button data-a="dot" data-k="${k}" class="${k?'':'on'}" aria-label="صورة ${k+1}"></button>`).join('')}</div>`:''):pat;
+  const hero=vs?`<video class="hv" src="${esc(vs)}" autoplay muted loop playsinline preload="auto" ${sl[0]?`poster="${esc(sl[0])}"`:''} aria-hidden="true"></video>`:sl.length?sl.map((u,k)=>`<div class="sl ${k?'':'on'}"><img src="${esc(u)}" alt="" ${k?'loading="lazy"':(ctx==='pub'||ctx==='demo-c'?'fetchpriority="high"':'')} decoding="async"></div>`).join('')+(sl.length>1?`<div class="mn-dots">${sl.map((_,k)=>`<button data-a="dot" data-k="${k}" class="${k?'':'on'}" aria-label="صورة ${k+1}"></button>`).join('')}</div>`:''):pat;
   const pEnd=st.promo.until?new Date(st.promo.until).getTime():0,pLeft=pEnd?pEnd-Date.now():0;const promo=pro&&st.promo.on&&UIS[ctx].promo&&(!pEnd||pLeft>0)?`<div class="mn-promo"><b>${esc(N(st.promo,'title'))}</b><span>${esc(N(st.promo,'text'))}</span>${pEnd?`<em class="cd" data-end="${pEnd}">${cdTxt(pLeft)}</em>`:''}</div>`:'';
   const HH=pro?hhNow(st):null;const hhB=HH?`<div class="mn-hh"><i>${IC.clock}</i><span><b>${esc(HH.n||'عرض الوقت')}: خصم ${+HH.v}%</b><small>${CURLANG==='en'?'Applied automatically at checkout':'يتطبق تلقائياً على طلبك'} · ${CURLANG==='en'?'until':'حتى'} ${hh12(HH.t)}</small></span></div>`:'';const GV=(UIS[ctx].view||st.look.layout||'list')==='grid';const LY=loyOf(st),lb=UIS[ctx].loyB;const loy=pro&&LY.on?`<div class="mn-loy">${LY.k==='stamps'?`<i>${Array.from({length:LY.n},(_,k)=>`<u class="${lb&&k<lb.v?'f':''}"></u>`).join('')}</i>`:`<i class="lyk">${LY.k==='points'?'★':'%'}</i>`}<span>${LY.k==='points'?`كل ريال = ${fmt(LY.ppr)} نقطة، و${fmt(LY.at)} نقطة = ${esc(N(st.loyalty,'reward'))}`:LY.k==='cashback'?`يرجع لك ${fmt(LY.cb)}% من كل طلب رصيد تستخدمه في طلبك الجاي`:`اجمع ${LY.n} أختام واحصل على ${esc(N(st.loyalty,'reward'))}`}${lb?`<b class="lyb">${loyTxt(st,lb)}</b>`:''}</span><button data-a="loyme" class="lyme">رصيدي</button></div>`:'';
   const feat=vis.filter(i=>i.badges.some(x=>FEAT.includes(x))).slice(0,6);
@@ -6152,7 +6153,7 @@ function route(){
   $$('body>div[id^="v-"]').forEach(x=>x.hidden=x.id!==v);document.body.classList.toggle('indash',v==='v-dash');
   if(v==='v-legal'){if(SITE_L==='en')LEGAL_EN=true;$('#lgBody').innerHTML=legalBody(h);document.title=legalTitle(h);legalLang(LEGAL_EN,1);window.scrollTo(0,0)}
   if(v!=='v-legal'&&window.TITLE0)document.title=TITLE0;
-  if(v==='v-home'){heroRender();renderPlansHome();navAuth();if(h!=='home'&&document.getElementById(h)&&$('#v-home').contains(document.getElementById(h)))setTimeout(()=>goSec(h),80)}
+  if(v==='v-home'){if(!$('#phC').firstElementChild)heroRender();if(!$('#plansHome').firstElementChild)renderPlansHome();navAuth();if(h!=='home'&&document.getElementById(h)&&$('#v-home').contains(document.getElementById(h)))setTimeout(()=>goSec(h),80)}
   if(v==='v-start'){try{suPrefill()}catch(e){}suRender();window.scrollTo(0,0)}
   if(v!=='v-login')LGM=null;if(v==='v-login'){LGM=WANT_UP?'up':(LGM||'in');lgMode(LGM);WANT_UP=false;window.scrollTo(0,0);setTimeout(()=>(LM==='up'?$('#lgName'):$('#lgEmail')).focus(),50)}
   if(v==='v-demo'){demoRender();window.scrollTo(0,0)}
@@ -6205,10 +6206,18 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 (async()=>{
   const pm=new URLSearchParams(location.search).get('m')||window.__WF_SLUG;
   if(pm){await fbInit();bootPublic(pm.toLowerCase());return}
+  if(!needFb()){
+    READY=true;route();
+    window.addEventListener('hashchange',()=>{if(!FBSTART&&needFb())startFb(true)});
+    let had=false;try{had=!!localStorage.getItem('wf-auth')}catch(e){}
+    if(!had)had=await fbSessionExists();
+    if(had)startFb(true);
+    return;
+  }
   let had=false;try{had=!!localStorage.getItem('wf-auth')}catch(e){}
   if(!had)had=await fbSessionExists();
   if(had){startFb();return}
-  READY=true;route();if(needFb())startFb(true);
+  READY=true;route();startFb(true);
   window.addEventListener('hashchange',()=>{if(!FBSTART&&needFb())startFb(true)});
 })();
 }
@@ -7139,6 +7148,25 @@ body:has(#fullM .mn-sheet:not([hidden])),body:has(#fullM .mn-pop.on){overflow:hi
 .cgb .mn-add{flex:none!important;justify-content:center;min-width:92px;padding:0 20px;border-radius:14px}
 .cgb .cgm.u p{background:var(--acc);color:#fff;font-weight:600;border-color:transparent}
 .mn.th-cine .cgb .cgm.u p,.mn.th-brand .cgb .cgm.u p,.mn.th-royal .cgb .cgm.u p,.mn.th-noir .cgb .cgm.u p,.mn.th-night .cgb .cgm.u p{background:var(--acct,#e6c88a);color:#140f0b;font-weight:700}
+
+/* ===== 20261221h: global chip/row/acts spacing, full-dvh mobile drawer (zero bottom gap), instant hero phone polish ===== */
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.db .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{white-space:nowrap;flex:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.db .tbg .coachm{background:linear-gradient(135deg,#175241,#0c2f25)!important;border:1px solid rgba(201,166,107,.45)!important;color:#f0d8a8!important}
+.db{min-height:100dvh}
+.db .sb{height:100dvh}
+.lgw,.dm,.su,.fullm,.pubmsg,#fullM .mn{min-height:100dvh}
+#modal .box{max-height:90dvh}
+@media(max-width:900px){
+ .db .sb{position:fixed;top:0;bottom:0;right:0;left:auto;height:auto!important;min-height:100dvh;max-height:none;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ html[dir=ltr] .db .sb{right:auto;left:0;transform:translateX(-110%)}
+ .db.open .sb{transform:none!important;visibility:visible!important;box-shadow:0 0 0 100vmax rgba(5,18,14,.55)!important}
+ html:has(.db.open),body:has(.db.open){overflow:hidden}
+}
+@media(max-width:640px){.ost{gap:8px}}
+.phone:empty{background:radial-gradient(circle at 50% 30%,#1a4a3c 0%,#0d241d 65%,#091612 100%)}
 
 </style>
 <style id="vid14">

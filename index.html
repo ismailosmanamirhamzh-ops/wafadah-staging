@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221u">
+<meta name="wf-build" content="20261221v">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -6073,10 +6073,11 @@ function pwaIcon(st,size){return new Promise(res=>{const c=document.createElemen
 async function pwaSetup(o){try{if(!/^https?:$/.test(location.protocol))return;const org=location.origin,i192=o.st?await pwaIcon(o.st,192):'',i512=o.st?await pwaIcon(o.st,512):'';
   const defIcons=[{src:org+'/img/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:org+'/img/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}];
   const icons=o.st&&i192&&i512?[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]:defIcons;
-  const m={id:o.id||'/',name:o.name,short_name:String(o.short||o.name).slice(0,12),start_url:o.start||(org+'/?source=pwa'),scope:org+'/',display:'standalone',orientation:'portrait',background_color:'#0f3d30',theme_color:o.color||'#0f3d30',lang:'ar',dir:'rtl',icons};
-  let l=document.querySelector('link[rel=manifest]');if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l)}l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+  const m={id:o.id||'/',name:o.name,short_name:String(o.short||o.name).slice(0,14),start_url:o.start||(org+'/?source=pwa'),scope:o.scope||(org+'/'),display:'standalone',orientation:'portrait',background_color:o.bg||'#0f3d30',theme_color:o.color||'#0f3d30',lang:'ar',dir:'rtl',icons};
+  let l=document.querySelector('link[rel=manifest]');const hasServerMan=l&&/__wf\/manifest\//.test(l.getAttribute('href')||'');
+  if(!hasServerMan){if(!l){l=document.createElement('link');l.rel='manifest';document.head.appendChild(l)}l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}))}
   const set=(n,v,a='name')=>{let e=document.querySelector(`meta[${a}="${n}"]`);if(!e){e=document.createElement('meta');e.setAttribute(a,n);document.head.appendChild(e)}e.setAttribute('content',v)};set('apple-mobile-web-app-capable','yes');set('mobile-web-app-capable','yes');set('apple-mobile-web-app-title',m.short_name);set('apple-mobile-web-app-status-bar-style','black-translucent');set('theme-color',m.theme_color);
-  if(i192){let a=document.querySelector('link[rel=apple-touch-icon]');if(!a){a=document.createElement('link');a.rel='apple-touch-icon';document.head.appendChild(a)}a.href=i192}
+  if(i192){let a=document.querySelector('link[rel=apple-touch-icon]');if(!a){a=document.createElement('link');a.rel='apple-touch-icon';document.head.appendChild(a)}a.href=i192;let fi=document.querySelector('link[rel=icon]');if(fi)fi.href=i192}
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})}catch(e){}}
 function pwaGuideHTML(name){const nm=esc(name||'وِفادة');
   if(isInAppBrowser())return `<p class="note" style="margin:0 0 10px">أنت تتصفّح من داخل تطبيق (واتساب / سناب / إنستقرام). لتثبيت تطبيق <b>${nm}</b> على شاشة جوالك:</p><ol class="pwas"><li>اضغط القائمة أعلى أو أسفل الشاشة واختر <b>«الفتح في المتصفح»</b> (سفاري أو كروم)</li><li>بعد فتحه في المتصفح، اضغط زر <b>تثبيت التطبيق</b> ليضاف بشعار ${nm}</li></ol><button type="button" class="btn sm gh" style="width:100%;margin-top:8px" data-copytxt="${esc(location.href)}">نسخ الرابط لفتحه في المتصفح</button>`;

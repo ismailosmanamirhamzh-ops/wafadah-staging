@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221v">
+<meta name="wf-build" content="20261221w">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -3401,29 +3401,79 @@ function a86Card(){if(!LIM('a86'))return `<div class="pnl sxl"><div><b>الإخ�
   const n=S.items.filter(i=>i.a86).length;return `<div class="pnl form"><div class="ph"><h2 class="h3">الإخفاء التلقائي عند نفاد المكوّنات</h2><label class="sw"><input type="checkbox" data-sx-ck="a86" ${S.biz.a86?'checked':''}><span></span></label></div><p class="note">عند وصول مكوّن أساسي في وصفة صنف إلى الصفر يتحول الصنف تلقائياً في واجهتك، ويرجع فور إعادة التخزين.</p><label class="ckl"><input type="checkbox" data-sx-ck="a86h" ${S.biz.a86h?'checked':''}> أخفِ الصنف بالكامل بدلاً من «نفد لليوم»</label>${n?`<span class="qmt full">${nAr(n,'صنف واحد متأثر الآن','صنفان متأثران الآن','أصناف متأثرة الآن','صنفاً متأثراً الآن')}</span>`:''}</div>`}
 /* temporary prices (voice "discount until end of day") revert themselves */
 function tmpRevert(st,persist){let ch=0;(st&&st.items||[]).forEach(it=>{if(it.tmpU&&Date.now()>it.tmpU){it.price=it.tmpP;it.old=it.tmpO||0;delete it.tmpU;delete it.tmpP;delete it.tmpO;ch++}});if(ch&&persist)save();return ch}
-/* [AI-6] voice / text commands with a confirmation card */
+/* [AI-6] voice / text commands + zero-cost Arabic parser + field dictation */
+function arNorm(s){return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[ً-ْٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim()}
+function startDictation(btn,onText,onDone){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('المتصفح لا يدعم التسجيل الصوتي — استخدم Chrome أو Safari');return null}
+  if(btn._sr){try{btn._sr.stop()}catch(e){}return null}
+  const r=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=false;let fin='',last='';
+  btn._sr=r;btn.classList.add('on');const sp=btn.querySelector('span');const oldTxt=sp?sp.textContent:btn.textContent;if(sp)sp.textContent='أستمع… اضغط للإيقاف';else btn.textContent='🔴 أستمع…';
+  r.onresult=e=>{let f='',im='';for(let i=0;i<e.results.length;i++){const tr=String(e.results[i][0].transcript||'').trim();if(e.results[i].isFinal)f+=(f?' ':'')+tr;else im=tr}fin=f||fin;last=(f+(f&&im?' ':'')+im).trim();if(last&&onText)onText(last)};
+  r.onerror=e=>{const c=e&&e.error;toast(c==='not-allowed'||c==='service-not-allowed'?'اسمح للمتصفح بالوصول للميكروفون من إعدادات الموقع':c==='no-speech'?'لم نسمع صوتاً، قرّب الميكروفون وجرّب مرة ثانية':'تعذّر التسجيل الصوتي، جرّب مرة ثانية أو اكتب النص')};
+  r.onend=()=>{btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else btn.textContent=oldTxt;if(onDone)onDone(last||fin)};
+  try{r.start()}catch(e){btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else btn.textContent=oldTxt;toast('تعذّر تشغيل الميكروفون')}return r}
+function voiceLocalParse(raw){const full=String(raw||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const parts=full.split(/[،,\n]+|\s+و(?=(?:ارفع|زود|زد|نزل|خفض|اخف|أخف|اظهر|أظهر|خصم|سعر|اضف|أضف|ضيف|غير|غيّر|وصف|احذف|نفد|خلص|متوفر))/i).map(s=>s.trim()).filter(Boolean);
+  const findIt=seg=>{const ns=arNorm(seg);let best=null,sc=0;S.items.forEach(it=>{const ni=arNorm(it.name);if(!ni)return;if(ns.includes(ni)&&ni.length>sc){best=it;sc=ni.length+20}else{const ws=ni.split(/\s+/).filter(w=>w.length>=3);const hits=ws.filter(w=>ns.includes(w)).length;if(hits&&hits/ws.length>=.5&&hits*5>sc){best=it;sc=hits*5}}});return best};
+  const ops=[];
+  for(const seg of parts){const ns=arNorm(seg),nums=(seg.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+    if(/^(?:اضف|ضيف|سجل)\s+/.test(ns)){let body=seg.replace(/^(?:أضف|اضف|أضيف|ضيف|سجّل|سجل)\s+/i,'').trim();let secName='';const sm=body.match(/(?:في|بقسم|في قسم|قسم)\s+(.+)$/i);if(sm){secName=sm[1].trim();body=body.slice(0,sm.index).trim()}let pr=0;const pm=body.match(/(?:بسعر|سعره|سعرها|سعر|بـ|ب)\s*(\d+(?:\.\d+)?)\s*(?:ريال)?/i)||body.match(/(\d+(?:\.\d+)?)\s*ريال/i);if(pm){pr=+pm[1];body=body.replace(pm[0],'').trim()}let desc='';const dm=body.match(/(?:وصفه|وصفها|الوصف|وصف)\s*[:：]?\s*(.+)$/i);if(dm){desc=dm[1].trim();body=body.slice(0,dm.index).trim()}const nm=body.replace(/[-–:،]+$/,'').trim().slice(0,50);if(nm){const sec=secName?S.secs.find(s=>arNorm(s.name).includes(arNorm(secName))||arNorm(secName).includes(arNorm(s.name))):S.secs[0];ops.push({op:'add',name:nm,v:pr,sec:(sec||S.secs[0]||{}).id||'',desc:desc.slice(0,200)})}continue}
+    const it=findIt(seg);if(!it)continue;
+    if(/(?:وصف|الوصف)/.test(ns)){let dtxt=seg.replace(/^.*?(?:الي|إلى|هو|هي|يكون|:|：)\s*/i,'').trim();if(dtxt===seg){const idx=arNorm(seg).indexOf(arNorm(it.name));if(idx>=0)dtxt=seg.slice(idx+it.name.length).replace(/^[\s:：،-]+/,'').trim()}if(dtxt&&dtxt.length>=3){ops.push({op:'desc',id:it.id,t:dtxt.slice(0,200)});continue}}
+    if(/(?:غير اسم|غيّر اسم|سمي|سمّه)/.test(ns)){const rm=seg.match(/(?:إلى|الي|لـ|ل)\s+(.+)$/i);if(rm&&rm[1].trim()){ops.push({op:'rename',id:it.id,t:rm[1].trim().slice(0,50)});continue}}
+    if(/(?:احذف|حذف|امسح)/.test(ns)){ops.push({op:'del',id:it.id});continue}
+    if(/(?:اخف|إخفاء|خفي)/.test(ns)){ops.push({op:'hide',id:it.id});continue}
+    if(/(?:اظهر|إظهار|رجع|ارجع)/.test(ns)&&!/(?:متوفر|سعر)/.test(ns)){ops.push({op:'show',id:it.id});continue}
+    if(/(?:نفد|نفذ|خلص|مخلص|غير متوفر)/.test(ns)){ops.push({op:'out',id:it.id});continue}
+    if(/(?:متوفر|توفر)/.test(ns)){ops.push({op:'in',id:it.id});continue}
+    if(/خصم|تخفيض/.test(ns)&&nums.length){ops.push({op:'disc',id:it.id,v:Math.min(89,Math.max(1,nums[nums.length-1]))});continue}
+    if(/(?:ارفع|زود|زد)/.test(ns)&&nums.length){const n=nums[nums.length-1];const isTo=/(?:إلى|الي|لـ)\s*\d/.test(seg);ops.push({op:'price',id:it.id,v:isTo?n:+(+it.price+n).toFixed(2)});continue}
+    if(/(?:نزل|خفض|نقص)/.test(ns)&&nums.length){const n=nums[nums.length-1];const isTo=/(?:إلى|الي|لـ)\s*\d/.test(seg);ops.push({op:'price',id:it.id,v:Math.max(1,isTo?n:+(+it.price-n).toFixed(2))});continue}
+    if(/(?:سعر|خلي|خل|حط)/.test(ns)&&nums.length){ops.push({op:'price',id:it.id,v:nums[nums.length-1]});continue}}
+  return ops.slice(0,12)}
 function voiceBtn(){return LIM('voice')||S.demo?`<button class="btn sm gh" data-sx="voice" title="عدّل بالأوامر الصوتية">${ic('mic')||'🎙'}<span>تحدّث وعدّل</span></button>`:''}
 SXA.voice=()=>{if(!fOk('voice','الأوامر الصوتية'))return;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  modal(`<div class="vc"><h2 class="h3">تحدّث وعدّل واجهتك</h2><p class="note">مثال: «أخفِ عصير المانجو اليوم، وارفع سعر المندي 5 ريال، وفعّل خصم 10% على البرجر لنهاية اليوم».</p>
-  ${SR?`<button class="vcm" id="vcMic" type="button" aria-label="ابدأ التسجيل"><i></i><span>اضغط وتحدّث</span></button>`:'<p class="note">التسجيل الصوتي غير مدعوم في هذا المتصفح، اكتب الأمر بدلاً منه.</p>'}
-  <form id="vcF" class="cgf"><input class="in" id="vcT" maxlength="300" placeholder="أو اكتب الأمر هنا…"><button class="btn gd" type="submit">نفّذ</button></form><div id="vcR"></div></div>`);
+  modal(`<div class="vc"><h2 class="h3">🎙️ تحدّث وعدّل واجهتك</h2><p class="note">جرّب تقول أو تكتب: «أضف عصير مانجو بـ 15 ريال»، «أخفِ البرجر»، «ارفع سعر المندي 5 ريال»، «غيّر وصف كبسة حاشي إلى أرز بسمتي فاخر مع لحم طازج»، أو «خصم 15% على الشاورما».</p>
+  ${SR?`<button class="vcm" id="vcMic" type="button" aria-label="ابدأ التسجيل"><i></i><span>اضغط وتحدّث</span></button>`:'<p class="note">التسجيل الصوتي يعمل على Chrome و Safari؛ يمكنك كتابة الأمر هنا مباشرة.</p>'}
+  <form id="vcF" class="cgf"><input class="in" id="vcT" maxlength="300" placeholder="تكلّم بالميكروفون أو اكتب الأمر هنا…"><button class="btn gd" type="submit">نفّذ</button></form><div id="vcR"></div></div>`);
   $('#vcF').addEventListener('submit',e=>{e.preventDefault();voiceParse($('#vcT').value)});
-  if(SR){const b=$('#vcMic');let r=null;b.addEventListener('click',()=>{if(r){r.stop();return}r=new SR();r.lang='ar-SA';r.interimResults=true;r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(' ');$('#vcT').value=t;if(e.results[e.results.length-1].isFinal){}};r.onend=()=>{b.classList.remove('on');b.querySelector('span').textContent='اضغط وتحدّث';const t=$('#vcT').value.trim();r=null;if(t)voiceParse(t)};r.onerror=()=>{toast('تعذّر التسجيل، اكتب الأمر بدلاً منه')};b.classList.add('on');b.querySelector('span').textContent='أستمع إليك… اضغط للإيقاف';r.start()})}};
+  if(SR){const b=$('#vcMic');b.addEventListener('click',()=>{startDictation(b,txt=>{$('#vcT').value=txt},finalTxt=>{if(finalTxt)voiceParse(finalTxt)})})}};
 async function voiceParse(t){t=String(t||'').trim();if(!t)return;const box=$('#vcR');box.innerHTML='<p class="note">نفهم طلبك…</p>';
-  try{let r;const list=S.items.map(i=>`${i.id} | ${i.name} | ${+i.price||0}`).join('\n');
-    if(S.demo&&SRC!=='fb'&&!window.__aiMock){const f=n=>S.items.find(i=>i.name.includes(n));const o=[];if(/أخف|اخف/.test(t)){const it=S.items[S.items.length-1];o.push({op:'hide',id:it.id})}if(/ارفع|زود/.test(t)){const it=f('مندي')||S.items[0];o.push({op:'price',id:it.id,v:+(it.price)+5})}if(/خصم/.test(t)){const it=f('برجر')||S.items[1];o.push({op:'disc',id:it.id,v:10})}r={ops:o}}
-    else r=await aiJSON([{text:`حوّل أمر صاحب المحل إلى عمليات على المنيو. العمليات المتاحة فقط: hide (إخفاء الصنف اليوم)، show (إظهار)، out (نفد)، in (متوفر)، price (سعر جديد كرقم في v)، disc (خصم بنسبة مئوية في v حتى نهاية اليوم). استخدم معرفات الأصناف من القائمة فقط.\nالقائمة (المعرف | الاسم | السعر):\n${list}\nالأمر: ${t}\nأرجع JSON فقط: {"ops":[{"op":"...","id":"...","v":0}]}`}],30000);
-    const ok=new Set(S.items.map(i=>i.id)),ops=(r.ops||[]).filter(o=>ok.has(o.id)&&['hide','show','out','in','price','disc'].includes(o.op)).slice(0,12);
-    if(!ops.length){box.innerHTML='<p class="note">لم نفهم أي تعديل على أصنافك. جرّب صياغة أوضح باسم الصنف.</p>';return}
-    UI.vops=ops;const nm=id=>esc((S.items.find(i=>i.id===id)||{}).name||'');
-    const txt=o=>o.op==='hide'?`إخفاء «${nm(o.id)}» حتى نهاية اليوم`:o.op==='show'?`إظهار «${nm(o.id)}»`:o.op==='out'?`«${nm(o.id)}»: نفد`:o.op==='in'?`«${nm(o.id)}»: متوفر`:o.op==='price'?`سعر «${nm(o.id)}» يصبح ${fmt(+o.v)} ${SAR}`:`خصم ${+o.v}% على «${nm(o.id)}» حتى نهاية اليوم`;
-    box.innerHTML=`<div class="vcc"><b>تأكيد التعديلات</b><ol>${ops.map(o=>`<li>${txt(o)}</li>`).join('')}</ol><div class="acts"><button class="btn gd" data-sx="voice-ok">تأكيد وتنفيذ</button><button class="btn gh" data-close>إلغاء</button></div></div>`}
-  catch(e){box.innerHTML='<p class="note">تعذّر فهم الأمر الآن، جرّب بعد لحظات.</p>'}}
-SXA['voice-ok']=()=>{const eod=new Date();eod.setHours(23,59,59,0);let n=0;(UI.vops||[]).forEach(o=>{const it=S.items.find(i=>i.id===o.id);if(!it)return;n++;
+  let ops=[];const ok=new Set(S.items.map(i=>i.id)),secIds=new Set(S.secs.map(s=>s.id));
+  const cleanOps=raw=>(raw||[]).filter(o=>o&&((o.op==='add'&&String(o.name||'').trim())||(ok.has(o.id)&&['hide','show','out','in','price','disc','desc','rename','del'].includes(o.op)))).slice(0,12);
+  try{
+    if(S.demo&&SRC!=='fb'&&!window.__aiMock){ops=voiceLocalParse(t)}
+    else{
+      try{const list=S.items.map(i=>`${i.id} | ${i.name} | ${+i.price||0}`).join('\n');
+        const secs=S.secs.map(s=>`${s.id} | ${s.name}`).join('\n');
+        const r=await aiJSON([{text:`حوّل أمر صاحب النشاط إلى عمليات على قائمته. العمليات المتاحة فقط:
+- hide (إخفاء الصنف اليوم): {"op":"hide","id":"..."}
+- show (إظهار): {"op":"show","id":"..."}
+- out (نفد): {"op":"out","id":"..."}
+- in (متوفر): {"op":"in","id":"..."}
+- price (السعر النهائي الجديد كرقم في v — إذا قال ارفع 5 اجمعها على السعر الحالي): {"op":"price","id":"...","v":45}
+- disc (خصم بنسبة مئوية في v): {"op":"disc","id":"...","v":15}
+- desc (كتابة أو تعديل وصف الصنف في t): {"op":"desc","id":"...","t":"الوصف الجديد"}
+- rename (تغيير اسم الصنف في t): {"op":"rename","id":"...","t":"الاسم الجديد"}
+- del (حذف صنف): {"op":"del","id":"..."}
+- add (إضافة صنف جديد): {"op":"add","name":"...","v":25,"sec":"معرف القسم","desc":"وصف اختياري"}
+الأقسام:\n${secs}\nالأصناف (المعرف | الاسم | السعر):\n${list}\nالأمر: ${t}\nأرجع JSON فقط: {"ops":[...]}`}],22000);
+        ops=cleanOps(r.ops)}
+      catch(_){ops=[]}
+      if(!ops.length)ops=voiceLocalParse(t)}
+  }catch(_){ops=voiceLocalParse(t)}
+  if(!ops.length){box.innerHTML='<p class="note">لم نلتقط تعديلاً مطابقاً. اذكر اسم الصنف بوضوح (مثال: «ارفع سعر المندي 5 ريال» أو «أضف عصير برتقال بـ 12 ريال»).</p>';return}
+  UI.vops=ops;const nm=id=>esc((S.items.find(i=>i.id===id)||{}).name||'');
+  const txt=o=>o.op==='add'?`إضافة «${esc(o.name)}»${+o.v>0?` بسعر ${fmt(+o.v)} ${SAR}`:''}${o.desc?` · ${esc(o.desc)}`:''}`:o.op==='desc'?`تحديث وصف «${nm(o.id)}»: ${esc(o.t||'')}`:o.op==='rename'?`تغيير اسم «${nm(o.id)}» إلى «${esc(o.t||'')}»`:o.op==='del'?`حذف «${nm(o.id)}»`:o.op==='hide'?`إخفاء «${nm(o.id)}» حتى نهاية اليوم`:o.op==='show'?`إظهار «${nm(o.id)}»`:o.op==='out'?`«${nm(o.id)}»: نفد`:o.op==='in'?`«${nm(o.id)}»: متوفر`:o.op==='price'?`سعر «${nm(o.id)}» يصبح ${fmt(+o.v)} ${SAR}`:`خصم ${+o.v}% على «${nm(o.id)}» حتى نهاية اليوم`;
+  box.innerHTML=`<div class="vcc"><b>تأكيد التعديلات</b><ol>${ops.map(o=>`<li>${txt(o)}</li>`).join('')}</ol><div class="acts"><button class="btn gd" data-sx="voice-ok">تأكيد وتنفيذ</button><button class="btn gh" data-close>إلغاء</button></div></div>`}
+SXA['voice-ok']=()=>{const eod=new Date();eod.setHours(23,59,59,0);let n=0;(UI.vops||[]).forEach(o=>{
+  if(o.op==='add'&&String(o.name||'').trim()){const sec=(S.secs.find(s=>s.id===o.sec)||S.secs[0]);if(!sec)return;S.items.push({id:uid(),sec:sec.id,name:String(o.name).trim().slice(0,50),desc:String(o.desc||'').trim().slice(0,200),price:Math.max(0,Math.round((+o.v||0)*100)/100),old:0,meta:'',badges:[],on:true,img:'',art:'plate',bg:'#f3ede2'});n++;return}
+  const idx=S.items.findIndex(i=>i.id===o.id);if(idx<0)return;const it=S.items[idx];n++;
+  if(o.op==='del'){S.items.splice(idx,1);return}
+  if(o.op==='desc'&&o.t){it.desc=String(o.t).trim().slice(0,200)}
+  if(o.op==='rename'&&o.t){it.name=String(o.t).trim().slice(0,50)}
   if(o.op==='hide'){it.on=false;it.hideU=eod.getTime()}if(o.op==='show'){it.on=true;delete it.hideU}if(o.op==='out')it.out=true;if(o.op==='in')it.out=false;
   if(o.op==='price'&&+o.v>0){it.price=Math.round(+o.v*100)/100}
   if(o.op==='disc'&&+o.v>0&&+o.v<90){if(!it.tmpU){it.tmpP=it.price;it.tmpO=it.old||0}it.old=it.tmpP;it.price=Math.round(it.tmpP*(1-o.v/100)*100)/100;it.tmpU=eod.getTime()}});
-  UI.vops=null;save();closeM();rerender();toast(`نفّذنا ${nAr(n,'تعديلاً واحداً','تعديلين','تعديلات','تعديلاً')}`)};
+  UI.vops=null;save();closeM();rerender();toast(`نفّذنا ${nAr(n,'تعديلاً واحداً','تعديلين','تعديلات','تعديلاً')} ✓`)};
 function hideRevert(){let ch=0;(S&&S.items||[]).forEach(it=>{if(it.hideU&&Date.now()>it.hideU){it.on=true;delete it.hideU;ch++}});if(ch)save()}
 /* ===================== WOW features (P5) ===================== */
 /* [WOW-1] story & post designer (canvas, zero server cost) */
@@ -4933,7 +4983,7 @@ function pInfo(){
   ${!b.noOrder&&cart&&(T().ot||[]).length>1?`<div class="f" style="font-weight:600;font-size:14px">طرق الطلب المتاحة للزبون<div class="ckb">${T().ot.map((o,i)=>`<label><input type="checkbox" data-d="otoff" data-k="${i}" ${(b.otOff||[]).includes(i)?'':'checked'}> ${o}</label>`).join('')}</div><small>لازم تبقى طريقة وحدة على الأقل.</small></div>`:''}
   ${!b.noOrder&&cart&&hasTables(S)?`<div class="lr"><div><b>الاستلام من السيارة</b><span>العميل يطلب ويكتب نوع سيارته، ويضغط «وصلت» لما يوقف عند المحل، ويوصلك تنبيه بصوت وتطلّع له طلبه.</span></div><label class="sw"><input type="checkbox" data-d="caron" ${b.car?'checked':''} aria-label="الاستلام من السيارة"><span></span></label></div>`:''}
   ${!b.noOrder&&cart&&(T().ot||[]).some(o=>/توصيل/.test(o))?`<div class="lr"><div><b>مندوبين التوصيل</b><span>${drvList().length?drvList().map(d=>esc(d.n)).join('، '):'أضف مندوبينك وأرسل لهم الطلبات على واتساب بضغطة، والعميل يتابع المندوب.'}</span></div><button class="btn sm gh" data-d="drv-manage">إدارة</button></div>`:''}
-  ${!b.noOrder&&cart?`<div class="lr"><div><b>💳 الدفع الإلكتروني (مدى / فيزا / Apple Pay) وطرق الدفع</b><span>${payOnlineOn(S)?'مفعّل بالبطاقة عبر ميسّر ✓':payMethodsFor(S).map(x=>x[1]).join(' · ')}</span></div><a class="btn sm ${payOnlineOn(S)?'gh':'gd'}" href="#dash-apps">إعداد الدفع</a></div>`:''}
+  ${!b.noOrder?`<div class="lr"><div><b>💳 الدفع الإلكتروني (مدى / فيزا / Apple Pay) وطرق الدفع</b><span>${payOnlineOn(S)?'مفعّل بالبطاقة عبر ميسّر ✓':payMethodsFor(S).map(x=>x[1]).join(' · ')}</span></div><a class="btn sm ${payOnlineOn(S)?'gh':'gd'}" href="#dash-apps">إعداد الدفع</a></div>`:''}
   ${!b.noOrder&&isPro(myPlan())?`<div class="lr"><div><b>تطبيق خاص باسم محلك</b><span>زبائنك يثبّتون تطبيق بشعارك واسمك على جوالاتهم (آيفون وأندرويد) ويطلبون منه مباشرة بدون عمولة.</span></div><label class="sw"><input type="checkbox" data-d="appon" ${b.appOff?'':'checked'} aria-label="تطبيق خاص"><span></span></label></div>`:''}
   ${!b.noOrder&&cart?`<div class="g2"><label class="f">وقت التجهيز المعروض<small>يظهر في تفاصيل الصنف. اكتب 0 لإخفائه</small><input class="in" data-b="prep" value="${esc(b.prep||'')}" placeholder="يتحضر خلال 15 إلى 20 دقيقة" maxlength="40"></label>${hasDel?`<label class="f">مدة التوصيل المتوقعة<small>تظهر للزبون في السلة</small><input class="in" data-b="delTime" value="${esc(b.delTime||'')}" placeholder="40 - 60 دقيقة" maxlength="30"></label>`:''}</div>
   <div class="lr"><div><b>اختيار وقت ${book?'الحجز':'الاستلام أو التوصيل'}</b><span>يمكن للضيف الطلب الآن وتحديد وقت لاحق اليوم أو غداً.</span></div><label class="sw"><input type="checkbox" data-d="later" ${b.later?'checked':''} aria-label="الطلب المجدول"><span></span></label></div>`:''}
@@ -6384,10 +6434,10 @@ function itemForm(it,secId){
   modal(`<h2 class="h3">${isNew?'إضافة '+t.word:'تعديل '+esc(it.name)}</h2><div class="itwrap"><aside class="itpv"><p class="note">هكذا يظهر عند الزبون</p><div class="phone" id="itPv"></div></aside><form id="itf" class="form" data-id="${isNew?'':it.id}">
   <div class="upl"><span class="th" id="itTh">${thumb(it)}</span><label class="btn gh sm">رفع صورة<input type="file" accept="image/*" hidden id="itImg"></label><button type="button" class="btn gd sm" id="itEnh" ${it.img?'':'hidden'}>${ic('spark')}استوديو الصور</button><button type="button" class="btn dn sm" id="itRm" ${it.img?'':'hidden'}>إزالة الصورة</button></div>
   <div class="xim" id="itX"></div>
-  <label class="f">الاسم<input class="in" id="f-n" required value="${esc(it.name)}" maxlength="50"></label>
+  <label class="f"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px">الاسم<button type="button" class="btn gh sm" id="mic-name">${ic('mic')||'🎙️'}<span>إملاء</span></button></span><input class="in" id="f-n" required value="${esc(it.name)}" maxlength="50"></label>
   ${hasEn(S)?`<div class="g2"><label class="f">الاسم بالإنجليزي<input class="in" dir="ltr" id="f-ne" value="${esc(it.name_en||'')}" maxlength="50"></label><label class="f">الوصف بالإنجليزي<input class="in" dir="ltr" id="f-de" value="${esc(it.desc_en||'')}" maxlength="200"></label></div>`:''}
   <label class="f">القسم<select class="in" id="f-s">${S.secs.map(s=>`<option value="${s.id}" ${s.id===it.sec?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
-  <label class="f"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px">الوصف<button type="button" class="btn gh sm aib" id="ai-desc">${ic('spark')}اكتب وصفاً فاخراً</button></span><textarea class="in" id="f-d" maxlength="200">${esc(it.desc)}</textarea></label>
+  <label class="f"><span style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">الوصف<span style="display:inline-flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn gh sm" id="mic-desc">${ic('mic')||'🎙️'}<span>إملاء صوتي</span></button><button type="button" class="btn gh sm aib" id="ai-desc">${ic('spark')}اكتب وصفاً فاخراً</button></span></span><textarea class="in" id="f-d" maxlength="200">${esc(it.desc)}</textarea></label>
   <div class="g2"><label class="f">السعر (${SAR})<small>اكتب 0 إذا مجاني</small><input class="in" id="f-p" type="number" min="0" step="0.5" required value="${esc(it.price)}"></label><label class="f">السعر قبل الخصم<small>اختياري</small><input class="in" id="f-o" type="number" min="0" step="0.5" value="${it.old||''}"></label></div>
   <label class="f">${t.meta==='cal'?'السعرات الحرارية':S.biz.type==='furn'?'مدة التسليم':S.biz.type==='realty'?'المساحة':'المدة أو الحجم'}<small>${t.meta==='cal'?'مطلوبة للمطاعم والكوفيهات حسب اشتراطات هيئة الغذاء والدواء':S.biz.type==='furn'?'مثل: التسليم خلال 21 يوم':S.biz.type==='realty'?'مثل: 320 م²':'مثل 45 دقيقة أو 100 مل'}</small><input class="in" id="f-m" value="${esc(it.meta)}" placeholder="${t.meta==='cal'?'450 سعرة':'45 دقيقة'}"></label>
   ${t.mode==='cart'?`<label class="f">الإضافات الاختيارية<small>${isPro(myPlan())?'كل إضافة في سطر: الاسم - السعر. مثال: جبن إضافي - 3':'من مزايا الباقة الاحترافية'}</small><textarea class="in optx" id="f-x" rows="3" maxlength="600" placeholder="جبن إضافي - 3
@@ -6424,11 +6474,15 @@ function itemForm(it,secId){
     const fx=$('#f-x');if(fx&&!fx.disabled)d.opts=fx.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,12).map(l=>{const m=l.match(/^(.*?)(?:\s*[-–:]\s*([\d.]+))?\s*$/);return{n:(m[1]||l).trim().slice(0,40),p:+(m[2]||0)}}).filter(o=>o.n);return d};
   let pvT=0;const pv=()=>{clearTimeout(pvT);pvT=setTimeout(()=>{const el=$('#itPv');if(!el)return;const d=draft(),items=S.items.filter(x=>x.id!==pid);const at=S.items.findIndex(x=>x.id===pid);if(at<0)items.push(d);else items.splice(at,0,d);
     mountMenu(el,{...S,items,promo:{...S.promo,on:false}},'draft');const c=el.querySelector(`.mi[data-id="${pid}"]`),sc=el.querySelector('.mn-sc');if(c&&sc){c.classList.add('pvhl');sc.scrollTop=Math.max(0,c.offsetTop-120)}},120)};
+  const mnBtn=$('#mic-name'),mdBtn=$('#mic-desc');
+  if(mnBtn)mnBtn.addEventListener('click',()=>startDictation(mnBtn,t=>{$('#f-n').value=t.slice(0,50);pv()}));
+  if(mdBtn)mdBtn.addEventListener('click',()=>startDictation(mdBtn,t=>{$('#f-d').value=t.slice(0,200);pv()}));
+  const localDescOf=(nm)=>{const ty=S.biz.type,D={furn:[`${nm} بتصنيع محلي دقيق وخامات مختارة، ونفصّله على مقاس مساحتك مع ضمان طويل.`,`${nm} يجمع الفخامة والعملية، مع توصيل وتركيب على يد فريقنا.`],realty:[`${nm} بموقع مميز وتشطيب نظيف، جاهز للمعاينة في أي وقت يناسبك.`,`${nm} مساحات مريحة وخدمات قريبة، تواصل معنا واحجز معاينتك اليوم.`],cars:[`${nm} بحالة ممتازة ومواصفات كاملة، جاهزة للتسليم مع إمكانية التمويل.`,`${nm} فحص شامل وسجل صيانة واضح، احجز تجربة القيادة اليوم.`],restaurant:[`${nm} محضّر يومياً من مكونات طازجة، بنكهة تخليك ترجع له كل مرة.`,`${nm} بتتبيلتنا الخاصة، طبق مشبع يكفيك ويزيد.`],cafe:[`${nm} من حبوب مختارة ومحمّصة عندنا، بطعم متوازن وناعم.`,`${nm} يتحضّر لك على الطلب، رفيقك المثالي في أي وقت.`],clinic:[`${nm} على يد أطباء مختصين وبأحدث الأجهزة، لنتيجة آمنة ومريحة.`,`${nm} بخطة واضحة من أول زيارة، ومتابعة مستمرة بعدها.`],salon:[`${nm} على يد مختصين بأدوات معقّمة، لإطلالة مرتبة تليق فيك.`,`${nm} بتجربة هادئة ونتيجة تظهر من النظرة الأولى.`],hotel:[`${nm} بتصميم هادئ وتجهيزات كاملة، لإقامة مريحة قريبة من كل شي.`,`${nm} مع خدمة على مدار الساعة وإطلالة تستاهل.`],store:[`${nm} أصلي ومختار بعناية، بتغليف فاخر يناسب الهدايا.`,`${nm} بجودة عالية وثبات يدوم، ويصلك حتى باب منزلك.`]};return demoDescT(ty,nm,(($('#f-s')||{}).selectedOptions||[{}])[0].textContent||'')||D[ty]||D.restaurant};
   $('#ai-desc').addEventListener('click',async ev=>{const b=ev.currentTarget,nm=$('#f-n').value.trim();if(!nm){toast('اكتب الاسم أول');return}
-    if(S.demo&&SRC!=='fb'&&!window.__aiMock){const ty=S.biz.type,D={furn:[`${nm} بتصنيع محلي دقيق وخامات مختارة، ونفصّله على مقاس مساحتك مع ضمان طويل.`,`${nm} يجمع الفخامة والعملية، مع توصيل وتركيب على يد فريقنا.`],realty:[`${nm} بموقع مميز وتشطيب نظيف، جاهز للمعاينة في أي وقت يناسبك.`,`${nm} مساحات مريحة وخدمات قريبة، تواصل معنا واحجز معاينتك اليوم.`],cars:[`${nm} بحالة ممتازة ومواصفات كاملة، جاهزة للتسليم مع إمكانية التمويل.`,`${nm} فحص شامل وسجل صيانة واضح، احجز تجربة القيادة اليوم.`],restaurant:[`${nm} محضّر يومياً من مكونات طازجة، بنكهة تخليك ترجع له كل مرة.`,`${nm} بتتبيلتنا الخاصة، طبق مشبع يكفيك ويزيد.`],cafe:[`${nm} من حبوب مختارة ومحمّصة عندنا، بطعم متوازن وناعم.`,`${nm} يتحضّر لك على الطلب، رفيقك المثالي في أي وقت.`],clinic:[`${nm} على يد أطباء مختصين وبأحدث الأجهزة، لنتيجة آمنة ومريحة.`,`${nm} بخطة واضحة من أول زيارة، وتابعة مستمرة بعدها.`],salon:[`${nm} على يد مختصين بأدوات معقّمة، لإطلالة مرتبة تليق فيك.`,`${nm} بتجربة هادئة ونتيجة تظهر من النظرة الأولى.`],hotel:[`${nm} بتصميم هادئ وتجهيزات كاملة، لإقامة مريحة قريبة من كل شي.`,`${nm} مع خدمة على مدار الساعة وإطلالة تستاهل.`],store:[`${nm} أصلي ومختار بعناية، تغليف فاخر يناسب الهدايا.`,`${nm} بجودة عالية وثبات يدوم، ويصلك حتى باب منزلك.`]},L=demoDescT(ty,nm,(($('#f-s')||{}).selectedOptions||[{}])[0].textContent||'')||D[ty]||D.restaurant;b.disabled=true;const o=b.innerHTML;b.textContent='يكتب...';await new Promise(r=>setTimeout(r,700));const k=(b._k=((b._k||0)+1))%L.length;$('#f-d').value=L[k];pv();if($('#f-ne')&&!$('#f-ne').value.trim()&&DEMO_EN[nm])$('#f-ne').value=DEMO_EN[nm];b.disabled=false;b.innerHTML=o;toast('كتبنا وصف مقترح، عدّله براحتك');return}b.disabled=true;const o=b.innerHTML;b.textContent='يكتب...';
+    if(S.demo&&SRC!=='fb'&&!window.__aiMock){const L=localDescOf(nm);b.disabled=true;const o=b.innerHTML;b.textContent='يكتب...';await new Promise(r=>setTimeout(r,600));const k=(b._k=((b._k||0)+1))%L.length;$('#f-d').value=L[k];pv();if($('#f-ne')&&!$('#f-ne').value.trim()&&DEMO_EN[nm])$('#f-ne').value=DEMO_EN[nm];b.disabled=false;b.innerHTML=o;toast('كتبنا وصف مقترح، عدّله براحتك');return}b.disabled=true;const o=b.innerHTML;b.textContent='يكتب...';
     try{const t=await aiText(`اكتب وصفاً تسويقياً قصيراً وجذاباً (بين 8 و18 كلمة) لـ «${nm}» في ${T().label} سعودي${S.biz.name?' اسمه '+S.biz.name:''}. اللغة عربية فصحى بسيطة. بدون علامات تنصيص أو إيموجي. أرجع الوصف فقط.${$('#f-d').value.trim()?' هذه ملاحظات المحل: '+$('#f-d').value.trim():''}`);$('#f-d').value=t.replace(/^["«]|["»]$/g,'').slice(0,200);pv();
       if($('#f-ne')&&!$('#f-ne').value.trim()){try{const r=await aiJSON([{text:`ترجم إلى الإنجليزية لمنيو. أرجع JSON فقط {"name":"","desc":""}.\n${JSON.stringify({name:nm,desc:$('#f-d').value})}`}],30000);if(r.name)$('#f-ne').value=r.name.slice(0,50);if(r.desc)$('#f-de').value=r.desc.slice(0,200)}catch(e){}}}
-    catch(e){toast('المساعد الذكي مشغول، حاول بعد قليل')}b.disabled=false;b.innerHTML=o});
+    catch(e){const L=localDescOf(nm),k=(b._k=((b._k||0)+1))%L.length;$('#f-d').value=L[k];pv();toast('تم اقتراح وصف جاهز مناسب لنشاطك ✓')}b.disabled=false;b.innerHTML=o});
   $('#itf').addEventListener('input',pv);$('#itf').addEventListener('change',pv);pv();
   $('#itImg').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const nimg=await shrink(f,640);if(!nimg)return;img=nimg;$('#itTh').innerHTML=`<img src="${img}" alt="">`;$('#itRm').hidden=false;$('#itEnh').hidden=false;xr();pv()});
   $('#itEnh').addEventListener('click',()=>{if(!img)return;const src=imgSrc(img)||img;photoStudioOpen(src,$('#f-n').value.trim()||it.name,(r,ai)=>{img=r;$('#itTh').innerHTML=`<img src="${img}" alt="">`;xr();pv();toast(ai?'تم اعتماد صورة الاستوديو بالذكاء الاصطناعي ✨':'تم اعتماد صورة الاستوديو ✓')})});
@@ -8132,6 +8186,7 @@ html.vpo{overflow:hidden}
 .ch-ar>button:first-child{flex:1;text-align:right;border:0;background:none;color:var(--m-ink);cursor:pointer;display:grid;gap:2px;font:inherit}.ch-ar b,.ch-hr b{font-size:13.5px;display:block}.ch-ar small,.ch-hr small{font-size:11.5px;color:var(--m-mut);display:block}
 .ch-x{border:0;background:rgba(180,58,36,.1);color:#b43a24;width:28px;height:28px;border-radius:8px;font-size:16px;cursor:pointer;flex:none}
 .adchips{display:flex;flex-wrap:wrap;gap:6px}.adchips button{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--m-line));background:color-mix(in srgb,var(--acc) 8%,var(--m-card));color:var(--m-ink);border-radius:99px;padding:5px 11px;font:600 12px/1.3 inherit;cursor:pointer}
+#mic-name.on,#mic-desc.on{background:#b42318!important;color:#fff!important;border-color:#b42318!important}
 
 </style>
 <div hidden aria-hidden="true" id="sbxh"><button type="button" data-sandbox tabindex="-1"></button><button type="button" data-sandbox="cafe" tabindex="-1"></button><button type="button" data-sandbox="clinic" tabindex="-1"></button><button type="button" data-sandbox="hotel" tabindex="-1"></button><button type="button" data-sandbox="salon" tabindex="-1"></button><button type="button" data-sandbox="store" tabindex="-1"></button><button type="button" data-sandbox="furn" tabindex="-1"></button><button type="button" data-sandbox="realty" tabindex="-1"></button></div>

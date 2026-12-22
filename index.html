@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261222d">
+<meta name="wf-build" content="20261222e">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -1822,7 +1822,7 @@ function make(type,over={}){
   const secs=[],items=[];
   t.secs.forEach(([sn,its])=>{const sid=uid();secs.push({id:sid,name:sn});
     its.forEach(([name,desc,price,old,b,a,m,im,op])=>{items.push({id:uid(),sec:sid,name,desc,price,old,badges:b?[b]:[],art:a,bg:TILES[n++%TILES.length],meta:m===''?'':(typeof m==='number'?m+' سعرة':m),on:true,img:im?`img/${im}.jpg`:'',opts:op?op.map(([n,p])=>({n,p})):[]})})});
-  const td=(typeof CFG!=='undefined'&&CFG&&CFG.tplDef&&CFG.tplDef[type])||{};
+  let td={};try{if(CFG&&CFG.tplDef&&CFG.tplDef[type])td=CFG.tplDef[type]}catch(e){}
   return secEnrich(withSlides({v:1,plan:'trial',biz:{type,name:t.name,slug:t.slug,tag:td.tag||t.tag,city:t.city,whats:'966555012345',hours:HRS[type]||'',open:true,logo:'',cover:t.cover?`img/${t.cover}.jpg`:'',perk:t.perk||'',insta:'',snap:'',tiktok:'',maps:'',langs:['ar'],...(td.ordMode?{ordMode:td.ordMode}:{})},
     look:{theme:td.theme||t.theme,acc:td.acc||t.acc,font:td.font||'jawad',layout:'list'},secs,items,orders:[],loyalty:{on:false,n:6,reward:'طلب مجاني'},promo:{on:false,title:'خصم 15% على الطلبات فوق 100 \u20C1',text:'العرض ساري حتى نهاية الأسبوع'},domain:{name:'',state:'none'},done:{},...over}));
 }
@@ -3863,7 +3863,7 @@ const ADDONS_DEF=[
   {id:'ad4',t:'تصميم هوية بصرية وشعار فاخر لنشاطك',d:'شعار احترافي وألوان هوية وغلاف سينمائي جاهز للواجهة وبطاقات الباركود.',p:499,eta:'خلال 3 أيام',sec:'all',on:true},
   {id:'ad5',t:'إعداد وإطلاق حملة إعلانية ممولة أولى',d:'تصميم إعلان وكتابة نص بيعي وربط رابط تتبع لسناب شات أو تيك توك.',p:399,eta:'خلال 48 ساعة',sec:'all',on:true}
 ];
-function themeLocked(k){const P=(typeof CFG!=='undefined'&&CFG&&Array.isArray(CFG.proThemes))?CFG.proThemes:[];return P.includes(k)&&typeof isPro==='function'&&!isPro(myPlan())&&!isAdmin()&&!(S&&S.demo)}
+function themeLocked(k){try{const P=(CFG&&Array.isArray(CFG.proThemes))?CFG.proThemes:[];return P.includes(k)&&typeof isPro==='function'&&!isPro(myPlan())&&!isAdmin()&&!(S&&S.demo)}catch(e){return false}}
 function addonsHTML(){
   const L=(CFG&&Array.isArray(CFG.addons)?CFG.addons:[]).filter(x=>x&&x.on!==false&&(x.sec==='all'||!x.sec||x.sec===(S&&S.biz&&S.biz.type)));
   if(!L.length)return '';

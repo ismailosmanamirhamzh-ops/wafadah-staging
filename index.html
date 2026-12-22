@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261222a">
+<meta name="wf-build" content="20261222b">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -3854,7 +3854,7 @@ const OW_SEASONS={
 function studioHTML(rows){
   const C=CFG||{},HM=C.home||{},IMP=Array.isArray(C.imp)&&C.imp.length===4?C.imp:[{v:'+25%',t:'صافي ربح أعلى',d:'احتفظ بكل ريال من مبيعاتك بعمولة 0% بدل 20–25% لتطبيقات التوصيل.'},{v:'3×',t:'سرعة تجهيز واستقبال',d:'وضع تابلت الطلبات برنين مستمر وطباعة تلقائية للمطبخ وشاشة KDS.'},{v:'100%',t:'بيانات عملائك ملكك',d:'أرقام وولاء وعناوين محفوظة تعيد بها عملاءك وتضاعف الطلب بلا وسيط.'},{v:'5 دقائق',t:'للإطلاق الكامل',d:'واجهتك، الدفع الإلكتروني، الخريطة، وتطبيقك الخاص بشعارك جاهزة فوراً.'}];
   const curS=C.seasonMode||'normal',pfSec=UI.pfSec||'food',pfCustom=(C.planFeat&&C.planFeat[pfSec])||{};
-  const pfVal=pk=>(Array.isArray(pfCustom[pk])&&pfCustom[pk].length?pfCustom[pk]:((PLANF[pfSec]||{})[pk]||[])).join('\n');
+  const pfVal=pk=>(Array.isArray(pfCustom[pk])&&pfCustom[pk].length?pfCustom[pk]:((PLANF[pfSec]||{})[pk]||(PLANS.find(x=>x.k===pk)||{}).f||[])).join('\n');
   const px=C.pixels||{},seo=C.seo||{},lg=C.legal||{},ts=Array.isArray(C.testimonials)?C.testimonials:[],snaps=Array.isArray(C._snaps)?C._snaps:[];
   const shSec=UI.shSec||'restaurant',shBase=HOME_SECS[shSec]||HOME_SECS.restaurant,shOv=(C.secHome&&C.secHome[shSec])||{};
   const psecList=[['food','مطاعم وكافيهات'],['clinic','عيادات'],['salon','صالونات وتجميل'],['hotel','فنادق وشقق'],['store','متاجر'],['cars','معارض سيارات'],['furn','أثاث ومطابخ'],['realty','عقار']];

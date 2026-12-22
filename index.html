@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221o">
+<meta name="wf-build" content="20261221p">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -2425,25 +2425,50 @@ function payPendKey(st){return 'wf-pay-p-'+((st&&st.biz&&st.biz.slug)||'x')}
 function paySavePend(st,data){const s=JSON.stringify(data),k=payPendKey(st);try{sessionStorage.setItem(k,s)}catch(_){}try{localStorage.setItem(k,s)}catch(_){}}
 function payLoadPend(st){const k=payPendKey(st);let raw='';try{raw=sessionStorage.getItem(k)||''}catch(_){}if(!raw){try{raw=localStorage.getItem(k)||''}catch(_){}}if(!raw)return null;try{const j=JSON.parse(raw);if(j&&Date.now()-(+j.ts||0)<45*60000)return j}catch(_){}return null}
 function payClearPend(st){const k=payPendKey(st);try{sessionStorage.removeItem(k)}catch(_){}try{localStorage.removeItem(k)}catch(_){}}
+const payApiBase=()=>(location.hostname==='wafadah.com'||window.__WF_HOST)?'/__wf/pay/':'https://wafadah.com/__wf/pay/';
+let PAY_VAULT_ST=null;
+async function payVaultCheck(force){
+  if(!FB||SRC!=='fb'||!FB.auth.currentUser)return;
+  if(PAY_VAULT_ST&&!force&&PAY_VAULT_ST._uid===UID)return;
+  try{const tok=await FB.auth.currentUser.getIdToken();
+    const r=await fetch(payApiBase()+'key',{headers:{authorization:'Bearer '+tok}});
+    if(r.ok){const j=await r.json();PAY_VAULT_ST={...j,_uid:UID};if(curPage==='dash-apps')rerender()}
+  }catch(_){}
+}
 async function payFinalize(ctx,st,payId,amtMinor,brand){
   payId=String(payId||'').trim().slice(0,64);if(!payId)return;
   try{if(sessionStorage.getItem('wf-pd-'+payId))return;sessionStorage.setItem('wf-pd-'+payId,'1')}catch(_){}
   const pend=payLoadPend(st);if(!pend||!pend.od)return;
+  const od=pend.od,cur=(st.biz.cur||'SAR'),mul=curMul(cur),expAmt=Math.max(100,Math.round((+od.total||0)*mul));
+  sheet(ctx,`<div class="bdy bkdone"><i class="bkck" style="background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)">🛡️</i><h4>جاري التحقق البنكي من ميسّر…</h4><p class="ds">نتأكد من مطابقة العملية والمبلغ مباشرة مع بوابة الدفع.</p></div>`);
+  let vr=null;
+  try{
+    const r=await fetch(payApiBase()+'verify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slug:st.biz.slug||'',paymentId:payId,expectedAmount:expAmt,currency:cur,project:FB_CFG.projectId})});
+    vr=await r.json();
+  }catch(_){vr={ok:false,verified:false,err:'network'}}
+  if(!vr||!vr.ok){
+    try{sessionStorage.removeItem('wf-pd-'+payId)}catch(_){}
+    const errM=vr&&vr.err==='already_used'?'تم استخدام رقم عملية الدفع هذه مسبقاً لطلب آخر.':vr&&vr.err==='amount_mismatch'?'قيمة العملية لا تطابق إجمالي الطلب — لم يُعتمد الطلب.':vr&&vr.err==='not_paid'?'لم يكتمل الدفع لدى بوابة ميسّر'+(vr.message?': '+vr.message:''):'تعذّر التحقق البنكي من عملية الدفع لدى ميسّر.';
+    if(vr&&vr.err!=='already_used'&&pend.snap){CART[ctx]={...pend.snap};updBar(ctx)}
+    if(vr&&vr.err==='already_used')payClearPend(st);
+    cartSheet(ctx);toast(errM);return;
+  }
   payClearPend(st);
-  const od=pend.od,cur=(st.biz.cur||'SAR'),mul=curMul(cur);
-  od.pay='online';od.payRef=payId;od.payGw='moyasar';od.payMethod='online';
-  if(+amtMinor>0)od.payAmt=+(amtMinor/mul).toFixed(2);
-  if(brand)od.payBrand=String(brand).slice(0,24);
-  const txt=(pend.txt||'')+`\n💳 تم الدفع أونلاين (${brand?brand+' · ':''}ميسّر)\nرقم العملية: ${payId}`;
+  const isVer=!!vr.verified;
+  const vBrand=vr.brand||brand||'',vLast4=vr.last4||'';
+  od.payRef=vr.id||payId;od.payGw='moyasar';od.payMethod='online';od.payVer=isVer?'verified':'unverified';
+  if(isVer){od.pay='online';if(+vr.amount>0)od.payAmt=+(vr.amount/mul).toFixed(2);if(vBrand)od.payBrand=String(vBrand).slice(0,24);if(vLast4)od.payLast4=String(vLast4).slice(0,8)}
+  else{od.pay='';if(+amtMinor>0)od.payAmt=+(amtMinor/mul).toFixed(2)}
+  const txt=(pend.txt||'')+(isVer?`\n🛡️ تم الدفع والتحقق البنكي (${vBrand?vBrand+' · ':''}ميسّر)\nرقم العملية: ${od.payRef}`:`\n⏳ دفع أونلاين بانتظار مطابقة ميسّر\nرقم العملية: ${od.payRef}`);
   const sp=saveOrder(ctx,st,od);
   if(ctx==='pub'||ctx==='live')lastSave(st,pend.snap||{},od.total,pend.names||[]);
   CART[ctx]={};if(UIS[ctx]){UIS[ctx].notes=[];UIS[ctx].cpn='';UIS[ctx].cpnIn=''}updBar(ctx);
   try{await sp}catch(_){}
   if(ctx==='pub'||ctx==='live')try{trkStart(ctx,st,od,Promise.resolve(od),pend.snap||{})}catch(_){}
-  sheet(ctx,`<div class="bdy bkdone"><div class="row" style="justify-content:flex-end"><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div><i class="bkck">${IC.ok}</i><h4>تم الدفع وتأكيد طلبك ✅</h4><p class="ds">طلب رقم <b>#${esc(String(od.no||''))}</b> · المبلغ المدفوع <b>${fmt(od.payAmt||od.total)} ${SAR}</b><br><small dir="ltr" style="color:var(--m-mut)">Ref: ${esc(payId)}</small></p>
-  <a class="mn-add" style="justify-content:center" href="${waLink(st,txt)}" target="_blank" rel="noopener">أرسل تأكيد الطلب المدفوع على واتساب</a>
+  sheet(ctx,`<div class="bdy bkdone"><div class="row" style="justify-content:flex-end"><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div><i class="bkck">${IC.ok}</i><h4>${isVer?'تم الدفع والتحقق البنكي بنجاح 🛡️':'تم استلام طلبك (بانتظار مطابقة ميسّر)'}</h4><p class="ds">طلب رقم <b>#${esc(String(od.no||''))}</b> · المبلغ <b>${fmt(od.payAmt||od.total)} ${SAR}</b>${vBrand||vLast4?`<br>${esc(vBrand)}${vLast4?' •••• '+esc(vLast4):''}`:''}<br><small dir="ltr" style="color:var(--m-mut)">Ref: ${esc(od.payRef)}</small></p>
+  <a class="mn-add" style="justify-content:center" href="${waLink(st,txt)}" target="_blank" rel="noopener">أرسل تأكيد الطلب على واتساب</a>
   <button type="button" class="mn-sec2" style="width:100%" data-a="trk">تتبّع حالة طلبك</button></div>`);
-  toast('تم الدفع واستلام طلبك بنجاح ✓');
+  toast(isVer?'تم الدفع والتحقق البنكي بنجاح ✓':'تم تسجيل الطلب بنجاح');
 }
 async function payOpenMoyasar(ctx,st){
   const {t,lines}=cartInfo(ctx),u=UIS[ctx],ot=otList(st)[u.ot]||otList(st)[0],pc=priceCalc(st,ctx,t,u),cfg=payCfgOf(st);
@@ -2497,7 +2522,7 @@ function payReturnCheck(ctx,st){
     const pid=qp.get('id')||'',pst=qp.get('status')||'',pamt=+(qp.get('amount')||0),pmsg=qp.get('message')||'';
     const cu=new URL(location.href);['wf_pay','id','status','amount','message'].forEach(k=>cu.searchParams.delete(k));
     try{history.replaceState(null,'',cu.pathname+cu.search+cu.hash)}catch(_){}
-    if(pst==='paid'&&pid){setTimeout(()=>payFinalize(ctx,st,pid,pamt,''),160);return true}
+    if(pid&&(!pst||pst==='paid')){setTimeout(()=>payFinalize(ctx,st,pid,pamt,''),160);return true}
     const pend=payLoadPend(st);
     if(pend&&pend.snap){CART[ctx]={...pend.snap};updBar(ctx);payClearPend(st);setTimeout(()=>{cartSheet(ctx);toast('لم تكتمل عملية الدفع'+(pmsg?': '+pmsg:'')+' — سلتك محفوظة')},180);return true}
   }catch(_){}
@@ -3846,9 +3871,9 @@ SXA['bk-all']=async()=>{toast('نجهّز النسخة الاحتياطية ال
 
 /* [HEAL-5] health checks · [TECH-8/HEAL-6] error triage */
 let HEALTH={};async function healthRun(){const t=async(k,f)=>{const a=performance.now();try{await f();HEALTH[k]={ok:1,ms:Math.round(performance.now()-a),at:Date.now()}}catch(e){HEALTH[k]={ok:0,err:String(e&&e.message||e).slice(0,80),at:Date.now()}}};
-  await Promise.all([t('home',()=>fetch('/?hc='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status)})),t('db',()=>FB.fs.getDoc(fsd('cfg','main'))),t('store',()=>FB.fs.getDoc(fsd('slugs','shoa'))),t('login',()=>fetch('https://'+FB_CFG.authDomain+'/__/auth/handler',{mode:'no-cors'})),t('dom',()=>fetch('/__wf/ping?hc='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!j.ready)throw new Error('غير مهيّأ')}))]);if(curPage==='dash-admin'&&UI.at==='health')rerender()}
+  await Promise.all([t('home',()=>fetch('/?hc='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status)})),t('db',()=>FB.fs.getDoc(fsd('cfg','main'))),t('store',()=>FB.fs.getDoc(fsd('slugs','shoa'))),t('login',()=>fetch('https://'+FB_CFG.authDomain+'/__/auth/handler',{mode:'no-cors'})),t('dom',()=>fetch('/__wf/ping?hc='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!j.ready)throw new Error('غير مهيّأ')})),t('vault',()=>fetch('/__wf/ping?hc='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.ok||!j.payVault)throw new Error('غير مهيّأ')}))]);if(curPage==='dash-admin'&&UI.at==='health')rerender()}
 setInterval(()=>{try{if(isAdmin()&&curPage==='dash-admin')healthRun()}catch(e){}},5*60000);
-function healthHTML(){const N0={home:'الصفحة الرئيسية',db:'قاعدة البيانات',store:'واجهات التجار',login:'تسجيل الدخول',dom:'ربط الدومينات'},all=Object.keys(N0).every(k=>HEALTH[k]&&HEALTH[k].ok);
+function healthHTML(){const N0={home:'الصفحة الرئيسية',db:'قاعدة البيانات',store:'واجهات التجار',login:'تسجيل الدخول',dom:'ربط الدومينات',vault:'درع الدفع البنكي'},all=Object.keys(N0).every(k=>HEALTH[k]&&HEALTH[k].ok);
   const E=(ADMX&&ADMX.errs)||[],grp={};E.forEach(x=>{const k=String(x.m).slice(0,80);(grp[k]=grp[k]||{n:0,x,pages:new Set()}).n+=+x.n||1;grp[k].pages.add(x.p)});
   const why=m=>/Failed to fetch|NetworkError|network/i.test(m)?'انقطاع أو ضعف شبكة لدى المستخدم؛ لا يحتاج إصلاحاً إن كان متفرقاً.':/quota|resource-exhausted/i.test(m)?'تجاوز حصة Firebase أو الذكاء الاصطناعي؛ راجع الاستهلاك والسقوف.':/permission|insufficient/i.test(m)?'رفض صلاحية من قواعد قاعدة البيانات؛ راجع القواعد للمسار الظاهر.':/undefined|null|is not a function|Cannot read/i.test(m)?'خطأ برمجي في الواجهة؛ أرسل البطاقة للمطور مع المسار.':/chunk|import|module/i.test(m)?'تعذّر تحميل ملف خارجي؛ غالباً مؤقت من الشبكة أو CDN.':'خطأ غير مصنّف؛ راجع المسار والمتصفح.';
   return `<div class="pnl"><div class="ph"><h2 class="h3">${all?'جميع الأنظمة تعمل بكفاءة 🟢':Object.keys(HEALTH).length?'يوجد خلل في أحد الأنظمة 🔴':'فحص الصحة'}</h2><button class="btn sm gh" data-sx="hc-run">افحص الآن</button></div><div class="kp">${Object.entries(N0).map(([k,n])=>{const h=HEALTH[k];return `<div class="pnl"><span>${n}</span><b>${h?h.ok?'🟢':'🔴':'—'}</b><em>${h?h.ok?h.ms+' ms':esc(h.err||''):'لم يُفحص بعد'}</em></div>`}).join('')}</div><p class="note">يُعاد الفحص تلقائياً كل 5 دقائق ما دامت هذه الصفحة مفتوحة. للمراقبة على مدار الساعة يُنصح بربط خدمة مراقبة خارجية مثل UptimeRobot على wafadah.com.</p></div>
@@ -4640,9 +4665,9 @@ function pOrders(){
   <div class="ost">${(T().mode==='book'?[['all','الكل'],['new','جديد'],['prep','مؤكد'],['ready','وصل العميل'],['done','مكتمل'],['cancel','ملغي']]:[['all','الكل'],['new','جديد'],['prep','قيد التحضير'],['ready','جاهز'],['done','مكتمل'],['cancel','ملغي']]).map(([k,n])=>`<button class="chip" data-d="of" data-v="${k}" aria-pressed="${of===k}">${n} · ${cnt(k)}</button>`).join('')}</div>
   ${upcHTML()}
   ${'Notification' in window&&Notification.permission!=='granted'?`<div class="pnl" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px"><span class="note" style="margin:0">فعّل إشعارات المتصفح ليصلك التنبيه حتى لو كنت في تبويب آخر.</span><button class="btn sm" data-d="notif">فعّل الإشعارات</button></div>`:''}
-  ${list.length?`<div class="ocards">${list.map(o=>{const dl=/توصيل|شحن/.test(o.type||''),s=o.bk||/^حجز/.test(o.type||'')?BOST[o.st]:o.st==='ready'&&dl?['قيد التوصيل','s-ready','تم التوصيل','done']:OST[o.st],sum=o.lines.reduce((a,l)=>a+l.p*l.q,0);return `<article class="oc"><header><b>#${o.no}</b><span class="tagS ${s[1]}">${o.cx&&o.st==='cancel'?'ألغاه العميل':s[0]}</span>${o.pay?`<span class="tagS s-paid">${o.pay==='online'?'💳 مدفوع أونلاين':'مدفوع'}</span>`:(o.payMethod&&o.payMethod!=='cash'?`<span class="tagS s-prep">${esc(payMethodLbl(o.payMethod))}</span>`:'')}${o.ar&&!['done','cancel'].includes(o.st)?`<span class="tagS s-arr">🚗 العميل وصل</span>`:isCar(o)?`<span class="tagS s-car">🚗 سيارة</span>`:''}<button class="ib" data-d="oprint" data-id="${o.id}" aria-label="طباعة إيصال العميل" title="إيصال العميل">${ic('print')}</button>${o.bk?'':`<button class="ib" data-d="kprint" data-id="${o.id}" aria-label="طباعة تذكرة المطبخ" title="تذكرة المطبخ">${ic('menu')}</button>`}</header>
+  ${list.length?`<div class="ocards">${list.map(o=>{const dl=/توصيل|شحن/.test(o.type||''),s=o.bk||/^حجز/.test(o.type||'')?BOST[o.st]:o.st==='ready'&&dl?['قيد التوصيل','s-ready','تم التوصيل','done']:OST[o.st],sum=o.lines.reduce((a,l)=>a+l.p*l.q,0);return `<article class="oc"><header><b>#${o.no}</b><span class="tagS ${s[1]}">${o.cx&&o.st==='cancel'?'ألغاه العميل':s[0]}</span>${o.pay?`<span class="tagS s-paid">${o.pay==='online'?(o.payVer==='verified'?'🛡️ مؤكد من ميسّر':'💳 مدفوع أونلاين'):'مدفوع'}</span>`:(o.payVer==='unverified'&&o.payRef?`<span class="tagS s-prep">⏳ بانتظار مطابقة ميسّر</span>`:o.payMethod&&o.payMethod!=='cash'?`<span class="tagS s-prep">${esc(payMethodLbl(o.payMethod))}</span>`:'')}${o.ar&&!['done','cancel'].includes(o.st)?`<span class="tagS s-arr">🚗 العميل وصل</span>`:isCar(o)?`<span class="tagS s-car">🚗 سيارة</span>`:''}<button class="ib" data-d="oprint" data-id="${o.id}" aria-label="طباعة إيصال العميل" title="إيصال العميل">${ic('print')}</button>${o.bk?'':`<button class="ib" data-d="kprint" data-id="${o.id}" aria-label="طباعة تذكرة المطبخ" title="تذكرة المطبخ">${ic('menu')}</button>`}</header>
     <span class="note">${ago(o)} · ${esc(o.type)}${o.bk?'':' · '+esc(o.who)}</span>
-    ${o.payRef?`<div class="payref"><span>مرجع ميسّر: <code dir="ltr">${esc(String(o.payRef).slice(0,18))}</code></span><a href="https://dashboard.moyasar.com/payments/${encodeURIComponent(o.payRef)}" target="_blank" rel="noopener">تحقق في ميسّر ↗</a></div>`:''}
+    ${o.payRef?`<div class="payref${o.payVer==='verified'?'':' warn'}"><span>${o.payVer==='verified'?'🛡️ تحقق بنكي مطابق':'⏳ بانتظار المطابقة'}${o.payBrand?' · '+esc(o.payBrand):''}${o.payLast4?' •••• '+esc(o.payLast4):''} · <code dir="ltr">${esc(String(o.payRef).slice(0,16))}</code></span><a href="https://dashboard.moyasar.com/payments/${encodeURIComponent(o.payRef)}" target="_blank" rel="noopener">تحقق في ميسّر ↗</a></div>`:''}
     ${o.bk?`<div class="obk">${ic('cal')}<div><b>${esc(bkTxt(o))}</b>${o.who&&o.who.includes(' · ')&&o.who.split(' · ').length>2?`<span>${esc(o.who.split(' · ').slice(2).join(' · '))}</span>`:''}</div><a href="${esc(gcalUrl(`${o.lines[0]?o.lines[0].n:'حجز'} · ${o.nm||''}`,o.bk,`${o.nm||''}${o.ph?' +'+waNum(o.ph):''}`))}" target="_blank" rel="noopener" title="أضف لتقويم قوقل">+ تقويمي</a></div>`:''}
     <ul>${o.lines.map(l=>`<li><span>${esc(l.n)} × ${l.q}</span><span>${fmt(l.p*l.q)} ${SAR}</span></li>`).join('')}</ul>
     <div class="tot" style="display:flex;justify-content:space-between;font-weight:700"><span>الإجمالي</span><span>${fmt(sum)} ${SAR}</span></div>
@@ -6042,6 +6067,10 @@ function paySettingsHTML(){
     <div class="lr"><div><b>تفعيل الدفع بالبطاقة داخل السلة (عبر ميسّر)</b><span>يقبل ميسّر السجل التجاري أو وثيقة العمل الحر، ويدعم مدى وفيزا وماستركارد وApple Pay وSTC Pay.</span></div><label class="sw"><input type="checkbox" id="pc-moy" ${c.moyasar?'checked':''}><span></span></label></div>
     <label class="f">المفتاح العام من ميسّر (Publishable API Key)<small>يبدأ بـ <code>pk_live_</code> للتشغيل الحقيقي أو <code>pk_test_</code> للتجربة فقط (لا تضع المفتاح السري <code>sk_</code> هنا أبداً).</small><input class="in" dir="ltr" id="pc-mpk" value="${esc(c.mpk)}" placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxx" maxlength="120" autocomplete="off"></label>${c.mpk&&!ok?'<small class="err">الصيغة غير صحيحة — يجب أن يبدأ المفتاح بـ pk_live_ أو pk_test_</small>':''}
     <div class="ckb"><label><input type="checkbox" id="pc-card" ${c.card?'checked':''}> مدى / فيزا / ماستركارد</label><label><input type="checkbox" id="pc-ap" ${c.ap?'checked':''}> Apple Pay</label><label><input type="checkbox" id="pc-stc" ${c.stcpay?'checked':''}> STC Pay</label></div>
+    ${(()=>{const vs=PAY_VAULT_ST&&PAY_VAULT_ST._uid===UID?PAY_VAULT_ST:null,on=!!(vs&&vs.hasKey);return `<div class="pvault ${on?'on':''}">
+      <div class="lr"><div><b>🛡️ درع التحقق البنكي التلقائي (حماية 100% ضد التزوير)</b><span>يُشفَّر مفتاحك السري بخوارزمية <b>AES-256-GCM</b> داخل خزنة Cloudflare المعزولة (لا يُحفظ في قاعدة البيانات ولا يعود للمتصفح أبداً). عند كل عملية دفع يتأكد السيرفر نفسه من ميسّر أن المبلغ انخصم فعلاً وبنفس القيمة ويمنع تكرار رقم العملية أو تزوير الرابط بنسبة 100%.</span></div><span class="tag ${on?'on':''}">${on?`مفعّل ومشفّر 🔒 · ${vs.mode==='live'?'حي':'تجريبي'} ••••${esc(vs.last4||'')}`:'يُنصح بتفعيله'}</span></div>
+      ${on?`<div class="acts" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm dn" data-sx="pay-vault-del">إزالة المفتاح من الخزنة</button></div><details class="gs"><summary>تحديث المفتاح السري</summary><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><input class="in" type="password" dir="ltr" id="pc-sk" placeholder="sk_live_..." autocomplete="new-password" style="flex:1;min-width:220px"><button type="button" class="btn sm gd" data-sx="pay-vault-save">🔒 تشفير وحفظ</button></div></details>`:`<div class="row" style="gap:8px;flex-wrap:wrap"><input class="in" type="password" dir="ltr" id="pc-sk" placeholder="المفتاح السري من ميسّر: sk_live_... أو sk_test_..." autocomplete="new-password" style="flex:1;min-width:220px"><button type="button" class="btn sm gd" data-sx="pay-vault-save">🔒 حفظ وتشفير في الخزنة</button></div>`}
+    </div>`})()}
     <details class="gs"><summary>كيف أحصل على مفتاح ميسّر في دقيقتين؟</summary><ol><li>سجّل حساب تاجر مجاناً في <a href="https://moyasar.com/" target="_blank" rel="noopener" style="color:var(--pl);font-weight:700">moyasar.com</a> بسجلك التجاري أو وثيقة العمل الحر.</li><li>من لوحة ميسّر افتح <b>Settings ← API Keys</b> وانسخ <b>Publishable Key</b> (<code>pk_live_...</code>).</li><li>الصقه في الخانة أعلاه، فعّل خيار «الدفع بالبطاقة»، واضغط <b>حفظ إعدادات الدفع</b> — ويظهر الدفع فوراً لعملائك في السلة!</li></ol></details>
     <details class="gs"><summary>تفعيل Apple Pay على دومينك الخاص (اختياري)</summary><label class="f" style="margin-top:8px">محتوى ملف التحقق من ميسّر (<code>apple-developer-merchantid-domain-association</code>)<small>انسخ محتوى الملف من إعدادات Apple Pay في ميسّر والصقه هنا، وسيخدمه دومينك تلقائياً.</small><textarea class="in" dir="ltr" id="pc-apf" rows="2" placeholder="7B2276657273696F6E223A...">${esc(c.apFile)}</textarea></label></details>
     <hr>
@@ -6055,11 +6084,37 @@ function paySettingsHTML(){
 document.addEventListener('change',e=>{if(e.target.id==='pc-bank'){const g=$('#pc-bank-g');if(g)g.style.display=e.target.checked?'':'none'}if(e.target.id==='pc-link'){const g=$('#pc-link-g');if(g)g.style.display=e.target.checked?'':'none'}});
 SXA['pay-cfg-save']=()=>{
   const mpk=($('#pc-mpk').value||'').trim(),moy=$('#pc-moy').checked;
-  if(/^sk_/.test(mpk)){toast('تنبيه أمني: لا تضع المفتاح السري (sk_) — ضع المفتاح العام (pk_live_ أو pk_test_) فقط!');return}
+  if(/^sk_/.test(mpk)){toast('تنبيه أمني: لا تضع المفتاح السري (sk_) هنا — ضعه في خانة «درع التحقق البنكي» المشفّرة أدناه!');return}
   if(moy&&!mpkOk(mpk)){toast('أدخل المفتاح العام لميسّر بصيغة صحيحة (pk_live_... أو pk_test_...)');return}
   const cod=$('#pc-cod').checked,pos=$('#pc-pos').checked,bank=$('#pc-bank').checked,link=$('#pc-link').checked;
   S.biz.payCfg={cod:cod||(!moy&&!pos&&!bank&&!link),pos,bank,bankName:($('#pc-bn').value||'').trim().slice(0,50),bankOwner:($('#pc-bo').value||'').trim().slice(0,60),iban:($('#pc-ib').value||'').trim().slice(0,40),link,payUrl:safeUrl($('#pc-lu').value||''),linkLbl:($('#pc-ll').value||'').trim().slice(0,40)||'رابط الدفع السريع',moyasar:moy,mpk:mpk.slice(0,120),card:$('#pc-card').checked,ap:$('#pc-ap').checked,stcpay:$('#pc-stc').checked,apFile:($('#pc-apf').value||'').trim().slice(0,14000)};
   save();rerender();toast('تم حفظ إعدادات الدفع وتظهر الآن في سلة عملائك ✓');
+};
+SXA['pay-vault-save']=async a=>{
+  if(!FB||SRC!=='fb'||!FB.auth.currentUser){toast('هذه الميزة تتطلب تسجيل الدخول على المنصة');return}
+  const inp=$('#pc-sk'),sk=(inp&&inp.value||'').trim();
+  if(!/^sk_(live|test)_[A-Za-z0-9_-]{16,120}$/.test(sk)){toast('أدخل المفتاح السري لميسّر بصيغة صحيحة (sk_live_... أو sk_test_...)');return}
+  const old=a.textContent;a.disabled=true;a.textContent='جاري التحقق والتشفير…';
+  try{
+    const tok=await FB.auth.currentUser.getIdToken();
+    const r=await fetch(payApiBase()+'key',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify({sk})});
+    const j=await r.json();
+    if(!r.ok||!j.ok){toast((j&&j.msg)||'تعذّر التحقق من المفتاح لدى ميسّر');return}
+    if(inp)inp.value='';
+    PAY_VAULT_ST={...j,_uid:UID};rerender();toast('🛡️ تم التحقق وتشفير المفتاح في خزنة Cloudflare بنجاح ✓');
+  }catch(_){toast('تعذّر الاتصال بخزنة التحقق، جرّب مرة ثانية')}
+  finally{a.disabled=false;a.textContent=old}
+};
+SXA['pay-vault-del']=async a=>{
+  if(!FB||SRC!=='fb'||!FB.auth.currentUser)return;
+  if(!confirm('هل تريد إزالة المفتاح السري من خزنة التحقق المشفّرة؟'))return;
+  a.disabled=true;
+  try{
+    const tok=await FB.auth.currentUser.getIdToken();
+    const r=await fetch(payApiBase()+'key',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify({action:'delete'})});
+    if(r.ok){PAY_VAULT_ST={ok:true,hasKey:false,_uid:UID};rerender();toast('تمت إزالة المفتاح من الخزنة')}
+  }catch(_){toast('تعذّرت الإزالة')}
+  finally{a.disabled=false}
 };
 function pApps(){
   if(!isPro(myPlan()))return topbar('التكاملات')+proLock('ربط أنظمتك والدفع الإلكتروني وأدوات التسويق');
@@ -6171,7 +6226,7 @@ function dashRender(page){
   if(!SUB&&SRC!=='fb')ensureSub();
   if(page==='dash-admin'&&!ADM&&(isAdmin()||isTeamUser()))admLoad();
   if(page==='dash-admin'&&!ADMX&&isAdmin())admxLoad();
-  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+(page==='dash-admin'?'':planBanner()+bcHTML()+callsHTML()))+(()=>{try{return PAGES[page]()}catch(e){errReport(e&&e.message,e&&e.stack);return topbar('')+'<div class="pnl empty"><b>تعذّر عرض هذا القسم مؤقتاً</b><span>حدّث الصفحة أو جرّب بعد لحظات، وأُبلغ فريقنا تلقائياً.</span><button class="btn" onclick="location.reload()">حدّث الصفحة</button></div>'}})()+coachBtn();dashEnter(page);try{denSetup()}catch(_){}try{cfgLoad();cgMonthCheck();callsListen();if(!S._san){sanitizeStore(S);S._san=1}wakeSync(page);partnerAttach();if(window.__wfTeam===undefined){window.__wfTeam=null;teamCheck()}if(!isSolo()||(ACT()||{}).role==='manager'){a86Sync();tmpRevert(S,true);hideRevert();refEnsure();if(T().mode==='cart')topWSync();const pn=(S.ops||[]).map(o=>o&&o.name).filter(Boolean).slice(0,20);if(LIM('praise')&&JSON.stringify(pn)!==JSON.stringify(S.biz.pnames||[])){S.biz.pnames=pn;save()}}if(page==='dash-ai')loadQR().then(()=>setTimeout(storyPrev,40));if(['dash-ai','dash-content','dash-reviews'].includes(page))setTimeout(aiWarm,900)}catch(_){}if(page==='dash-domain')dmPoll();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
+  if(page!==curPage)UI.acm=false;curPage=page;setCur(S);sidebar(page);if(DEV===null&&S&&!STAFF){devLoad();if(DEV&&DEV.on&&!DEV.op)setTimeout(devLock,0)}document.body.classList.toggle('solo',isSolo());$('#mainD').innerHTML=impBar()+(isSolo()?'':demoBar()+(page==='dash-admin'?'':planBanner()+bcHTML()+callsHTML()))+(()=>{try{return PAGES[page]()}catch(e){errReport(e&&e.message,e&&e.stack);return topbar('')+'<div class="pnl empty"><b>تعذّر عرض هذا القسم مؤقتاً</b><span>حدّث الصفحة أو جرّب بعد لحظات، وأُبلغ فريقنا تلقائياً.</span><button class="btn" onclick="location.reload()">حدّث الصفحة</button></div>'}})()+coachBtn();dashEnter(page);try{denSetup()}catch(_){}try{cfgLoad();cgMonthCheck();callsListen();if(!S._san){sanitizeStore(S);S._san=1}wakeSync(page);partnerAttach();if(window.__wfTeam===undefined){window.__wfTeam=null;teamCheck()}if(!isSolo()||(ACT()||{}).role==='manager'){a86Sync();tmpRevert(S,true);hideRevert();refEnsure();if(T().mode==='cart')topWSync();const pn=(S.ops||[]).map(o=>o&&o.name).filter(Boolean).slice(0,20);if(LIM('praise')&&JSON.stringify(pn)!==JSON.stringify(S.biz.pnames||[])){S.biz.pnames=pn;save()}}if(page==='dash-ai')loadQR().then(()=>setTimeout(storyPrev,40));if(['dash-ai','dash-content','dash-reviews'].includes(page))setTimeout(aiWarm,900)}catch(_){}if(page==='dash-domain')dmPoll();if(page==='dash-apps')payVaultCheck();$('#db').classList.remove('open');document.body.classList.remove('pvopen');
   const pv=$('#pvPhone');if(pv){mountMenu(pv,S,'live');loyFocus()}
   if($('[data-tq]')||$('#qrBox')||$('#qsPv'))loadQR().then(()=>{drawQRs();if($('#qsPv'))qrStudioPrev(UI.qs||'stand')});
 
@@ -7558,8 +7613,11 @@ body.indash #modal .box{border-top:3px solid #c9a66b;box-shadow:0 36px 90px -20p
 .pm-sum b{font-size:18px;color:var(--acct,var(--acc))}
 .mysr-wrap{background:#fff;border-radius:16px;padding:14px;border:1px solid #e5e7eb;color:#111;direction:ltr}
 .payref{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:#e8f6ee;color:#0f5132;font-size:12px}
-.payref a{color:#0f5132;font-weight:700;text-decoration:underline}
+.payref.warn{background:#fff4d6;color:#8a5a00}
+.payref a{color:inherit;font-weight:700;text-decoration:underline}
 .paycfg-card{border-color:color-mix(in srgb,#c9a66b 55%,var(--line))!important}
+.pvault{display:grid;gap:10px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--pl) 5%,var(--bg));border:1px solid color-mix(in srgb,#c9a66b 45%,var(--line))}
+.pvault.on{background:#ecf8f1;border-color:#8fd3ac}
 @media(prefers-reduced-motion:reduce){#v-home .hero::before{transform:none}}
 
 /* [RH-1] live instant preview */

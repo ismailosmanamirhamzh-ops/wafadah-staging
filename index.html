@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221w">
+<meta name="wf-build" content="20261221x">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -15,7 +15,7 @@
 <link rel="alternate" type="text/plain" href="https://wafadah.com/llms-full.txt" title="Wafadah Full Documentation for AI">
 <meta name="theme-color" content="#0f3d30">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192-maskable.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -6121,7 +6121,7 @@ function pwaIcon(st,size){return new Promise(res=>{const c=document.createElemen
   const fin=()=>{try{res(c.toDataURL('image/png'))}catch(e){res('')}};if(!src){x.fillStyle='#fff';x.font=`700 ${Math.round(size*.5)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(st.biz.name||'و').trim().charAt(0),size/2,size/2+size*.03);fin();return}
   const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{const p=size*.12,w=size-2*p,r=Math.min(w/im.width,w/im.height),iw=im.width*r,ih=im.height*r;x.fillStyle='#fff';x.fillRect(0,0,size,size);x.drawImage(im,(size-iw)/2,(size-ih)/2,iw,ih);fin()};im.onerror=()=>{x.fillStyle='#fff';x.font=`700 ${Math.round(size*.5)}px system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(String(st.biz.name||'و').charAt(0),size/2,size/2);fin()};im.src=src})}
 async function pwaSetup(o){try{if(!/^https?:$/.test(location.protocol))return;const org=location.origin,i192=o.st?await pwaIcon(o.st,192):'',i512=o.st?await pwaIcon(o.st,512):'';
-  const defIcons=[{src:org+'/img/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:org+'/img/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}];
+  const defIcons=[{src:org+'/img/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:org+'/img/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:org+'/img/icon-192-maskable.png',sizes:'192x192',type:'image/png',purpose:'maskable'},{src:org+'/img/icon-512-maskable.png',sizes:'512x512',type:'image/png',purpose:'maskable'}];
   const icons=o.st&&i192&&i512?[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]:defIcons;
   const m={id:o.id||'/',name:o.name,short_name:String(o.short||o.name).slice(0,14),start_url:o.start||(org+'/?source=pwa'),scope:o.scope||(org+'/'),display:'standalone',orientation:'portrait',background_color:o.bg||'#0f3d30',theme_color:o.color||'#0f3d30',lang:'ar',dir:'rtl',icons};
   let l=document.querySelector('link[rel=manifest]');const hasServerMan=l&&/__wf\/manifest\//.test(l.getAttribute('href')||'');
@@ -6136,7 +6136,7 @@ function pwaGuideHTML(name){const nm=esc(name||'وِفادة');
   return `<ol class="pwas"><li>في متصفح Chrome أو Edge، اضغط أيقونة <b>التثبيت ⊕</b> يمين شريط العنوان بالأعلى</li><li>أو افتح قائمة المتصفح <b>⋮</b> ← <b>حفظ ومشاركة</b> ← <b>تثبيت «${nm}»</b></li><li>يفتح معك <b>${nm}</b> كتطبيق مستقل وسريع على جهازك</li></ol>`}
 async function pwaHomeInstall(){if(isStandalone()){toast('التطبيق مثبّت ومفتوح بالفعل ✓');return}
   if(PWA_EVT){PWA_EVT.prompt();try{const r=await PWA_EVT.userChoice;if(r&&r.outcome==='accepted'){toast('تم تثبيت تطبيق وِفادة 🎉');$$('[data-home-pwa],[data-pwa]').forEach(x=>x.hidden=true)}}catch(e){}PWA_EVT=null;return}
-  modal(`<div class="pwam"><div class="pwam-ic"><img src="/img/icon-192.png" alt="وِفادة" width="56" height="56"><div><h2 class="h3" style="margin:0">تثبيت تطبيق وِفادة</h2><span class="note" style="margin:0">وصول سريع بلمسة واحدة من شاشتك</span></div></div>${pwaGuideHTML('وِفادة')}<div class="acts"><button class="btn" data-close>فهمت، تمام</button></div></div>`)}
+  modal(`<div class="pwam"><div class="pwam-ic"><img src="/img/icon-192-maskable.png" alt="وِفادة" width="56" height="56"><div><h2 class="h3" style="margin:0">تثبيت تطبيق وِفادة</h2><span class="note" style="margin:0">وصول سريع بلمسة واحدة من شاشتك</span></div></div>${pwaGuideHTML('وِفادة')}<div class="acts"><button class="btn" data-close>فهمت، تمام</button></div></div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-home-pwa]');if(!b)return;e.preventDefault();const mm=$('#mmenu');if(mm&&!mm.hidden){mm.hidden=true;const bg=$('#burger');if(bg)bg.setAttribute('aria-expanded','false')}pwaHomeInstall()});
 function pwaCard(st,ctx){if(ctx!=='pub'||isStandalone()||!isPro(planOf(PUB,PUBSUB))||st.biz.appOff)return '';let off=0;try{off=+localStorage.getItem('wf-pwa-x-'+st.biz.slug)||0}catch(e){}if(Date.now()-off<14*864e5)return '';
   const ios=isIOS(),show=ios||isAndroid()||!!PWA_EVT;return `<div class="mn-app" data-pwa ${show?'':'hidden'}><div class="ai">${imgSrc(st.biz.logo)?`<img src="${esc(imgSrc(st.biz.logo))}" alt="">`:`<i>${esc(String(st.biz.name).charAt(0))}</i>`}</div><div><b>حمّل تطبيق ${esc(st.biz.name)}</b><span>${ios?'اطلب أسرع من شاشتك الرئيسية':'اطلب بضغطة وتابع طلبك من جوالك'}</span></div><button data-a="pwa">${PWA_EVT?'تثبيت':'كيف؟'}</button><button class="x" data-a="pwax" aria-label="إخفاء">×</button></div>`}

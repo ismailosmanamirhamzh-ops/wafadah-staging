@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261221n">
+<meta name="wf-build" content="20261221o">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
@@ -2390,6 +2390,120 @@ const GS_CODE=`function doPost(e) {
   return ContentService.createTextOutput('ok');
 }`;
 
+/* [PAY-1] Merchant Online Card Payments (Moyasar: Mada/Visa/Mastercard/Apple Pay/STC Pay) + Checkout Payment Methods */
+const mpkOk=k=>/^pk_(live|test)_[A-Za-z0-9_-]{16,120}$/.test(String(k||'').trim());
+function payCfgOf(st){
+  const p=(st&&st.biz&&st.biz.payCfg)||{};
+  return{cod:p.cod!==false,pos:!!p.pos,bank:!!p.bank,bankName:String(p.bankName||'').slice(0,50),bankOwner:String(p.bankOwner||'').slice(0,60),iban:String(p.iban||'').slice(0,40),link:!!p.link,payUrl:safeUrl(p.payUrl||''),linkLbl:String(p.linkLbl||'رابط الدفع السريع').slice(0,40),moyasar:!!p.moyasar,mpk:String(p.mpk||'').trim().slice(0,120),card:p.card!==false,ap:!!p.ap,stcpay:!!p.stcpay,apFile:String(p.apFile||'').trim().slice(0,14000)};
+}
+function payOnlineOn(st,ctx){const c=payCfgOf(st);if(!c.moyasar||!mpkOk(c.mpk))return false;if(typeof flagOff==='function'&&flagOff('pay'))return false;const pl=ctx?(PLANCTX[ctx]||'pro'):(typeof myPlan==='function'?myPlan():'pro');return isPro(pl)}
+function payMethodsFor(st,ctx){
+  const c=payCfgOf(st),en=CURLANG==='en',L=[];
+  if(payOnlineOn(st,ctx))L.push(['online',en?'💳 Card / Mada / Apple Pay':'💳 بطاقة (مدى / فيزا / Apple Pay)']);
+  if(c.cod)L.push(['cash',en?'💵 Cash on delivery':'💵 كاش عند الاستلام']);
+  if(c.pos)L.push(['pos',en?'💳 Card machine on delivery':'💳 شبكة مدى عند الاستلام']);
+  if(c.bank&&c.iban)L.push(['bank',en?'🏦 Bank transfer':'🏦 تحويل بنكي']);
+  if(c.link&&c.payUrl)L.push(['link','🔗 '+(c.linkLbl||(en?'Pay link':'رابط الدفع'))]);
+  if(!L.length)L.push(['cash',en?'💵 Cash on delivery':'💵 كاش عند الاستلام']);
+  return L;
+}
+const payMethodLbl=k=>({online:'دفع إلكتروني (مدى / بطاقة)',cash:'كاش عند الاستلام',pos:'شبكة مدى عند الاستلام',bank:'تحويل بنكي',link:'رابط دفع إلكتروني'})[k]||'';
+const curMul=cur=>['KWD','BHD','OMR'].includes(cur)?1000:100;
+const curCountry=cur=>({SAR:'SA',AED:'AE',KWD:'KW',QAR:'QA',BHD:'BH',OMR:'OM'})[cur]||'SA';
+let MYSRP=null;
+function moyasarLoad(){
+  if(window.Moyasar&&typeof window.Moyasar.init==='function')return Promise.resolve(true);
+  if(MYSRP)return MYSRP;
+  MYSRP=new Promise(res=>{
+    if(!document.getElementById('wf-mysr-css')){const l=document.createElement('link');l.id='wf-mysr-css';l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.3/dist/moyasar.css';document.head.appendChild(l)}
+    const loadJs=(src,fb)=>{const sc=document.createElement('script');sc.src=src;sc.async=true;sc.onload=()=>res(!!(window.Moyasar&&window.Moyasar.init));sc.onerror=()=>{if(fb)loadJs(fb,'');else{MYSRP=null;res(false)}};document.head.appendChild(sc)};
+    loadJs('https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.3.3/dist/moyasar.umd.min.js','https://cdn.moyasar.com/mpf/1.14.0/moyasar.js');
+  });
+  return MYSRP;
+}
+function payPendKey(st){return 'wf-pay-p-'+((st&&st.biz&&st.biz.slug)||'x')}
+function paySavePend(st,data){const s=JSON.stringify(data),k=payPendKey(st);try{sessionStorage.setItem(k,s)}catch(_){}try{localStorage.setItem(k,s)}catch(_){}}
+function payLoadPend(st){const k=payPendKey(st);let raw='';try{raw=sessionStorage.getItem(k)||''}catch(_){}if(!raw){try{raw=localStorage.getItem(k)||''}catch(_){}}if(!raw)return null;try{const j=JSON.parse(raw);if(j&&Date.now()-(+j.ts||0)<45*60000)return j}catch(_){}return null}
+function payClearPend(st){const k=payPendKey(st);try{sessionStorage.removeItem(k)}catch(_){}try{localStorage.removeItem(k)}catch(_){}}
+async function payFinalize(ctx,st,payId,amtMinor,brand){
+  payId=String(payId||'').trim().slice(0,64);if(!payId)return;
+  try{if(sessionStorage.getItem('wf-pd-'+payId))return;sessionStorage.setItem('wf-pd-'+payId,'1')}catch(_){}
+  const pend=payLoadPend(st);if(!pend||!pend.od)return;
+  payClearPend(st);
+  const od=pend.od,cur=(st.biz.cur||'SAR'),mul=curMul(cur);
+  od.pay='online';od.payRef=payId;od.payGw='moyasar';od.payMethod='online';
+  if(+amtMinor>0)od.payAmt=+(amtMinor/mul).toFixed(2);
+  if(brand)od.payBrand=String(brand).slice(0,24);
+  const txt=(pend.txt||'')+`\n💳 تم الدفع أونلاين (${brand?brand+' · ':''}ميسّر)\nرقم العملية: ${payId}`;
+  const sp=saveOrder(ctx,st,od);
+  if(ctx==='pub'||ctx==='live')lastSave(st,pend.snap||{},od.total,pend.names||[]);
+  CART[ctx]={};if(UIS[ctx]){UIS[ctx].notes=[];UIS[ctx].cpn='';UIS[ctx].cpnIn=''}updBar(ctx);
+  try{await sp}catch(_){}
+  if(ctx==='pub'||ctx==='live')try{trkStart(ctx,st,od,Promise.resolve(od),pend.snap||{})}catch(_){}
+  sheet(ctx,`<div class="bdy bkdone"><div class="row" style="justify-content:flex-end"><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div><i class="bkck">${IC.ok}</i><h4>تم الدفع وتأكيد طلبك ✅</h4><p class="ds">طلب رقم <b>#${esc(String(od.no||''))}</b> · المبلغ المدفوع <b>${fmt(od.payAmt||od.total)} ${SAR}</b><br><small dir="ltr" style="color:var(--m-mut)">Ref: ${esc(payId)}</small></p>
+  <a class="mn-add" style="justify-content:center" href="${waLink(st,txt)}" target="_blank" rel="noopener">أرسل تأكيد الطلب المدفوع على واتساب</a>
+  <button type="button" class="mn-sec2" style="width:100%" data-a="trk">تتبّع حالة طلبك</button></div>`);
+  toast('تم الدفع واستلام طلبك بنجاح ✓');
+}
+async function payOpenMoyasar(ctx,st){
+  const {t,lines}=cartInfo(ctx),u=UIS[ctx],ot=otList(st)[u.ot]||otList(st)[0],pc=priceCalc(st,ctx,t,u),cfg=payCfgOf(st);
+  if(!lines.length)return;
+  if(pc.short){toast(`الحد الأدنى لطلب التوصيل ${fmt(pc.min)} ${SAR}`);return}
+  if(pc.needZone){toast('اختر منطقة التوصيل');return}
+  if(ot===CAR&&String(u.where||'').trim().length<3){toast('أدخل نوع السيارة ولونها لنتعرّف عليك');return}
+  if(!(pc.total>0)){toast('لا يمكن الدفع الإلكتروني لطلب بقيمة 0');return}
+  const nm=String(u.nm||custMem().nm||'').trim().slice(0,40),ph=normPh(u.ph||custMem().ph||'').slice(0,15);
+  if(ph&&!/^9665\d{8}$/.test(ph)&&ph.length<9){toast('أدخل رقم جوال صحيحاً أو اتركه فارغاً');return}
+  try{if(nm||ph)localStorage.setItem('wf-cust',JSON.stringify({nm,ph}))}catch(_){}
+  const txt=`طلب جديد من واجهة ${st.biz.name}${nm?`\nالاسم: ${nm}`:''}\n${lines.map(l=>`• ${l.it.name}${l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''} × ${l.q} = ${fmt(l.unit*l.q)} ${SAR}`).join('\n')}\nنوع الطلب: ${ot}${pc.zn?` · ${pc.zn.n}`:''}${u.where?` (${u.where})`:''}${u.when?`\nالوقت المطلوب: ${u.when}`:''}${u.notes&&u.notes.length?`\nملاحظات: ${u.notes.join('، ')}`:''}${pc.disc?`\nالمجموع: ${fmt(t)} ${SAR}\nخصم (${pc.cp.c}): −${fmt(pc.disc)} ${SAR}`:''}${pc.fee?`\nرسوم التوصيل: ${fmt(pc.fee)} ${SAR}`:''}\nالإجمالي: ${fmt(pc.total)} ${SAR}`;
+  const brc=curBr(st),od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:String(brc?`${ot} · ${brc.name}`:ot).slice(0,30),who:String([pc.zn&&pc.zn.n,u.where||nm||'زبون',u.when].filter(Boolean).join(' · ')).slice(0,80),nm,ph,total:pc.total,payMethod:'online',lines:lines.map(l=>({n:l.it.name+(l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''),q:l.q,p:l.unit})).concat(pc.disc?[{n:`خصم ${pc.cp.c}`,q:1,p:-pc.disc}]:[],pc.fee?[{n:'رسوم التوصيل',q:1,p:pc.fee}]:[])};
+  try{const rf=sessionStorage.getItem('wf-ref');if(rf&&refOn(st,ctx))od.who=('إحالة '+rf+' · '+od.who).slice(0,80)}catch(_){}
+  paySavePend(st,{ctx,od,txt,snap:{...CART[ctx]},names:lines.map(l=>l.it.name+(l.q>1?' ×'+l.q:'')),ts:Date.now()});
+  const isTest=/^pk_test_/.test(cfg.mpk);
+  sheet(ctx,`<div class="bdy"><div class="row" style="justify-content:space-between"><h4>💳 الدفع الآمن بالبطاقة</h4><button class="x" style="position:static" data-a="cart" aria-label="رجوع للسلة">×</button></div>
+  <div class="pm-sum"><span>${esc(st.biz.name)}</span><b>${fmt(pc.total)} ${SAR}</b></div>
+  ${isTest?'<p class="note" style="margin:0;color:#8a5a00;background:#fff4d6;padding:8px 10px;border-radius:10px">🟡 وضع الاختبار (مفتاح تجريبي) — لن يُخصم مبلغ حقيقي.</p>':''}
+  <div id="wfMysr" class="mysr-wrap"><p class="note" style="text-align:center">جاري تجهيز بوابة الدفع الآمنة (ميسّر)…</p></div>
+  <button type="button" class="mn-sec2" style="width:100%" data-a="cart">← رجوع للسلة وتغيير طريقة الدفع</button>
+  <p class="note" style="margin:0;text-align:center;font-size:11.5px">🔒 اتصال مشفّر بالكامل عبر بوابة ميسّر السعودية — لا تُحفظ بيانات بطاقتك لدينا.</p></div>`);
+  const ok=await moyasarLoad();
+  const box=$('#wfMysr',mnEl(ctx));if(!box)return;
+  if(!ok){box.innerHTML='<p class="note" style="color:var(--bad);text-align:center">تعذّر تحميل بوابة الدفع. تأكد من الاتصال بالإنترنت وجرّب مرة ثانية.</p>';return}
+  box.innerHTML='';
+  const cur=(st.biz.cur||'SAR'),mul=curMul(cur),methods=[];
+  if(cfg.card)methods.push('creditcard');
+  const apOk=cfg.ap&&typeof window.ApplePaySession==='function'&&window.ApplePaySession.canMakePayments&&window.ApplePaySession.canMakePayments();
+  if(apOk)methods.push('applepay');
+  if(cfg.stcpay)methods.push('stcpay');
+  if(!methods.length)methods.push('creditcard');
+  const cb=new URL(location.href);cb.hash='';cb.searchParams.set('wf_pay','1');
+  try{
+    window.Moyasar.init({
+      element:box,
+      amount:Math.max(100,Math.round(pc.total*mul)),
+      currency:cur,
+      description:`${st.biz.name} - Order #${od.no}`.slice(0,200),
+      publishable_api_key:cfg.mpk,
+      callback_url:cb.toString(),
+      methods,
+      ...(apOk?{apple_pay:{country:curCountry(cur),label:String(st.biz.name||'Store').slice(0,40),validate_merchant_url:'https://api.moyasar.com/v1/applepay/initiate'}}:{}),
+      on_completed:async payment=>{if(payment&&payment.status==='paid'){await payFinalize(ctx,st,payment.id,payment.amount,payment.source&&payment.source.company)}}
+    });
+  }catch(er){box.innerHTML='<p class="note" style="color:var(--bad);text-align:center">تأكد من صحة مفتاح ميسّر في إعدادات المتجر.</p>'}
+}
+function payReturnCheck(ctx,st){
+  try{
+    const qp=new URLSearchParams(location.search);if(qp.get('wf_pay')!=='1')return false;
+    const pid=qp.get('id')||'',pst=qp.get('status')||'',pamt=+(qp.get('amount')||0),pmsg=qp.get('message')||'';
+    const cu=new URL(location.href);['wf_pay','id','status','amount','message'].forEach(k=>cu.searchParams.delete(k));
+    try{history.replaceState(null,'',cu.pathname+cu.search+cu.hash)}catch(_){}
+    if(pst==='paid'&&pid){setTimeout(()=>payFinalize(ctx,st,pid,pamt,''),160);return true}
+    const pend=payLoadPend(st);
+    if(pend&&pend.snap){CART[ctx]={...pend.snap};updBar(ctx);payClearPend(st);setTimeout(()=>{cartSheet(ctx);toast('لم تكتمل عملية الدفع'+(pmsg?': '+pmsg:'')+' — سلتك محفوظة')},180);return true}
+  }catch(_){}
+  return false;
+}
+
 function whenOpts(cur){const o=[['','أسرع وقت ممكن']];const n=new Date();n.setMinutes(Math.ceil((n.getMinutes()+60)/30)*30,0,0);for(let k=0;k<30;k++){const d=new Date(n.getTime()+k*18e5);const today=d.toDateString()===new Date().toDateString();const lbl=(today?'اليوم ':'بكرة ')+d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'});if(!today&&d.getDate()!==new Date(Date.now()+864e5).getDate())break;o.push([lbl,lbl])}return o.map(([v,l])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('')}
 function cartSheet(ctx){
   setCur(CTX[ctx]);const st=CTX[ctx],T=TYPES[st.biz.type],{t,lines}=cartInfo(ctx),u=UIS[ctx];CURLANG=curL(st,ctx);
@@ -2412,7 +2526,10 @@ function cartSheet(ctx){
   ${(()=>{const L=loyOf(st);if(!L.on||!isPro(PLANCTX[ctx]||'pro')||!pc.total)return '';const e=L.k==='points'?`${fmt(Math.floor(pc.total*L.ppr))} نقطة`:L.k==='cashback'?`${fmt(+(pc.total*L.cb/100).toFixed(2))} ${SAR} رصيد استرداد نقدي`:'ختماً جديداً في بطاقتك';return `<p class="lyearn">★ ${CURLANG==='en'?'You will earn':'ستحصل من هذا الطلب على'} ${e}</p>`})()}
   ${pc.short?`<p class="minw">الحد الأدنى لطلب التوصيل ${fmt(pc.min)} ${SAR}، أضف ${fmt(pc.short)} ${SAR}</p>`:''}
   ${pc.total>0?`<button type="button" class="mn-sec2" data-sx="split-open" style="width:100%">⚖️ ${CURLANG==='en'?'Split the bill':'قسّم الفاتورة بينكم'}</button>`:''}
-  <a class="mn-add${pc.short?' off':''}" data-a="send" href="#" target="_blank" rel="noopener" ${pc.short?'aria-disabled="true"':''}><span>أرسل الطلب عبر واتساب</span><span>${fmt(pc.total)} ${SAR}</span></a>
+  ${(()=>{const pms=payMethodsFor(st,ctx),cfg=payCfgOf(st),showPm=pms.length>1||(pms.length===1&&pms[0][0]!=='cash');if(!showPm){u.pm='cash';return ''}if(!pms.some(x=>x[0]===u.pm))u.pm=pms[0][0];
+    const ex=u.pm==='bank'?`<div class="pm-box"><b>${esc(cfg.bankName||'التحويل البنكي')}</b>${cfg.bankOwner?`<span>المستفيد: ${esc(cfg.bankOwner)}</span>`:''}<div class="pm-ib"><code dir="ltr">${esc(cfg.iban)}</code><button type="button" data-copytxt="${esc(cfg.iban.replace(/\s+/g,''))}">نسخ</button></div><small>حوّل المبلغ ثم أرسل الطلب مع صورة الإيصال على واتساب.</small></div>`:u.pm==='link'?`<div class="pm-box"><a class="pm-lk" href="${esc(cfg.payUrl)}" target="_blank" rel="noopener">🔗 افتح ${esc(cfg.linkLbl||'رابط الدفع')} (${fmt(pc.total)} ${SAR}) ↗</a><small>بعد إتمام الدفع، اضغط «أرسل الطلب عبر واتساب» أدناه لتأكيد طلبك.</small></div>`:u.pm==='online'?`<div class="pm-box pm-on"><div class="pm-nets"><span>مدى</span><span>Visa</span><span>Mastercard</span>${cfg.ap?'<span>Apple Pay</span>':''}${cfg.stcpay?'<span>STC Pay</span>':''}</div><small>🔒 دفع إلكتروني آمن ومشفّر عبر ميسّر — يصلك التأكيد فوراً.</small></div>`:'';
+    return `<div class="mn-pm"><label class="pm-hd">${CURLANG==='en'?'Payment method':'طريقة الدفع'}</label><div class="pm-cs">${pms.map(([k,n])=>`<button type="button" data-a="pm" data-v="${k}" class="${u.pm===k?'on':''}">${esc(n)}</button>`).join('')}</div>${ex}</div>`})()}
+  ${u.pm==='online'&&payOnlineOn(st,ctx)?`<button type="button" class="mn-add${pc.short?' off':''}" data-a="paygo" ${pc.short?'disabled':''}><span>💳 ${CURLANG==='en'?'Pay now by card':'ادفع الآن بالبطاقة'}</span><span>${fmt(pc.total)} ${SAR}</span></button>`:`<a class="mn-add${pc.short?' off':''}" data-a="send" href="#" target="_blank" rel="noopener" ${pc.short?'aria-disabled="true"':''}><span>أرسل الطلب عبر واتساب</span><span>${fmt(pc.total)} ${SAR}</span></a>`}
   </div>`);
 }
 function mnSearch(m,raw){const v=String(raw||'').trim().toLowerCase();let any=0;$$('.mn-sec[data-sec] .mi',m).forEach(c=>{const ok=!v||c.dataset.n.includes(v);c.hidden=!ok;if(ok)any++});$$('.mn-sec[data-sec]',m).forEach(s=>s.hidden=!$$('.mi:not([hidden])',s).length);['.mn-feat','.mn-pills','.mn-promo','.mn-loy'].forEach(sel=>{const x=$(sel,m);if(x)x.hidden=!!v});const nn=$('[data-none]',m);if(nn)nn.hidden=!v||!!any;const qx=$('[data-a="qx"]',m);if(qx)qx.hidden=!v;if($('.mi.car',m))carApply(m,m.dataset.ctx);mnSpy($('.mn-sc',m))}
@@ -2460,6 +2577,8 @@ document.addEventListener('click',e=>{
   if(act==='cart'){cartSheet(ctx);return}
   if(act==='c+'||act==='c-'){CART[ctx][id]=Math.max(0,(CART[ctx][id]||0)+(act==='c+'?1:-1));updBar(ctx);cartSheet(ctx);return}
   if(act==='ot'){UIS[ctx].ot=+a.dataset.k;cartSheet(ctx);updBar(ctx);return}
+  if(act==='pm'){UIS[ctx].pm=a.dataset.v;cartSheet(ctx);return}
+  if(act==='paygo'){e.preventDefault();payOpenMoyasar(ctx,st);return}
   if(act==='cpn'){const u=UIS[ctx],v=String(u.cpnIn||'').trim();if(!v){u.cpn='';cartSheet(ctx);return}if(cpnOf(st,v)){u.cpn=v;u.cpnIn=v;cartSheet(ctx);toast('تم تطبيق الخصم')}else{u.cpn='';toast('الكود غير صحيح أو منتهي')}return}
   if(act==='trkcx'){if(!UIS[ctx].cxArm){UIS[ctx].cxArm=1;trackSheet(ctx);setTimeout(()=>{if(UIS[ctx].cxArm){UIS[ctx].cxArm=0;const s2=$('.mn-sheet',m);if(s2&&!s2.hidden&&$('[data-trk]',s2))trackSheet(ctx)}},4000);return}UIS[ctx].cxArm=0;custCancel(ctx,false);return}
   if(act==='trkedit'){UIS[ctx].cxArm=0;custCancel(ctx,true);return}
@@ -2490,9 +2609,10 @@ document.addEventListener('click',e=>{
     const nm=String(u.nm||custMem().nm||'').trim().slice(0,40),ph=normPh(u.ph||custMem().ph||'').slice(0,15);
     if(ph&&!/^9665\d{8}$/.test(ph)&&ph.length<9){toast('أدخل رقم جوال صحيحاً أو اتركه فارغاً');a.removeAttribute('href');e.preventDefault();return}
     try{if(nm||ph)localStorage.setItem('wf-cust',JSON.stringify({nm,ph}))}catch(er){}
-    const txt=`طلب جديد من واجهة ${st.biz.name}${nm?`\nالاسم: ${nm}`:''}\n${lines.map(l=>`• ${l.it.name}${l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''} × ${l.q} = ${fmt(l.unit*l.q)} ${SAR}`).join('\n')}\nنوع الطلب: ${ot}${pc.zn?` · ${pc.zn.n}`:''}${u.where?` (${u.where})`:''}${u.when?`\nالوقت المطلوب: ${u.when}`:''}${u.notes&&u.notes.length?`\nملاحظات: ${u.notes.join('، ')}`:''}${pc.disc?`\nالمجموع: ${fmt(t)} ${SAR}\nخصم (${pc.cp.c}): −${fmt(pc.disc)} ${SAR}`:''}${pc.fee?`\nرسوم التوصيل: ${fmt(pc.fee)} ${SAR}`:''}\nالإجمالي: ${fmt(pc.total)} ${SAR}`;
+    const pmK=u.pm||'cash',pmTxt=pmK&&pmK!=='cash'?`\nطريقة الدفع: ${payMethodLbl(pmK)}`:'';
+    const txt=`طلب جديد من واجهة ${st.biz.name}${nm?`\nالاسم: ${nm}`:''}\n${lines.map(l=>`• ${l.it.name}${l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''} × ${l.q} = ${fmt(l.unit*l.q)} ${SAR}`).join('\n')}\nنوع الطلب: ${ot}${pc.zn?` · ${pc.zn.n}`:''}${u.where?` (${u.where})`:''}${u.when?`\nالوقت المطلوب: ${u.when}`:''}${u.notes&&u.notes.length?`\nملاحظات: ${u.notes.join('، ')}`:''}${pc.disc?`\nالمجموع: ${fmt(t)} ${SAR}\nخصم (${pc.cp.c}): −${fmt(pc.disc)} ${SAR}`:''}${pc.fee?`\nرسوم التوصيل: ${fmt(pc.fee)} ${SAR}`:''}${pmTxt}\nالإجمالي: ${fmt(pc.total)} ${SAR}`;
     a.href=waLink(st,txt);
-    const brc=curBr(st),od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:String(brc?`${ot} · ${brc.name}`:ot).slice(0,30),who:String([pc.zn&&pc.zn.n,u.where||nm||'زبون',u.when].filter(Boolean).join(' · ')).slice(0,80),nm,ph,total:pc.total,lines:lines.map(l=>({n:l.it.name+(l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''),q:l.q,p:l.unit})).concat(pc.disc?[{n:`خصم ${pc.cp.c}`,q:1,p:-pc.disc}]:[],pc.fee?[{n:'رسوم التوصيل',q:1,p:pc.fee}]:[])};
+    const brc=curBr(st),od={no:1000+Math.floor(Math.random()*9000),st:'new',at:Date.now(),type:String(brc?`${ot} · ${brc.name}`:ot).slice(0,30),who:String([pc.zn&&pc.zn.n,u.where||nm||'زبون',u.when].filter(Boolean).join(' · ')).slice(0,80),nm,ph,total:pc.total,payMethod:pmK,lines:lines.map(l=>({n:l.it.name+(l.op.length?` (${l.op.map(o=>o.n).join('، ')})`:''),q:l.q,p:l.unit})).concat(pc.disc?[{n:`خصم ${pc.cp.c}`,q:1,p:-pc.disc}]:[],pc.fee?[{n:'رسوم التوصيل',q:1,p:pc.fee}]:[])};
     try{const rf=sessionStorage.getItem('wf-ref');if(rf&&refOn(st,ctx))od.who=('إحالة '+rf+' · '+od.who).slice(0,80)}catch(er){}
     const sp=saveOrder(ctx,st,od);
     if(ctx==='live')toast('انحفظ الطلب في لوحة التحكم وانفتح واتساب');if(ctx==='pub')toast('تم إرسال طلبك، أكمل الإرسال في واتساب')
@@ -3556,7 +3676,7 @@ SXA['exec-pdf']=()=>{if(!ADM)return;execReportPrint(admRows())};
 
 /* [OWNER-1] pricing, limits, codes, seasonal sale · [OWNER-2] flags, trial, maintenance */
 const LIMK=[['br','الفروع'],['staff','الموظفين'],['ai','طلبات المساعد/يوم'],['cg','محادثات المضيف/شهر'],['scan','قراءة المنيو/شهر'],['desc','الأوصاف الذكية/شهر'],['photo','تحسين الصور/شهر'],['camp','الحملات/شهر'],['stats','أيام الإحصائيات']];
-const FLAGK=[['cg','مضيف وِفادة الذكي'],['photo','استوديو الصور الذكي'],['camp','مهندس الحملات'],['voice','الأوامر الصوتية'],['group','الطلب الجماعي وتقسيم الفاتورة'],['gift','بطاقات الإهداء'],['refer','رابط التوصية'],['stories','الستوري الحي'],['weather','المنيو حسب الطقس'],['picker','محتار وش أطلب'],['restock','التنبؤ بالمخزون']];
+const FLAGK=[['pay','الدفع الإلكتروني للعملاء (مدى/فيزا)'],['cg','مضيف وِفادة الذكي'],['photo','استوديو الصور الذكي'],['camp','مهندس الحملات'],['voice','الأوامر الصوتية'],['group','الطلب الجماعي وتقسيم الفاتورة'],['gift','بطاقات الإهداء'],['refer','رابط التوصية'],['stories','الستوري الحي'],['weather','المنيو حسب الطقس'],['picker','محتار وش أطلب'],['restock','التنبؤ بالمخزون']];
 const OW_TPLS_DEF={
   welcome:'أهلاً بكم في وِفادة 👋 شفنا واجهة «{الاسم}» جاهزة وحابين نتأكد إن كل شيء تمام معكم: {الرابط}\nإذا تحتاجون أي مساعدة في الأصناف أو الباركود، حنا حاضرين.',
   trial:'أهلاً بكم 👋 باقي {الأيام} على انتهاء التجربة المجانية لواجهة «{الاسم}» في وِفادة ({الرابط}). يسعدنا نفعّل لكم الاشتراك الآن حتى تستمر الطلبات بدون توقف.',
@@ -4520,8 +4640,9 @@ function pOrders(){
   <div class="ost">${(T().mode==='book'?[['all','الكل'],['new','جديد'],['prep','مؤكد'],['ready','وصل العميل'],['done','مكتمل'],['cancel','ملغي']]:[['all','الكل'],['new','جديد'],['prep','قيد التحضير'],['ready','جاهز'],['done','مكتمل'],['cancel','ملغي']]).map(([k,n])=>`<button class="chip" data-d="of" data-v="${k}" aria-pressed="${of===k}">${n} · ${cnt(k)}</button>`).join('')}</div>
   ${upcHTML()}
   ${'Notification' in window&&Notification.permission!=='granted'?`<div class="pnl" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 18px"><span class="note" style="margin:0">فعّل إشعارات المتصفح ليصلك التنبيه حتى لو كنت في تبويب آخر.</span><button class="btn sm" data-d="notif">فعّل الإشعارات</button></div>`:''}
-  ${list.length?`<div class="ocards">${list.map(o=>{const dl=/توصيل|شحن/.test(o.type||''),s=o.bk||/^حجز/.test(o.type||'')?BOST[o.st]:o.st==='ready'&&dl?['قيد التوصيل','s-ready','تم التوصيل','done']:OST[o.st],sum=o.lines.reduce((a,l)=>a+l.p*l.q,0);return `<article class="oc"><header><b>#${o.no}</b><span class="tagS ${s[1]}">${o.cx&&o.st==='cancel'?'ألغاه العميل':s[0]}</span>${o.pay?`<span class="tagS s-paid">مدفوع</span>`:''}${o.ar&&!['done','cancel'].includes(o.st)?`<span class="tagS s-arr">🚗 العميل وصل</span>`:isCar(o)?`<span class="tagS s-car">🚗 سيارة</span>`:''}<button class="ib" data-d="oprint" data-id="${o.id}" aria-label="طباعة إيصال العميل" title="إيصال العميل">${ic('print')}</button>${o.bk?'':`<button class="ib" data-d="kprint" data-id="${o.id}" aria-label="طباعة تذكرة المطبخ" title="تذكرة المطبخ">${ic('menu')}</button>`}</header>
+  ${list.length?`<div class="ocards">${list.map(o=>{const dl=/توصيل|شحن/.test(o.type||''),s=o.bk||/^حجز/.test(o.type||'')?BOST[o.st]:o.st==='ready'&&dl?['قيد التوصيل','s-ready','تم التوصيل','done']:OST[o.st],sum=o.lines.reduce((a,l)=>a+l.p*l.q,0);return `<article class="oc"><header><b>#${o.no}</b><span class="tagS ${s[1]}">${o.cx&&o.st==='cancel'?'ألغاه العميل':s[0]}</span>${o.pay?`<span class="tagS s-paid">${o.pay==='online'?'💳 مدفوع أونلاين':'مدفوع'}</span>`:(o.payMethod&&o.payMethod!=='cash'?`<span class="tagS s-prep">${esc(payMethodLbl(o.payMethod))}</span>`:'')}${o.ar&&!['done','cancel'].includes(o.st)?`<span class="tagS s-arr">🚗 العميل وصل</span>`:isCar(o)?`<span class="tagS s-car">🚗 سيارة</span>`:''}<button class="ib" data-d="oprint" data-id="${o.id}" aria-label="طباعة إيصال العميل" title="إيصال العميل">${ic('print')}</button>${o.bk?'':`<button class="ib" data-d="kprint" data-id="${o.id}" aria-label="طباعة تذكرة المطبخ" title="تذكرة المطبخ">${ic('menu')}</button>`}</header>
     <span class="note">${ago(o)} · ${esc(o.type)}${o.bk?'':' · '+esc(o.who)}</span>
+    ${o.payRef?`<div class="payref"><span>مرجع ميسّر: <code dir="ltr">${esc(String(o.payRef).slice(0,18))}</code></span><a href="https://dashboard.moyasar.com/payments/${encodeURIComponent(o.payRef)}" target="_blank" rel="noopener">تحقق في ميسّر ↗</a></div>`:''}
     ${o.bk?`<div class="obk">${ic('cal')}<div><b>${esc(bkTxt(o))}</b>${o.who&&o.who.includes(' · ')&&o.who.split(' · ').length>2?`<span>${esc(o.who.split(' · ').slice(2).join(' · '))}</span>`:''}</div><a href="${esc(gcalUrl(`${o.lines[0]?o.lines[0].n:'حجز'} · ${o.nm||''}`,o.bk,`${o.nm||''}${o.ph?' +'+waNum(o.ph):''}`))}" target="_blank" rel="noopener" title="أضف لتقويم قوقل">+ تقويمي</a></div>`:''}
     <ul>${o.lines.map(l=>`<li><span>${esc(l.n)} × ${l.q}</span><span>${fmt(l.p*l.q)} ${SAR}</span></li>`).join('')}</ul>
     <div class="tot" style="display:flex;justify-content:space-between;font-weight:700"><span>الإجمالي</span><span>${fmt(sum)} ${SAR}</span></div>
@@ -4684,6 +4805,7 @@ function pInfo(){
   ${!b.noOrder&&cart&&(T().ot||[]).length>1?`<div class="f" style="font-weight:600;font-size:14px">طرق الطلب المتاحة للزبون<div class="ckb">${T().ot.map((o,i)=>`<label><input type="checkbox" data-d="otoff" data-k="${i}" ${(b.otOff||[]).includes(i)?'':'checked'}> ${o}</label>`).join('')}</div><small>لازم تبقى طريقة وحدة على الأقل.</small></div>`:''}
   ${!b.noOrder&&cart&&hasTables(S)?`<div class="lr"><div><b>الاستلام من السيارة</b><span>العميل يطلب ويكتب نوع سيارته، ويضغط «وصلت» لما يوقف عند المحل، ويوصلك تنبيه بصوت وتطلّع له طلبه.</span></div><label class="sw"><input type="checkbox" data-d="caron" ${b.car?'checked':''} aria-label="الاستلام من السيارة"><span></span></label></div>`:''}
   ${!b.noOrder&&cart&&(T().ot||[]).some(o=>/توصيل/.test(o))?`<div class="lr"><div><b>مندوبين التوصيل</b><span>${drvList().length?drvList().map(d=>esc(d.n)).join('، '):'أضف مندوبينك وأرسل لهم الطلبات على واتساب بضغطة، والعميل يتابع المندوب.'}</span></div><button class="btn sm gh" data-d="drv-manage">إدارة</button></div>`:''}
+  ${!b.noOrder&&cart?`<div class="lr"><div><b>💳 الدفع الإلكتروني (مدى / فيزا / Apple Pay) وطرق الدفع</b><span>${payOnlineOn(S)?'مفعّل بالبطاقة عبر ميسّر ✓':payMethodsFor(S).map(x=>x[1]).join(' · ')}</span></div><a class="btn sm ${payOnlineOn(S)?'gh':'gd'}" href="#dash-apps">إعداد الدفع</a></div>`:''}
   ${!b.noOrder&&isPro(myPlan())?`<div class="lr"><div><b>تطبيق خاص باسم محلك</b><span>زبائنك يثبّتون تطبيق بشعارك واسمك على جوالاتهم (آيفون وأندرويد) ويطلبون منه مباشرة بدون عمولة.</span></div><label class="sw"><input type="checkbox" data-d="appon" ${b.appOff?'':'checked'} aria-label="تطبيق خاص"><span></span></label></div>`:''}
   ${!b.noOrder&&cart?`<div class="g2"><label class="f">وقت التجهيز المعروض<small>يظهر في تفاصيل الصنف. اكتب 0 لإخفائه</small><input class="in" data-b="prep" value="${esc(b.prep||'')}" placeholder="يتحضر خلال 15 إلى 20 دقيقة" maxlength="40"></label>${hasDel?`<label class="f">مدة التوصيل المتوقعة<small>تظهر للزبون في السلة</small><input class="in" data-b="delTime" value="${esc(b.delTime||'')}" placeholder="40 - 60 دقيقة" maxlength="30"></label>`:''}</div>
   <div class="lr"><div><b>اختيار وقت ${book?'الحجز':'الاستلام أو التوصيل'}</b><span>يمكن للضيف الطلب الآن وتحديد وقت لاحق اليوم أو غداً.</span></div><label class="sw"><input type="checkbox" data-d="later" ${b.later?'checked':''} aria-label="الطلب المجدول"><span></span></label></div>`:''}
@@ -5907,18 +6029,46 @@ const INTG_ALL={
     ['bnpl','قسّطها',[['Tabby','تابي','اشترِ الآن وادفع لاحقاً'],['Tamara','تمارا','قسّم على دفعات']]],
     ['pos','نقاط البيع والمخزون',[['Rewaa','رواء','نقاط بيع ومخزون للمتاجر'],['Odoo','أودو','نظام ERP متكامل']]]],
   common:[['acc','المحاسبة',[['Qoyod','قيود','محاسبة سحابية سعودية'],['Daftra','دفترة','فواتير ومحاسبة'],['ZohoBooks','Zoho Books','محاسبة وفواتير']]],
-    ['pay','الدفع الإلكتروني',[['Moyasar','ميسّر','مدى و Apple Pay والبطاقات'],['Tap','Tap','مدفوعات خليجية'],['HyperPay','هايبرباي','بوابة دفع سعودية'],['Geidea','جيديا','أجهزة ودفع إلكتروني']]],
+    ['pay','بوابات دفع إضافية',[['Tap','Tap','مدفوعات خليجية'],['HyperPay','هايبرباي','بوابة دفع سعودية'],['Geidea','جيديا','أجهزة ودفع إلكتروني']]],
     ['zatca','الفوترة الإلكترونية',[['ZATCA','هيئة الزكاة (فاتورة)','الربط مع منصة فاتورة للمرحلة الثانية']]]]};
 const intgKey=t=>({restaurant:'food',cafe:'food',hotel:'hotel',clinic:'clinic',salon:'salon',store:'store',cars:'salon',furn:'store',realty:'salon'})[t]||'food';
 const INTGF=()=>[...INTG_ALL[intgKey(S.biz.type)],...INTG_ALL.common];
 const INTG=INTG_ALL.food.concat(INTG_ALL.common);
+function paySettingsHTML(){
+  const c=payCfgOf(S),ok=mpkOk(c.mpk),live=/^pk_live_/.test(c.mpk),test=/^pk_test_/.test(c.mpk);
+  const badge=c.moyasar&&ok?(live?'<span class="tag on">مفعّل · وضع حي 🟢</span>':'<span class="tag" style="background:#fff2d6;color:#8a5a00">مفعّل · وضع تجريبي 🟡</span>'):'<span class="tag">غير مفعّل</span>';
+  return `<div class="pnl app wide paycfg-card">
+    <div class="lr"><div><h2 class="h3">💳 الدفع الإلكتروني المباشر (مدى · فيزا · ماستركارد · Apple Pay)</h2><span>اربط حسابك الخاص في بوابة <b>ميسّر (Moyasar)</b> السعودية — يدفع العميل بالبطاقة داخل السلة وتُحوَّل المبالغ مباشرة إلى حسابك البنكي بدون أي عمولة من وِفادة.</span></div>${badge}</div>
+    <div class="lr"><div><b>تفعيل الدفع بالبطاقة داخل السلة (عبر ميسّر)</b><span>يقبل ميسّر السجل التجاري أو وثيقة العمل الحر، ويدعم مدى وفيزا وماستركارد وApple Pay وSTC Pay.</span></div><label class="sw"><input type="checkbox" id="pc-moy" ${c.moyasar?'checked':''}><span></span></label></div>
+    <label class="f">المفتاح العام من ميسّر (Publishable API Key)<small>يبدأ بـ <code>pk_live_</code> للتشغيل الحقيقي أو <code>pk_test_</code> للتجربة فقط (لا تضع المفتاح السري <code>sk_</code> هنا أبداً).</small><input class="in" dir="ltr" id="pc-mpk" value="${esc(c.mpk)}" placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxx" maxlength="120" autocomplete="off"></label>${c.mpk&&!ok?'<small class="err">الصيغة غير صحيحة — يجب أن يبدأ المفتاح بـ pk_live_ أو pk_test_</small>':''}
+    <div class="ckb"><label><input type="checkbox" id="pc-card" ${c.card?'checked':''}> مدى / فيزا / ماستركارد</label><label><input type="checkbox" id="pc-ap" ${c.ap?'checked':''}> Apple Pay</label><label><input type="checkbox" id="pc-stc" ${c.stcpay?'checked':''}> STC Pay</label></div>
+    <details class="gs"><summary>كيف أحصل على مفتاح ميسّر في دقيقتين؟</summary><ol><li>سجّل حساب تاجر مجاناً في <a href="https://moyasar.com/" target="_blank" rel="noopener" style="color:var(--pl);font-weight:700">moyasar.com</a> بسجلك التجاري أو وثيقة العمل الحر.</li><li>من لوحة ميسّر افتح <b>Settings ← API Keys</b> وانسخ <b>Publishable Key</b> (<code>pk_live_...</code>).</li><li>الصقه في الخانة أعلاه، فعّل خيار «الدفع بالبطاقة»، واضغط <b>حفظ إعدادات الدفع</b> — ويظهر الدفع فوراً لعملائك في السلة!</li></ol></details>
+    <details class="gs"><summary>تفعيل Apple Pay على دومينك الخاص (اختياري)</summary><label class="f" style="margin-top:8px">محتوى ملف التحقق من ميسّر (<code>apple-developer-merchantid-domain-association</code>)<small>انسخ محتوى الملف من إعدادات Apple Pay في ميسّر والصقه هنا، وسيخدمه دومينك تلقائياً.</small><textarea class="in" dir="ltr" id="pc-apf" rows="2" placeholder="7B2276657273696F6E223A...">${esc(c.apFile)}</textarea></label></details>
+    <hr>
+    <div class="f" style="font-weight:700;font-size:15px">طرق الدفع الإضافية في السلة (تعمل فوراً حتى بدون بوابة دفع)</div>
+    <div class="ckb"><label><input type="checkbox" id="pc-cod" ${c.cod?'checked':''}> 💵 كاش عند الاستلام</label><label><input type="checkbox" id="pc-pos" ${c.pos?'checked':''}> 💳 شبكة مدى عند الاستلام (جهاز POS)</label><label><input type="checkbox" id="pc-bank" ${c.bank?'checked':''}> 🏦 تحويل بنكي</label><label><input type="checkbox" id="pc-link" ${c.link?'checked':''}> 🔗 رابط دفع جاهز (STC Pay / رابط ميسّر)</label></div>
+    <div class="g2" id="pc-bank-g" ${c.bank?'':'style="display:none"'}><label class="f">اسم البنك<input class="in" id="pc-bn" value="${esc(c.bankName)}" placeholder="مصرف الراجحي" maxlength="50"></label><label class="f">اسم المستفيد<input class="in" id="pc-bo" value="${esc(c.bankOwner)}" placeholder="مؤسسة / اسمك" maxlength="60"></label><label class="f" style="grid-column:1/-1">رقم الآيبان (IBAN)<input class="in" dir="ltr" id="pc-ib" value="${esc(c.iban)}" placeholder="SA00 0000 0000 0000 0000 0000" maxlength="40"></label></div>
+    <div class="g2" id="pc-link-g" ${c.link?'':'style="display:none"'}><label class="f">عنوان الزر<input class="in" id="pc-ll" value="${esc(c.linkLbl)}" placeholder="ادفع عبر STC Pay أو رابط ميسّر" maxlength="40"></label><label class="f">رابط الدفع (https://)<input class="in" dir="ltr" id="pc-lu" value="${esc(c.payUrl)}" placeholder="https://..." maxlength="300"></label></div>
+    <div class="acts"><button type="button" class="btn gd" data-sx="pay-cfg-save">حفظ إعدادات الدفع</button></div>
+  </div>`;
+}
+document.addEventListener('change',e=>{if(e.target.id==='pc-bank'){const g=$('#pc-bank-g');if(g)g.style.display=e.target.checked?'':'none'}if(e.target.id==='pc-link'){const g=$('#pc-link-g');if(g)g.style.display=e.target.checked?'':'none'}});
+SXA['pay-cfg-save']=()=>{
+  const mpk=($('#pc-mpk').value||'').trim(),moy=$('#pc-moy').checked;
+  if(/^sk_/.test(mpk)){toast('تنبيه أمني: لا تضع المفتاح السري (sk_) — ضع المفتاح العام (pk_live_ أو pk_test_) فقط!');return}
+  if(moy&&!mpkOk(mpk)){toast('أدخل المفتاح العام لميسّر بصيغة صحيحة (pk_live_... أو pk_test_...)');return}
+  const cod=$('#pc-cod').checked,pos=$('#pc-pos').checked,bank=$('#pc-bank').checked,link=$('#pc-link').checked;
+  S.biz.payCfg={cod:cod||(!moy&&!pos&&!bank&&!link),pos,bank,bankName:($('#pc-bn').value||'').trim().slice(0,50),bankOwner:($('#pc-bo').value||'').trim().slice(0,60),iban:($('#pc-ib').value||'').trim().slice(0,40),link,payUrl:safeUrl($('#pc-lu').value||''),linkLbl:($('#pc-ll').value||'').trim().slice(0,40)||'رابط الدفع السريع',moyasar:moy,mpk:mpk.slice(0,120),card:$('#pc-card').checked,ap:$('#pc-ap').checked,stcpay:$('#pc-stc').checked,apFile:($('#pc-apf').value||'').trim().slice(0,14000)};
+  save();rerender();toast('تم حفظ إعدادات الدفع وتظهر الآن في سلة عملائك ✓');
+};
 function pApps(){
-  if(!isPro(myPlan()))return topbar('التكاملات')+proLock('ربط أنظمتك وأدوات التسويق');
+  if(!isPro(myPlan()))return topbar('التكاملات')+proLock('ربط أنظمتك والدفع الإلكتروني وأدوات التسويق');
   const A=S.biz.apps||{},b=S.biz,hk=b.hook||'',hok=hookOk(hk),book=T().mode==='book',asked=S.intReq||[];
   const card=(h,d,tag,on,body)=>`<div class="pnl app"><div class="lr"><div><h2 class="h3">${h}</h2><span>${d}</span></div><span class="tag ${on?'on':''}">${tag}</span></div>${body||''}</div>`;
-  return topbar('التكاملات')+`<p class="note" style="margin-bottom:4px">اربط وِفادة بالأنظمة التي تستخدمها، ليصلها كل طلب وحجز تلقائياً دون نسخ ولصق.</p>
-  <div class="ihd"><h2 class="h3">${ic('plug')}ربط أنظمتك <span class="tag on" style="font-size:12px;vertical-align:middle">جاهزة الآن</span></h2><span>تعمل فوراً دون أي اتفاقيات أو انتظار.</span></div>
+  return topbar('التكاملات')+`<p class="note" style="margin-bottom:4px">اربط وِفادة ببوابة الدفع والأنظمة التي تستخدمها، ليصلها كل طلب وحجز تلقائياً دون نسخ ولصق.</p>
+  <div class="ihd"><h2 class="h3">${ic('plug')}الدفع الإلكتروني وربط أنظمتك <span class="tag on" style="font-size:12px;vertical-align:middle">جاهزة الآن</span></h2><span>تعمل فوراً دون أي اتفاقيات أو انتظار.</span></div>
   <div class="apps">
+  ${paySettingsHTML()}
   <div class="pnl app wide"><div class="lr"><div><h2 class="h3">Webhook · ربط أي نظام</h2><span>نرسل كل ${book?'حجز':'طلب'} جديد وكل تغيير في حالته لحظياً إلى الرابط الذي تحدده. يعمل مع Zapier وMake وn8n، أو مع مبرمجك ونظامك الخاص.</span></div><span class="tag ${hok?'on':''}">${hok?'مربوط':'غير مربوط'}</span></div>
     <label class="f">رابط الاستقبال (Webhook URL)<input class="in" dir="ltr" data-b="hook" value="${esc(hk)}" placeholder="https://hooks.zapier.com/..." maxlength="400" autocomplete="off"></label>${hk&&!hok?'<small class="err">يجب أن يبدأ الرابط بـ https://</small>':''}
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-d="hook-test" ${hok?'':'disabled'}>أرسل ${book?'حجز':'طلب'} تجريبي</button><button class="btn gh sm" data-d="hook-doc">شكل البيانات المرسلة</button></div></div>
@@ -6604,7 +6754,7 @@ function route(){
   if(v!=='v-login')LGM=null;if(v==='v-login'){LGM=WANT_UP?'up':(LGM||'in');lgMode(LGM);WANT_UP=false;window.scrollTo(0,0);setTimeout(()=>(LM==='up'?$('#lgName'):$('#lgEmail')).focus(),50)}
   if(v==='v-demo'){demoRender();window.scrollTo(0,0)}
   if(v==='v-dash'){dashRender(h);window.scrollTo(0,0)}
-  if(v==='v-menu'){CART.live={};mountMenu($('#fullM'),S,'live');window.scrollTo(0,0)}
+  if(v==='v-menu'){CART.live={};mountMenu($('#fullM'),S,'live');payReturnCheck('live',S);window.scrollTo(0,0)}
 }
 addEventListener('hashchange',route);
 function brandBootSplash(meta){try{const b=$('#wf-boot');if(!b||!meta||!meta.name)return;const acc=safeCol(meta.acc)||'#c9a66b',[h,s0]=hex2hsl(acc),s=s0<8?10:s0,c1=hsl(h,Math.min(s,46),16),c2=hsl(h,Math.min(s,40),9),c3=hsl(h,Math.min(s,34),4),hi=hsl(h,Math.max(s,58),72),glow=`hsla(${h},${Math.max(s,55)}%,58%,.24)`,ini=String(meta.name||'و').replace(/^(مطعم|محمصة|مجمع|صالون|أجنحة|متجر|كوفي|عيادة)\s+/,'').trim().replace(/^ال/,'').charAt(0)||'و';b.className='wfb-biz';b.style.setProperty('--wfb-ac',hi);b.style.background=`radial-gradient(66% 52% at 50% 42%,${glow} 0%,transparent 68%),radial-gradient(115% 88% at 50% 24%,${c1} 0%,${c2} 52%,${c3} 100%)`;b.innerHTML=`<div class="wfb-in"><div class="wfb-bl">${meta.logo?`<img src="${esc(meta.logo)}" alt="" width="96" height="96">`:`<span>${esc(ini)}</span>`}</div><div class="wfb-txt"><span class="wfb-bn">${esc(meta.name)}</span>${meta.tag?`<span class="wfb-bt">${esc(String(meta.tag).slice(0,64))}</span>`:''}</div><div class="wfb-bar" style="background:rgba(255,255,255,.15)"><i style="background:linear-gradient(90deg,transparent,${hi} 45%,${esc(acc)} 78%,transparent)"></i></div></div>`}catch(e){}}
@@ -6627,7 +6777,7 @@ async function bootPublic(slug){
     PUBUID=uid;PUB=st.data().state;PUB.orders=[];
     try{PUBSUB=subDoc&&subDoc.exists()?{plan:subDoc.data().plan,until:tsMs(subDoc.data().until)}:null}catch(e){PUBSUB=null}
     try{localStorage.setItem('wf-su-'+slug,PUBUID);const lg0=imgSrc(PUB.biz.logo);localStorage.setItem('wf-sb-'+slug,JSON.stringify({name:PUB.biz.name||'',tag:PUB.biz.tag||'',acc:(PUB.look||{}).acc||'',logo:lg0&&lg0.length<120000?lg0:''}))}catch(e){}
-    document.title=PUB.biz.seoT||(PUB.biz.name+' | وِفادة');try{const md=document.querySelector('meta[name=description]');const dv=PUB.biz.seoD||PUB.biz.tag;if(md&&dv)md.setAttribute('content',dv)}catch(e){}try{if(isPro(planOf(PUB,PUBSUB)))injectApps(PUB.biz.apps||{})}catch(e){}try{const T0=TYPES[PUB.biz.type]||{},d=[PUB.biz.tag,PUB.biz.city,T0.mode==='book'?'احجز موعدك أونلاين':'تصفح المنيو واطلب أونلاين'].filter(Boolean).join(' · ');const sm=(n,c,a='name')=>{let m=document.querySelector(`meta[${a}="${n}"]`);if(m)m.setAttribute('content',c)};sm('description',PUB.biz.name+' — '+d);sm('og:title',PUB.biz.name,'property');sm('og:description',d,'property');sm('og:url',pubURL(slug),'property');const cl=document.querySelector('link[rel=canonical]');if(cl)cl.href=pubURL(slug)}catch(e){}CART.pub={};const qp=new URLSearchParams(location.search);if(qp.get('drv')){bootDone();bootDriver(box,PUBUID,String(qp.get('drv')));return}if(qp.get('sup')){bootDone();bootSupplier(box,PUBUID,String(qp.get('sup')));return}if(qp.get('tv')){bootDone();if(!isPro(planOf(PUB,PUBSUB))){box.innerHTML='<div class="pubmsg"><b>شاشة عرض الطلبات غير مفعّلة</b><p>متاحة في الباقة الاحترافية.</p></div>';return}document.title='شاشة الطلبات · '+PUB.biz.name;bootTV(box,PUB,PUBUID);return}const tq=String(qp.get('t')||'').trim().slice(0,20);const qi=String(qp.get('item')||'').trim().slice(0,64);const qit=qi?PUB.items.find(i=>i.id===qi&&i.on!==false):null;UIS.pub={ot:0,promo:true};if(qit){UIS.pub.intro=1;document.title=`${qit.name} | ${PUB.biz.name}`}if(tq)Object.assign(UIS.pub,{tb:tq,where:tq});{const ql=qp.get('lang'),nl=String(navigator.language||'').slice(0,2).toLowerCase(),ML=mLangs(PUB);if(ql&&ML.includes(ql))UIS.pub.lang=ql;else if(!ql&&nl!=='ar'&&ML.includes(nl))UIS.pub.lang=nl}refInit(PUB,'pub');mountMenu(box,PUB,'pub');bootDone();trackView(PUBUID);utmTrack(PUBUID);giftView(PUB,'pub');grpJoin('pub');trkFromUrl('pub');if(PUB.biz.cg!==false&&isPro(planOf(PUB,PUBSUB)))setTimeout(()=>{try{aiWarm()}catch(e){}},1500);if(isPro(planOf(PUB,PUBSUB))&&!PUB.biz.appOff)pwaSetup({st:PUB,id:'?m='+slug,name:PUB.biz.name,short:PUB.biz.name,start:location.origin+location.pathname+'?m='+slug,color:safeCol((PUB.look||{}).acc)||'#0f3d30'});if(qit)setTimeout(()=>{try{itemSheet('pub',qit.id)}catch(e){}},120);else if(qp.get('loy')&&loyOf(PUB).on)setTimeout(()=>{try{loyOpen('pub')}catch(e){}},200);else if(qp.get('w')&&PUB.biz.wl&&!UIS.pub.wl)setTimeout(()=>wlSheet('pub'),400);
+    document.title=PUB.biz.seoT||(PUB.biz.name+' | وِفادة');try{const md=document.querySelector('meta[name=description]');const dv=PUB.biz.seoD||PUB.biz.tag;if(md&&dv)md.setAttribute('content',dv)}catch(e){}try{if(isPro(planOf(PUB,PUBSUB)))injectApps(PUB.biz.apps||{})}catch(e){}try{const T0=TYPES[PUB.biz.type]||{},d=[PUB.biz.tag,PUB.biz.city,T0.mode==='book'?'احجز موعدك أونلاين':'تصفح المنيو واطلب أونلاين'].filter(Boolean).join(' · ');const sm=(n,c,a='name')=>{let m=document.querySelector(`meta[${a}="${n}"]`);if(m)m.setAttribute('content',c)};sm('description',PUB.biz.name+' — '+d);sm('og:title',PUB.biz.name,'property');sm('og:description',d,'property');sm('og:url',pubURL(slug),'property');const cl=document.querySelector('link[rel=canonical]');if(cl)cl.href=pubURL(slug)}catch(e){}CART.pub={};const qp=new URLSearchParams(location.search);if(qp.get('drv')){bootDone();bootDriver(box,PUBUID,String(qp.get('drv')));return}if(qp.get('sup')){bootDone();bootSupplier(box,PUBUID,String(qp.get('sup')));return}if(qp.get('tv')){bootDone();if(!isPro(planOf(PUB,PUBSUB))){box.innerHTML='<div class="pubmsg"><b>شاشة عرض الطلبات غير مفعّلة</b><p>متاحة في الباقة الاحترافية.</p></div>';return}document.title='شاشة الطلبات · '+PUB.biz.name;bootTV(box,PUB,PUBUID);return}const tq=String(qp.get('t')||'').trim().slice(0,20);const qi=String(qp.get('item')||'').trim().slice(0,64);const qit=qi?PUB.items.find(i=>i.id===qi&&i.on!==false):null;UIS.pub={ot:0,promo:true};if(qit){UIS.pub.intro=1;document.title=`${qit.name} | ${PUB.biz.name}`}if(tq)Object.assign(UIS.pub,{tb:tq,where:tq});{const ql=qp.get('lang'),nl=String(navigator.language||'').slice(0,2).toLowerCase(),ML=mLangs(PUB);if(ql&&ML.includes(ql))UIS.pub.lang=ql;else if(!ql&&nl!=='ar'&&ML.includes(nl))UIS.pub.lang=nl}refInit(PUB,'pub');mountMenu(box,PUB,'pub');bootDone();payReturnCheck('pub',PUB);trackView(PUBUID);utmTrack(PUBUID);giftView(PUB,'pub');grpJoin('pub');trkFromUrl('pub');if(PUB.biz.cg!==false&&isPro(planOf(PUB,PUBSUB)))setTimeout(()=>{try{aiWarm()}catch(e){}},1500);if(isPro(planOf(PUB,PUBSUB))&&!PUB.biz.appOff)pwaSetup({st:PUB,id:'?m='+slug,name:PUB.biz.name,short:PUB.biz.name,start:location.origin+location.pathname+'?m='+slug,color:safeCol((PUB.look||{}).acc)||'#0f3d30'});if(qit)setTimeout(()=>{try{itemSheet('pub',qit.id)}catch(e){}},120);else if(qp.get('loy')&&loyOf(PUB).on)setTimeout(()=>{try{loyOpen('pub')}catch(e){}},200);else if(qp.get('w')&&PUB.biz.wl&&!UIS.pub.wl)setTimeout(()=>wlSheet('pub'),400);
   }catch(e){bootDone();box.innerHTML=`<div class="pubmsg"><b>${e.message==='nf'?'الواجهة غير موجودة':'تعذر التحميل'}</b><p>${e.message==='nf'?'تأكد من الرابط أو الباركود.':'تأكد من الإنترنت وحدّث الصفحة.'}</p><a class="btn" href="${location.pathname}">زيارة وِفادة</a></div>`}
 }
 /* [UX-DRAG] Touch & mouse drag-and-drop item reordering inside pContent sections */
@@ -7390,6 +7540,26 @@ body.indash #modal .box{border-top:3px solid #c9a66b;box-shadow:0 36px 90px -20p
 .sec9-m td,.sec9-m th{white-space:nowrap}.sec9-m .in.sm{width:76px;min-height:36px;height:36px;padding:4px 8px;font-size:13.5px}
 .radar-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:1020px){.radar-g{grid-template-columns:1fr}}
 .radar-c{display:grid;gap:10px;align-content:start}.radar-c .drp{padding:10px 12px;border-radius:12px;background:var(--sand);border:1px solid var(--line)}
+/* [PAY-1] Checkout payment selector & Moyasar card sheet styles */
+.mn-pm{display:grid;gap:8px;padding:12px;border-radius:16px;background:var(--m-card);border:1px solid var(--m-line)}
+.mn-pm .pm-hd{font-size:13px;font-weight:700;color:var(--m-ink)}
+.mn-pm .pm-cs{display:flex;flex-wrap:wrap;gap:6px}
+.mn-pm .pm-cs button{flex:1 1 auto;min-height:38px;padding:6px 12px;border-radius:12px;border:1px solid var(--m-line);background:var(--m-bg);color:var(--m-ink);font:600 12.5px/1.3 inherit;cursor:pointer;transition:.18s}
+.mn-pm .pm-cs button.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 16px -8px var(--acc)}
+.pm-box{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--m-bg);border:1px dashed color-mix(in srgb,var(--acc) 45%,var(--m-line));font-size:12.5px;color:var(--m-ink)}
+.pm-box small{color:var(--m-mut);font-size:11.5px;line-height:1.5}
+.pm-ib{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;background:var(--m-card);border:1px solid var(--m-line)}
+.pm-ib code{font-size:12px;overflow-wrap:anywhere}
+.pm-ib button{flex:none;border:0;border-radius:8px;background:var(--acc);color:#fff;padding:5px 10px;font:600 12px inherit;cursor:pointer}
+.pm-lk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,var(--m-card));color:var(--acct,var(--acc));font-weight:700;text-decoration:none}
+.pm-nets{display:flex;flex-wrap:wrap;gap:6px}
+.pm-nets span{padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acct,var(--acc));border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.pm-sum{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--m-card);border:1px solid var(--m-line);font-size:14px}
+.pm-sum b{font-size:18px;color:var(--acct,var(--acc))}
+.mysr-wrap{background:#fff;border-radius:16px;padding:14px;border:1px solid #e5e7eb;color:#111;direction:ltr}
+.payref{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;border-radius:10px;background:#e8f6ee;color:#0f5132;font-size:12px}
+.payref a{color:#0f5132;font-weight:700;text-decoration:underline}
+.paycfg-card{border-color:color-mix(in srgb,#c9a66b 55%,var(--line))!important}
 @media(prefers-reduced-motion:reduce){#v-home .hero::before{transform:none}}
 
 /* [RH-1] live instant preview */

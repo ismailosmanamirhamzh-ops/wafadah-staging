@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261223b">
+<meta name="wf-build" content="20261224a">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -1373,7 +1373,7 @@ footer.site a{color:#dbe6df}
     <p>اختر نوع النشاط، وجرّب بنفسك داخل الجوال: تصفح الأقسام، افتح أي صنف، أضف للطلب، وشوف رسالة الواتساب.</p>
     <div class="tabs" role="tablist" aria-label="أنواع الأنشطة" id="dmTabs"></div>
     <ol><li>الزبون يمسح الباركود أو يفتح الرابط.</li><li>يختار ويضيف للسلة أو يحجز موعد.</li><li>يوصلك الطلب مرتب على واتساب وفي لوحتك.</li></ol>
-    <div class="cta"><a class="btn gd lg" href="#start">أنشئ واجهتك الآن</a><a class="btn lg" style="background:#ffffff1a" href="#home">رجوع للرئيسية</a></div>
+    <div class="cta"><a class="btn gd lg" id="dmStart" href="#start">أنشئ واجهتك الآن</a><button type="button" class="btn lg" id="dmCopy" style="background:#ffffff24">📋 انسخ رابط هذا المثال</button><a class="btn lg" style="background:#ffffff14" href="#home">رجوع للرئيسية</a></div>
     <p class="note" style="color:#cfe0d7">الأسماء والأسعار أمثلة توضيحية.</p>
   </div>
   <div class="phone" id="dmPhone"></div>
@@ -2883,6 +2883,7 @@ function applyHomeSector(k,fromTab){
     const sub=$('.hero .hsub',vh);if(sub)sub.innerHTML=esc(ov.sub||hm.sub||base.sub).replace(/\n/g,'<br>');
     const cta=$('.hero .cta a.btn.lg',vh);
     if(cta){if(cta.firstChild&&cta.firstChild.nodeType===3)cta.firstChild.nodeValue=(ov.cta||hm.cta||base.cta)+' ';cta.href=k==='all'?'#start':`?type=${encodeURIComponent(k)}#start`}
+    const dmBtn=$('.hero .cta a.btn.gh.lg[href^="#demo"]',vh);if(dmBtn)dmBtn.href=k==='all'?'#demo':'#demo-'+k;
     const offEl=$('#hsecOff',vh);
     if(offEl){const offTxt=ov.off||'';if(offTxt){offEl.textContent=offTxt;offEl.hidden=false}else offEl.hidden=true}
   }
@@ -4170,7 +4171,7 @@ function sectorsHTML(rows){
       <td><input class="in sm" type="number" min="0" data-sp="${s.k}.gold" value="${esc((ov.gold||{}).y||'')}" placeholder="${defP(s.k,'gold')}" aria-label="سعر الذهبية ${esc(s.name)}"></td>
       <td><input class="in sm" type="number" min="3" max="60" data-st="${s.k}" value="${esc(ST[s.k]||'')}" placeholder="${TRIAL_DAYS}" aria-label="أيام التجربة ${esc(s.name)}"></td>
       <td><select class="in sm" data-so="${s.k}" style="width:94px" aria-label="حالة ${esc(s.name)}"><option value="">مفعّل</option><option value="1" ${s.off?'selected':''}>قريباً</option></select></td>
-      <td><div class="admact"><button class="btn sm gh" data-copytxt="${esc(vip)}" title="نسخ رابط تسجيل مخصص لقطاع ${esc(s.name)}">🎟 VIP</button><button class="btn sm gh" data-sx="sec-flt" data-v="${s.k}" title="عرض متاجر هذا القطاع">👁 متاجره</button></div></td>
+      <td><div class="admact"><button class="btn sm gh" data-copytxt="https://wafadah.com/#demo-${esc(s.k)}" title="نسخ رابط المثال الحي لقطاع ${esc(s.name)}">📱 مثال حي</button><button class="btn sm gh" data-copytxt="${esc(vip)}" title="نسخ رابط تسجيل مخصص لقطاع ${esc(s.name)}">🎟 VIP</button><button class="btn sm gh" data-sx="sec-flt" data-v="${s.k}" title="عرض متاجر هذا القطاع">👁 متاجره</button></div></td>
     </tr>`}).join('')}
     </tbody></table></div>
     <button class="btn gd" data-sx="sec-cfg-save" style="justify-self:start">احفظ تحكّم القطاعات الـ 9</button>
@@ -4591,7 +4592,7 @@ async function retry(fn,n=3,base=800){let e;for(let i=0;i<n;i++){try{return awai
 /* ===================== Appendix 3 · HOME upgrades ===================== */
 (function(){
   /* [HOME-2] open the full example for the selected sector */
-  document.addEventListener('click',e=>{const b=e.target.closest('#fullEx');if(!b)return;try{dmType=heroType;if(UIS['demo-full'])UIS['demo-full'].intro=0}catch(er){}location.hash='demo'});
+  document.addEventListener('click',e=>{const b=e.target.closest('#fullEx');if(!b)return;try{dmType=heroType;if(UIS['demo-full'])UIS['demo-full'].intro=0}catch(er){}location.hash='demo-'+heroType});
   /* deep link: ?dt=<type>#demo */
   setTimeout(()=>{try{const dt=new URLSearchParams(location.search).get('dt');if(dt&&TYPES[dt]){dmType=dt;if(location.hash==='#demo'){try{demoRender()}catch(e){}}else if(!location.hash)location.hash='demo'}}catch(e){}},0);
   /* [HOME-3] desktop QR card tied to the selected sector tab */
@@ -7301,8 +7302,23 @@ $('#lgF').addEventListener('submit',async e=>{e.preventDefault();
 $('#lgGoogle').addEventListener('click',async()=>{if(!FB&&FBSTART)await FBSTART;if(!FB)return;lgBusy(true);try{try{await FB.au.signInWithPopup(FB.auth,new FB.au.GoogleAuthProvider())}catch(x0){if(!(await mfaResolve(x0)))throw x0}toast('أهلاً بك')}catch(x){if(x&&/popup-closed|cancelled-popup/.test(x.code||'')){lgBusy(false);return}const er=$('#lgErr');er.textContent=authMsg(x);er.hidden=false}lgBusy(false)});
 /* ---------- LIVE DEMO ---------- */
 let dmType='restaurant';
-function demoRender(){$('#dmTabs').innerHTML=Object.keys(TYPES).map(k=>`<button class="tab" role="tab" data-dt="${k}" aria-selected="${k===dmType}">${TYPES[k].label}</button>`).join('');CART['demo-full']={};mountMenu($('#dmPhone'),DEMO[dmType],'demo-full')}
+function demoSecFromUrl(h){
+  const m=String(h||'').match(/^demo[-/]([a-z]+)$/i);
+  if(m&&TYPES[m[1].toLowerCase()])return m[1].toLowerCase();
+  const q=new URLSearchParams(location.search);
+  const s=(q.get('sector')||q.get('sec')||q.get('type')||'').toLowerCase();
+  return s&&TYPES[s]?s:'';
+}
+function demoRender(){
+  $('#dmTabs').innerHTML=Object.keys(TYPES).map(k=>`<button class="tab" role="tab" data-dt="${k}" aria-selected="${k===dmType}">${TYPES[k].label}</button>`).join('');
+  const stBtn=$('#dmStart');if(stBtn)stBtn.href=`?type=${encodeURIComponent(dmType)}#start`;
+  const cpBtn=$('#dmCopy');if(cpBtn)cpBtn.textContent=`📋 انسخ رابط مثال «${TYPES[dmType].label}»`;
+  document.title=`مثال حي: ${TYPES[dmType].label} | وِفادة`;
+  try{const want='#demo-'+dmType;if(location.hash!==want)history.replaceState(null,'',location.pathname+want)}catch(e){}
+  CART['demo-full']={};mountMenu($('#dmPhone'),DEMO[dmType],'demo-full');
+}
 $('#dmTabs').addEventListener('click',e=>{const b=e.target.closest('[data-dt]');if(!b)return;dmType=b.dataset.dt;if(UIS['demo-full'])UIS['demo-full'].intro=0;demoRender()});
+document.addEventListener('click',e=>{const cp=e.target.closest('#dmCopy');if(!cp)return;const url=`https://wafadah.com/#demo-${dmType}`;copy(url,`تم نسخ رابط مثال «${TYPES[dmType].label}» ✓`)});
 
 /* ---------- ROUTER ---------- */
 let READY=false;
@@ -7362,9 +7378,11 @@ function bootDone(){const r=document.documentElement;if(!r.classList.contains('b
 function route(){
   if(!READY)return;bootDone();
   let h=(location.hash||'#home').slice(1)||'home';
+  const dmSec=/^demo(?:[-/][a-z]+)?$/i.test(h)?demoSecFromUrl(h):'';
+  const isDm=/^demo(?:[-/][a-z]+)?$/i.test(h);
   const views={home:'v-home',start:'v-start',menu:'v-menu',login:'v-login',demo:'v-demo',terms:'v-legal',privacy:'v-legal',help:'v-legal'};
-  if(!views[h]&&!PAGES[h]&&/^dash/.test(h)&&ME){location.hash='dash';return}
-  let v=views[h]||(PAGES[h]?'v-dash':'v-home');
+  if(!views[h]&&!isDm&&!PAGES[h]&&/^dash/.test(h)&&ME){location.hash='dash';return}
+  let v=isDm?'v-demo':(views[h]||(PAGES[h]?'v-dash':'v-home'));
   if((v==='v-dash'||v==='v-menu'||v==='v-start')&&!ME){AFTER=PAGES[h]?h:'dash';WANT_UP=v==='v-start';location.hash='login';return}
   if((v==='v-dash'||v==='v-menu')&&!S){if(isAdmin()){if(h!=='dash-admin'){location.hash='dash-admin';return}}else{location.hash='start';return}}
   if(v==='v-dash'&&ACT()&&!canSee(h)){location.hash=homeOf();return}
@@ -7377,7 +7395,7 @@ function route(){
   if(v==='v-home'){const ph=$('#wf-pub-hide');if(ph)ph.remove();if(!$('#phC').firstElementChild)heroRender();if(!$('#plansHome').firstElementChild)renderPlansHome();navAuth();cfgLoad();if(h!=='home'&&document.getElementById(h)&&$('#v-home').contains(document.getElementById(h)))setTimeout(()=>goSec(h),80)}
   if(v==='v-start'){try{suPrefill()}catch(e){}suRender();window.scrollTo(0,0)}
   if(v!=='v-login')LGM=null;if(v==='v-login'){LGM=WANT_UP?'up':(LGM||'in');lgMode(LGM);WANT_UP=false;window.scrollTo(0,0);setTimeout(()=>(LM==='up'?$('#lgName'):$('#lgEmail')).focus(),50)}
-  if(v==='v-demo'){demoRender();window.scrollTo(0,0)}
+  if(v==='v-demo'){if(dmSec){dmType=dmSec;if(UIS['demo-full'])UIS['demo-full'].intro=0}demoRender();window.scrollTo(0,0)}
   if(v==='v-dash'){dashRender(h);window.scrollTo(0,0)}
   if(v==='v-menu'){CART.live={};mountMenu($('#fullM'),S,'live');payReturnCheck('live',S);window.scrollTo(0,0)}
 }

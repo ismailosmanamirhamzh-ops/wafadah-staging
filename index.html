@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261224b">
+<meta name="wf-build" content="20261224c">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -1204,7 +1204,7 @@ footer.site a{color:#dbe6df}
     <div class="sh"><p class="kick">الأسعار</p><h2>ثلاث باقات، واضحة من أول نظرة</h2><p>الأساسية والاحترافية تبدأ بتجربة مجانية 14 يوم بكامل المزايا، وتقدر تلغي في أي وقت.</p></div>
     <div class="psec" role="group" aria-label="نوع النشاط"><span>اختر نشاطك:</span><button data-psec="food" aria-pressed="true">مطاعم وكافيهات</button><button data-psec="clinic" aria-pressed="false">عيادات</button><button data-psec="salon" aria-pressed="false">صالونات وتجميل</button><button data-psec="hotel" aria-pressed="false">فنادق وشقق</button><button data-psec="store" aria-pressed="false">متاجر</button><button data-psec="cars" aria-pressed="false">معارض سيارات</button><button data-psec="furn" aria-pressed="false">أثاث ومطابخ</button><button data-psec="realty" aria-pressed="false">عقار</button></div>
     <div id="hcurW"></div>
-    <div class="bill" role="group" aria-label="مدة الدفع"><button data-bill="y" aria-pressed="true">سنوي · شهرين مجاناً</button><button data-bill="m" aria-pressed="false">شهري</button></div>
+    <p class="yronly">✨ اشتراك سنوي واحد شامل لكل المزايا · تجربة مجانية 14 يوماً قبل الدفع</p>
     <div class="plans" id="plansHome"></div>
     <p class="note" style="margin-top:14px">أسعار الإطلاق لفترة محدودة، وكل الأسعار شاملة ضريبة القيمة المضافة.</p>
   </div>
@@ -2985,7 +2985,7 @@ let bill='y',plSec='food';
 const PRICE_LITE={basic:{m:35,y:350},pro:{m:69,y:690},gold:{m:0,y:2490}};
 function planPrice(p,sec,rawType){let o=sec&&sec!=='food'?{...p,...PRICE_LITE[p.k],om:0,oy:0}:{...p};try{const sp=CFG&&CFG.secPrice;const ov=sp&&((rawType&&sp[rawType])||sp[sec]);const x=ov&&ov[p.k];if(x){if(+x.y>0){o.y=+x.y;o.oy=0}if(+x.m>=0){o.m=+x.m;o.om=0}}}catch(e){}return o}
 function plansHTML(cur,sec){const rt=cur&&S?S.biz.type:'';sec=sec||(rt?secOf(rt):plSec);const SN=(SECS.find(x=>x[0]===sec)||[])[1]||'';
-  return PLANS.map(p0=>{const p=planPrice(p0,sec,rt),yr=p.k==='gold'||bill==='y',now=yr?p.y:p.m,was=yr?p.oy:p.om;const price=`${was?`<s class="was" aria-label="السعر قبل الخصم">${fmt(was)}</s> `:''}${fmt(now)} <small>${SAR} ${yr?'سنوياً':'شهرياً'}</small>${was?`<span class="save">وفّر ${fmt(was-now)} ${SAR} · سعر الإطلاق</span>`:''}${sec!=='food'?`<span class="secn">سعر مخصّص لمزايا ${SN}</span>`:''}${p.gold&&bill==='m'?`<span class="gyr">باقة سنوية فقط، لأنها تشمل التجهيز الكامل ومعالجة الصور الاحترافية والحملة</span>`:''}`;
+  return PLANS.map(p0=>{const p=planPrice(p0,sec,rt),yr=true,now=p.y,was=p.oy,perM=Math.max(1,Math.round(now/12));const price=`${was?`<s class="was" aria-label="السعر قبل الخصم">${fmt(was)}</s> `:''}${fmt(now)} <small>${SAR} سنوياً</small><span class="perm">تعادل ${fmt(perM)} ${SAR} شهرياً فقط</span>${was?`<span class="save">وفّر ${fmt(was-now)} ${SAR} · سعر الإطلاق</span>`:''}${sec!=='food'?`<span class="secn">سعر مخصّص لمزايا ${SN}</span>`:''}`;
   const btn=cur?(cur===p.k?'<span class="btn gh" style="pointer-events:none">باقتك الحالية</span>':`<button class="btn ${p.gold?'gd':''}" data-plan="${p.k}">${p.gold?'اطلب التجهيز':'اختر الباقة'}</button>`):`<a class="btn ${p.gold?'gd':p.hot?'':'gh'}" href="${p.gold?'#contact':'#start'}" ${p.gold?'data-gocontact':''}>${p.gold?'اطلب التجهيز':'ابدأ تجربة 14 يوم'}</a>`;
   return `<div class="pl ${p.hot?'hot':''} ${p.gold?'gold':''}">${p.hot?'<span class="tg">الأكثر طلباً</span>':''}<h3>${p.n}</h3><p class="note">${p.d}</p><div class="p">${price}${!cur?hcurConv(now):''}</div>${(p.lim||[]).length?`<div class="plim">${p.lim.map(x=>`<span>${x}</span>`).join('')}</div>`:''}<ul>${((CFG&&CFG.planFeat&&CFG.planFeat[sec]&&Array.isArray(CFG.planFeat[sec][p.k])&&CFG.planFeat[sec][p.k].length)?CFG.planFeat[sec][p.k]:((PLANF[sec]||{})[p.k]||p.f)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${btn}${p.gold&&!cur?`<a class="btn gh vip" href="https://wa.me/${esc(SALES_WA)}?text=${encodeURIComponent('السلام عليكم، أرغب في حجز جلسة استشارية مع فريق التجهيز لباقة وِفادة الذهبية')}" target="_blank" rel="noopener">احجز جلسة استشارية مع فريق التجهيز</a>`:''}</div>`}).join('');
 }
@@ -5311,8 +5311,7 @@ function pPlan(){
   const tag=p==='expired'?'<span class="tagS s-cancel">منتهية</span>':p==='trial'||S.demo?'<span class="tagS s-prep">تجريبي</span>':'<span class="tagS s-ready">فعّالة</span>';
   if(!pPlan.l&&!S.demo){pPlan.l=1;loadMyReq()}
   return topbar('الباقة')+myReqHTML()+`<div class="pnl"><div class="lr"><div>${st}</div>${tag}</div></div>
-  <div class="bill" role="group" aria-label="مدة الدفع"><button data-d="bill" data-v="y" aria-pressed="${bill==='y'}">سنوي · شهرين مجاناً</button><button data-d="bill" data-v="m" aria-pressed="${bill==='m'}">شهري</button></div>
-  <p class="note" style="margin:-10px 0 14px">المزايا والأسعار المعروضة مخصّصة لنشاطك (${(SECS.find(x=>x[0]===secOf(S.biz.type))||[])[1]})${secOf(S.biz.type)==='food'?'، وتشمل شاشة المطبخ والمخزون والوصفات والطاولات':''}.</p>
+  <p class="note" style="margin:0 0 14px">المزايا والأسعار السنوية المعروضة مخصّصة لنشاطك (${(SECS.find(x=>x[0]===secOf(S.biz.type))||[])[1]})${secOf(S.biz.type)==='food'?'، وتشمل شاشة المطبخ والمخزون والوصفات والطاولات':''}.</p>
   <div class="plans">${plansHTML(['basic','pro','gold'].includes(p)?p:'none')}</div>
   ${addonsHTML()}
   <p class="note">تفعيل سريع لباقتك عبر التحويل البنكي المباشر: اختر باقتك، وحوّل المبلغ، وارفع الإيصال، ويؤكد فريق وِفادة التفعيل فور استلامه.</p>`;
@@ -5528,7 +5527,7 @@ function planBanner(){if(!S)return '';const p=myPlan();if(S.demo)return '';const
   return ''}
 const BANK={qr:'img/bank-qr.png',n:'إسماعيل عثمان',bank:'مصرف الراجحي',iban:'SA33 8000 0991 6080 1627 1109',acc:'991000010006086271109'};
 let MYREQ=null,SUBRC='';
-function subReqModal(k){const pl0=PLANS.find(x=>x.k===k);if(!pl0)return;const pl=planPrice(pl0,secOf(S.biz.type),S.biz.type);const yr=k==='gold'||bill==='y',price=yr?pl.y:pl.m;SUBRC='';
+function subReqModal(k){const pl0=PLANS.find(x=>x.k===k);if(!pl0)return;const pl=planPrice(pl0,secOf(S.biz.type),S.biz.type);const yr=true,price=pl.y;SUBRC='';
   const cp=(v,l)=>`<div class="bkr"><span>${l}</span><b dir="ltr">${v}</b><button type="button" class="btn sm gh" data-cp="${v.replace(/\s/g,'')}">نسخ</button></div>`;
   modal(`<h2 class="h3">الاشتراك في ${esc(pl.n)}</h2><div class="sumr"><div><span>الباقة</span><b>${esc(pl.n)}</b></div><div><span>المدة</span><b>${yr?'سنة':'شهر'}</b></div><div><span>المبلغ</span><b>${fmt(price)} ${SAR}</b></div></div>
   <div class="bkc"><div class="bki"><p class="bkh">حوّل المبلغ على الحساب التالي</p><div class="bkr"><span>اسم المستفيد</span><b>${BANK.n}</b></div><div class="bkr"><span>البنك</span><b>${BANK.bank}</b></div>${cp(BANK.iban,'رقم الآيبان')}${cp(BANK.acc,'رقم الحساب')}</div><figure class="bkq"><img src="${BANK.qr}" alt="باركود التحويل لحساب ${BANK.n}" width="150" height="150"><figcaption>امسحه من تطبيق البنك وتتعبى بيانات الحساب</figcaption></figure></div>
@@ -8680,6 +8679,9 @@ input[data-b="rad"],input[data-brf="rad"]{text-align:right}
 .tk-adm{padding:12px 14px;border-radius:14px;background:var(--sand);border:1px solid var(--line);display:grid;gap:4px}
 .tk-rep{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pl) 10%,var(--card));border-inline-start:3px solid var(--pl);font-size:13px;margin-top:4px}
 .hpop{display:grid;gap:12px;text-align:center;padding:6px 4px}.hpop-k{display:inline-block;justify-self:center;padding:4px 12px;border-radius:99px;background:linear-gradient(135deg,#f3deb3,#c9a66b);color:#10241d;font-weight:800;font-size:12px}.hpop-cp{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:var(--sand);border:1px dashed #c9a66b}.hpop-cp b{font-size:18px;letter-spacing:1px;color:var(--pl)}
+.yronly{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--pl) 9%,var(--card));border:1px solid color-mix(in srgb,#c9a66b 45%,var(--line));color:var(--pl);font-size:13.5px;font-weight:700}
+.pl .perm{display:block;margin-top:4px;font:600 13px/1.4 'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--mut)}
+.pl.gold .perm{color:#d8c9a8}
 
 </style>
 <div hidden aria-hidden="true" id="sbxh"><button type="button" data-sandbox tabindex="-1"></button><button type="button" data-sandbox="cafe" tabindex="-1"></button><button type="button" data-sandbox="clinic" tabindex="-1"></button><button type="button" data-sandbox="hotel" tabindex="-1"></button><button type="button" data-sandbox="salon" tabindex="-1"></button><button type="button" data-sandbox="store" tabindex="-1"></button><button type="button" data-sandbox="furn" tabindex="-1"></button><button type="button" data-sandbox="realty" tabindex="-1"></button></div>

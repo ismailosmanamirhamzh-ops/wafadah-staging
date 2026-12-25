@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261225c">
+<meta name="wf-build" content="20261225d">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -2897,14 +2897,16 @@ html[dir=ltr] .st-ann-t,.mn[dir=ltr] .st-ann-t{animation-name:stMarqL}
 @keyframes stMarqL{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.st-ann-t{animation:none;white-space:normal;text-align:center;display:block}}
 .st-flt{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 12px 4px;padding:8px 10px;border-radius:16px;background:var(--m-card);border:1px solid var(--m-line)}
-.st-frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
-.st-flt button[data-a="stf"],.st-flt button[data-sx="wish-open"]{border:1px solid var(--m-line);background:transparent;color:var(--m-ink);font:600 12px/1 inherit;padding:7px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.16s;white-space:nowrap}
+.st-frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 200px;min-width:0}
+.st-flt button[data-a="stf"],.st-flt button[data-sx="wish-open"]{border:1px solid var(--m-line);background:transparent;color:var(--m-ink);font:600 11.5px/1 inherit;padding:6px 10px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:.16s;white-space:nowrap}
 .st-flt button[data-a="stf"][aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
 .mn.th-cine .st-flt button[data-a="stf"][aria-pressed="true"],.mn.th-noir .st-flt button[data-a="stf"][aria-pressed="true"],.mn.th-royal .st-flt button[data-a="stf"][aria-pressed="true"],.mn.th-brand .st-flt button[data-a="stf"][aria-pressed="true"]{background:var(--acct,var(--acc));border-color:var(--acct,var(--acc));color:#120d0a}
-.st-flt .cf-sort{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--m-mut)}
-.st-flt .cf-sort select{border:1px solid var(--m-line);background:var(--m-bg);color:var(--m-ink);border-radius:10px;padding:6px 10px;font:600 12px inherit;cursor:pointer}
+.st-flt .cf-sort{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--m-mut);flex:none}
+.st-flt .cf-sort select{border:1px solid var(--m-line);background:var(--m-bg);color:var(--m-ink);border-radius:10px;padding:5px 8px;font:600 11.5px inherit;cursor:pointer;max-width:160px}
 .st-n{font-size:11.5px;color:var(--m-mut);font-weight:600;width:100%}
 .mn.is-store .mn-list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:4px 0}
+.mn.is-store .mn-list.grid .mi.stc:first-child{grid-column:auto!important;flex-direction:column!important}
+.mn.is-store .mn-list.grid .mi.stc:first-child .stc-im{width:100%!important;aspect-ratio:1 / 1.06!important}
 .mn.is-store .mn-list.list{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:640px){#fullM .mn.is-store .mn-list.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:960px){#fullM .mn.is-store .mn-list.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}#fullM .mn.is-store .st-flt,#fullM .mn.is-store .st-trust,#fullM .mn.is-store .st-faq{margin-inline:var(--gut);width:calc(100% - 2*var(--gut))}}
@@ -2991,7 +2993,7 @@ html[dir=ltr] .st-ann-t,.mn[dir=ltr] .st-ann-t{animation-name:stMarqL}
 .stp-relc .th img{width:100%;height:100%;object-fit:cover;display:block}
 .stp-relc b{font-size:12px;color:var(--m-ink);padding:7px 8px 2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stp-relc span{font-size:12px;font-weight:800;color:var(--acct,var(--acc));padding:0 8px 8px;margin-top:auto}
-.stp-bar{position:sticky;bottom:0;margin:10px -18px -18px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--m-bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--m-line);display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;z-index:6}
+.stp-bar{position:sticky;bottom:0;margin:10px -16px -16px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--m-bg) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--m-line);display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;z-index:6;box-sizing:border-box}
 .stp-bar .mn-add{width:100%;justify-content:center;padding:0 10px;min-height:44px;font-size:13px}
 .stp-bar .stp-buy{background:transparent;border:1.5px solid var(--acct,var(--acc));color:var(--acct,var(--acc));min-height:44px;border-radius:14px;font:700 13px/1 inherit;cursor:pointer;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.16s}
 .stp-bar .stp-buy:hover{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -3149,7 +3151,7 @@ cafe:{label:'كوفي',desc:'قائمة مشروبات ومخبوزات وطلب
 clinic:{label:'عيادة',desc:'خدمات وأسعار وحجز مواعيد',mode:'book',add:'احجز موعد',meta:'dur',badges:['الأكثر حجزاً','عرض خاص','استشارة مجانية'],art:'tooth',word:'خدمة'},
 hotel:{label:'فندق وشقق',desc:'غرف وأجنحة وخدمات وطلب حجز',mode:'book',add:'اطلب حجز',meta:'dur',badges:['الأكثر حجزاً','جديد','عرض خاص'],art:'suite',word:'غرفة أو خدمة'},
 salon:{label:'صالون',desc:'خدمات ومدة وسعر وحجز موعد',mode:'book',add:'احجز الآن',meta:'dur',badges:['الأكثر حجزاً','عرض خاص','توصيتنا'],art:'scissors',word:'خدمة'},
-store:{label:'متجر',desc:'منتجات وسلة وطلب على واتساب',mode:'cart',add:'أضف للسلة',meta:'dur',badges:['الأكثر مبيعاً','جديد','عرض خاص'],art:'perfume',ot:['استلام من المحل','توصيل','شحن'],word:'منتج'},
+store:{label:'متجر',desc:'متجر إلكتروني بسلة ومقاسات وألوان ودفع مباشر',mode:'cart',add:'أضف للسلة',meta:'dur',badges:['الأكثر مبيعاً','جديد','عرض خاص'],art:'perfume',ot:['شحن','توصيل','استلام من المحل'],word:'منتج'},
 cars:{label:'معرض سيارات',desc:'سيارات بمواصفاتها وتمويل وحجز تجربة قيادة',mode:'book',add:'احجز تجربة قيادة',meta:'dur',badges:['الأكثر طلباً','وصلت حديثاً','فحص شامل','ضمان الوكالة','سعر مميز','عرض خاص'],art:'car',word:'سيارة'},
 furn:{label:'أثاث ومطابخ',desc:'معرض أثاث ومطابخ ودواليب بمقاسات وعروض سعر وحجز قياس',mode:'cart',add:'أضف للطلب',meta:'dur',badges:['الأكثر طلباً','جديد','تفصيل حسب الطلب','جاهز للتسليم','ضمان 10 سنوات','عرض خاص'],art:'suite',ot:['توصيل وتركيب','استلام من المعرض'],word:'منتج'},
 realty:{label:'عقار',desc:'عقارات للبيع والإيجار برخصة فال وحجز معاينة',mode:'book',add:'احجز معاينة',meta:'dur',badges:['الأكثر طلباً','جديد','سعر مميز','جاهز للسكن','على الخارطة','عرض خاص'],art:'suite',word:'عقار'}
@@ -6314,7 +6316,7 @@ function storeBottomHTML(st,ctx){
 function storeFootHTML(st){
   const b=st.biz,docL=b.docNo?(b.docType==='cr'?'السجل التجاري':'وثيقة العمل الحر'):'';
   const cfg=payCfgOf(st),pays=[];
-  if(cfg.moyasar||st.demo){pays.push('مدى','Apple Pay','Visa / MC');if(cfg.stcpay||st.demo)pays.push('STC Pay')}
+  if(cfg.moyasar||st.demo||b._demo){pays.push('مدى','Apple Pay','Visa / MC');if(cfg.stcpay||st.demo||b._demo)pays.push('STC Pay')}
   if(cfg.cod)pays.push('عند الاستلام');if(cfg.bank)pays.push('تحويل بنكي');
   return `<div class="st-fmeta">${docL?`<span class="st-doc">🛡️ ${docL}: <bdi dir="ltr">${esc(b.docNo)}</bdi></span>`:''}<button type="button" class="st-polbtn" data-sx="st-pol">سياسة الاستبدال والاسترجاع</button></div>${pays.length?`<div class="st-pays" aria-label="طرق الدفع">${pays.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}`;
 }
@@ -6364,7 +6366,7 @@ function secEnrich(st){const t=st&&st.biz&&st.biz.type;if(t!=='furn'&&t!=='realt
     st.items.forEach(i=>{const m=M[i.name];if(m&&!i.re)i.re={deal:'sale',st:'avail',...m}})}
   return st}
 /* demo-only licence numbers: never added to a real merchant's store */
-function reDemoLic(st){if(!st||!st.biz)return;if(st.biz.type==='store'){st.biz.docType=st.biz.docType||'fl';st.biz.docNo=st.biz.docNo||'FL-523627099';st.biz.bnpl=true;st.biz.cpns=st.biz.cpns||[{c:'MISK15',v:15,k:'pct',on:true}];return}if(st.biz.type!=='realty')return;st.biz.fal='1100012345';st.biz.falx=isoDay(400);const ad=isoDay(220);let n=7200011000;st.items.forEach(i=>{if(i.re&&!i.re.adl){i.re.adl=String(n++);i.re.adx=ad}})}
+function reDemoLic(st){if(!st||!st.biz)return;if(st.biz.type==='store'){st.biz._demo=true;st.biz.docType=st.biz.docType||'fl';st.biz.docNo=st.biz.docNo||'FL-523627099';st.biz.bnpl=true;st.biz.cpns=st.biz.cpns||[{c:'MISK15',v:15,k:'pct',on:true}];return}if(st.biz.type!=='realty')return;st.biz.fal='1100012345';st.biz.falx=isoDay(400);const ad=isoDay(220);let n=7200011000;st.items.forEach(i=>{if(i.re&&!i.re.adl){i.re.adl=String(n++);i.re.adx=ad}})}
 PLANF.furn={basic:['منتجات وأقسام غير محدودة بـ 4 خطوط فاخرة','مواصفات كاملة: الأبعاد والخامة والضمان ومدة التنفيذ','عينات ألوان وخامات لكل قطعة','حاسبة سعر حسب المتر للمطابخ والدواليب','حجز زيارة قياس مع تحديد موقع العميل على الخريطة','طلبات وعروض أسعار على واتساب','رابط وباركود لواجهتك وربط دومينك الخاص وإحصائيات الزيارات'],
   pro:['كل مزايا الأساسية','📲 تطبيق خاص باسم معرضك يثبّته عملاؤك على جوالاتهم','💳 الدفع الإلكتروني المباشر للعربون أو المبلغ (مدى / فيزا / Apple Pay)','عرض سعر وعقد PDF بعربون ومتبقي بهوية معرضك','متابعة مراحل الورشة مع تحديث العميل على واتساب','ملصق ضمان بباركود لكل طلب + بطاقات أسعار للمعرض بباركود','مصمم الغرف الذكي بالذكاء الاصطناعي واقتراح باقات','كتالوج PDF فاخر + أكواد خصم وعروض وحسابات موظفين وإخفاء شعار وِفادة'],
   gold:['كل مزايا الاحترافية','مصروفات وموردين وقائمة أرباح','تجهيز صور احترافية عالية الدقة للقطع والمطابخ من صورك الموجودة','كتابة الأوصاف وإدخال المنتجات عنك','ربط الدومين عنك','حملة إعلانية أولى مدروسة']};

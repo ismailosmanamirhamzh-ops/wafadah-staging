@@ -1,5 +1,5 @@
 /* وِفادة service worker: instant static + Google Font cache & fresh network-first HTML shell */
-const C='wf-shell-v24',A='wf-assets-v24';
+const C='wf-shell-v25',A='wf-assets-v25';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

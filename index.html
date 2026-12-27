@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261227i">
+<meta name="wf-build" content="20261227j">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -1849,7 +1849,7 @@ pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'IBM Plex Sans A
 .coachb{position:fixed;inset-inline-end:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;padding:11px 18px 11px 15px;border-radius:99px;border:1.5px solid rgba(236,214,164,.72);background:linear-gradient(135deg,#0c362a,#175946);color:#fff8e6;font:inherit;font-size:14px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,250,235,.22),0 18px 36px -14px rgba(8,32,24,.75);cursor:pointer;transition:transform .18s ease}.coachb:hover{transform:translateY(-2px)}.coachb svg{width:18px;height:18px;color:#f1d89c}
 @media(max-width:760px){.coachb span{display:none}.coachb{padding:13px;bottom:84px}}
 .coach{display:grid;gap:12px}.coach .cgm{max-width:92%}
-.cch-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cch-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-inline-end:44px}
 .cch-hd h2{margin:0;display:flex;align-items:center;gap:6px}
 .cch-ctl{display:flex;align-items:center;gap:6px}
 .cch-stat{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-radius:12px;background:var(--sand);border:1px solid var(--line);font-size:12px;color:var(--mut)}
@@ -5298,7 +5298,7 @@ function coachRender(){
   const chips=['📊 حلّل متجري وش ناقصني أصلحه الآن؟','🔥 كيف أضاعف مبيعاتي اليوم بخطة فورية؟','🏷️ أنشئ لي كود خصم 15% وفعّله الآن','✨ أكمل الأوصاف الناقصة لكل أصنافي','💳 كيف أفعّل الدفع الإلكتروني والدومين؟'];
   modal(`<div class="coach">
     <div class="cch-hd"><h2 class="h3">${ic('spark')} الوكيل التنفيذي الذكي · V6</h2>
-      <div class="cch-ctl">${'speechSynthesis' in window?`<button type="button" class="cg-spk" data-sx="cch-spk" aria-pressed="${!!UI.cchSpk}">🔊 ${UI.cchSpk?'شغّال':'صوت'}</button>`:''}${H.length?`<button type="button" class="btn sm gh" data-sx="cch-clr">مسح</button>`:''}<button class="x" style="position:static" data-close aria-label="إغلاق">×</button></div>
+      <div class="cch-ctl">${'speechSynthesis' in window?`<button type="button" class="cg-spk" data-sx="cch-spk" aria-pressed="${!!UI.cchSpk}">🔊 ${UI.cchSpk?'شغّال':'صوت'}</button>`:''}${H.length?`<button type="button" class="btn sm gh" data-sx="cch-clr">مسح</button>`:''}</div>
     </div>
     <div class="cch-stat"><span>متجرك: <b>${esc(S.biz.name||'متجري')}</b></span> · <span>الجاهزية: <b>${rdy.sc}/100</b></span> · <span>العناصر: <b>${its.length}</b></span> · <span>طلبات 30 يوم: <b>${os}</b></span></div>
     <div class="cch-log" id="cchLog" aria-live="polite">
@@ -5306,7 +5306,7 @@ function coachRender(){
       ${H.map((m,idx)=>`<div class="cgm ${m.r}"><p>${esc(m.t).replace(/\n/g,'<br>')}</p>${m.r==='a'&&(m.acts||[]).length?`<div class="cch-acts">${m.acts.map((ac,k)=>`<button type="button" class="btn sm ${k===0?'gd':'gh'}" data-sx="cch-act" data-v="${idx}|${k}">${esc(ac.lbl)}</button>`).join('')}</div>`:''}</div>`).join('')}
       ${UI.cchBusy?'<div class="cgm a"><p class="cgdots"><span></span><span></span><span></span></p></div>':''}
     </div>
-    <form id="coachF" class="cgf">${SR?`<button type="button" class="cg-mic" id="cchMic" aria-label="تحدّث بالميكروفون" title="تحدّث بالميكروفون">${CG_MIC}</button>`:''}<input class="in" id="coachQ" maxlength="320" placeholder="اسألني أي سؤال أو اطلب مني تنفيذ تعديل بمتجرك…" autocomplete="off"><button class="btn gd" type="submit" ${UI.cchBusy?'disabled':''}>إرسال</button></form>
+    <form id="coachF" class="cgf">${SR?`<button type="button" class="cg-mic" id="cchMic" aria-label="تحدّث بالميكروفون" title="تحدّث بالميكروفون">${CG_MIC}</button>`:''}<input class="in" id="coachQ" maxlength="320" placeholder="اسألني أو اطلب تعديل…" autocomplete="off"><button class="btn gd" type="submit" ${UI.cchBusy?'disabled':''}>إرسال</button></form>
     <p class="note" style="margin:0;font-size:11.5px;text-align:center">يعمل بمحرك وِفادة السيادي V6 (Gemini 3.8 + Llama 70B + العقل الفوري) · دعم بشري: <a href="https://wa.me/${SALES_WA}" target="_blank" rel="noopener">واتساب وِفادة</a></p>
   </div>`);
   $('#mbox').classList.add('wide');

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261227d">
+<meta name="wf-build" content="20261227e">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -1867,6 +1867,14 @@ pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'IBM Plex Sans A
 .cgb{display:grid;gap:10px;padding-bottom:14px}.cgb .cgl{display:grid;gap:10px;max-height:52vh;overflow:auto;padding:4px 2px;overscroll-behavior:contain;scrollbar-width:thin}.cgb .cgm p{background:var(--m-card);border-color:var(--m-line);color:var(--m-ink)}.cgb .cgm.u p{background:var(--acc);color:var(--acct,#fff)}.cgb .cgi{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.cgb .in{background:var(--m-card);color:var(--m-ink);border:1px solid var(--m-line);border-radius:14px;min-height:46px;padding:0 12px;font:inherit}.cgb .mn-add{width:auto;padding:0 16px;min-height:46px;margin:0}.cgn{margin:0;font-size:11.5px;opacity:.65;text-align:center;line-height:1.5}.cgb .chip{background:var(--m-card);border-color:var(--m-line);color:var(--m-ink);white-space:normal;text-align:start;line-height:1.45;max-width:100%}
 .cg-fups{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cg-fups .chip{font-size:12px;padding:6px 10px}
 .ai-eng-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.mn-dna{max-width:848px;margin:10px auto 0;padding:12px 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--acc) 35%,var(--m-line));background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 9%,var(--m-card)),var(--m-card));display:grid;gap:8px;width:calc(100% - 32px)}
+.mn-dna h5{margin:0;font-size:13px;font-weight:700;color:var(--acct,var(--acc));display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mn-dna .cgi{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.aig-psy{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px}
+.aig-pc{padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#c9a66b 38%,var(--line));background:var(--bg);display:grid;gap:5px;align-content:start}
+.aig-pc b{font-size:13.5px;color:var(--ink)}
+.aig-pc span{font-size:12.5px;color:var(--mut);line-height:1.6}
+.aig-pc em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--pl)}
 .aig-dir .aig-cc{padding-bottom:16px}#v-dash .main{padding-bottom:84px}
 .cgdots{display:flex!important;gap:5px;width:max-content}.cgdots span{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.4;animation:cgd 1s infinite}.cgdots span:nth-child(2){animation-delay:.15s}.cgdots span:nth-child(3){animation-delay:.3s}@keyframes cgd{50%{opacity:1;transform:translateY(-3px)}}
 .nfc{align-content:start}
@@ -3332,10 +3340,11 @@ async function fbInit(){
   }catch(e){FB=null;return false}
 }
 const fsd=(...p)=>FB.fs.doc(FB.db,...p), fsc=(...p)=>FB.fs.collection(FB.db,...p);
-/* ---------- AI (Firebase AI Logic · 6-Model Free Cascade + Smart Cooldown + 2-Tier Persistent Cache · Zero-Stop) ---------- */
-const AI_V='12.12.0',AI_KEY=IS_STAGING?'6LfYoj8uAAAAAFdbnQVuI7FECGew-DHhkM4gF4eT':'6LcSpD8uAAAAAB4a_AKrTfFoDS0xvIXSfqUIv8Fd';let AIM=null,AIP=null,AI_BEST=-1,AIV_BEST=-1;
-const AI_CACHE=new Map(),AI_COOL={},AI_STAT={cloud:0,cache:0,local:0,model:''};
-const AI_MODELS=['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash','gemini-3.8-flash','gemini-flash-latest'];
+/* ---------- AI (4-Layer Sovereign AI Engine: 6-Model Auto-Evolving Gemini Cascade + Open-Weight 7B-70B Edge Backup + 2-Tier Cache + Owned Local Neural Core) ---------- */
+const AI_V='12.12.0',AI_KEY=IS_STAGING?'6LfYoj8uAAAAAFdbnQVuI7FECGew-DHhkM4gF4eT':'6LcSpD8uAAAAAB4a_AKrTfFoDS0xvIXSfqUIv8Fd';let AIM=null,AIP=null,AI_BEST=-1,AIV_BEST=-1,AI_MOD_SIG='';
+const AI_CACHE=new Map(),AI_COOL={},AI_STAT={cloud:0,edge:0,cache:0,local:0,model:''};
+const AI_MODELS_DEF=['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.5-flash','gemini-2.5-flash','gemini-3.8-flash','gemini-flash-latest'];
+const aiModelsList=()=>Array.isArray(CFG&&CFG.aiModels)&&CFG.aiModels.length?CFG.aiModels:AI_MODELS_DEF;
 const isAppCheckErr=e=>/appcheck|app check|recaptcha|401/i.test(String(e&&(e.code||e.message||e)||''));
 function aiHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 function aiCacheGet(ck){if(!ck)return '';const now=Date.now(),hit=AI_CACHE.get(ck);if(hit&&now-hit.t<3600000){AI_STAT.cache++;return hit.v}
@@ -3344,28 +3353,39 @@ function aiCacheGet(ck){if(!ck)return '';const now=Date.now(),hit=AI_CACHE.get(c
 function aiCacheSet(ck,v){if(!ck||!v)return;const o={v,t:Date.now()};if(AI_CACHE.size>48)AI_CACHE.delete(AI_CACHE.keys().next().value);AI_CACHE.set(ck,o);
   if(String(v).length<12000){const k='wf-aic-'+aiHash(ck),s=JSON.stringify(o);try{sessionStorage.setItem(k,s)}catch(_){}try{localStorage.setItem(k,s)}catch(_){}}}
 function aiWarm(){if(!AIM&&!AIP&&!window.__aiMock)aiModel().catch(()=>{})}
-function aiModel(){if(AIM)return Promise.resolve(AIM);return AIP||(AIP=(async()=>{const b=`https://www.gstatic.com/firebasejs/${AI_V}/`;
+function aiModel(){const list=aiModelsList(),sig=list.join('|');if(AIM&&AI_MOD_SIG===sig)return Promise.resolve(AIM);AIM=null;AI_BEST=-1;return AIP||(AIP=(async()=>{const b=`https://www.gstatic.com/firebasejs/${AI_V}/`;
   const [a,ai,ac]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-ai.js'),import(b+'firebase-app-check.js')]);
   const app=a.getApps().find(x=>x.name==='wf-ai')||a.initializeApp(FB_CFG,'wf-ai');
   if(AI_KEY){try{ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(AI_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn('[Wafadah AI AppCheck init]',e)}}
-  const A=ai.getAI(app,{backend:new ai.GoogleAIBackend()});AIM=AI_MODELS.map(n=>ai.getGenerativeModel(A,{model:n,generationConfig:{temperature:.3}}));return AIM})().catch(e=>{AIP=null;throw e}))}
+  const A=ai.getAI(app,{backend:new ai.GoogleAIBackend()});AIM=list.map(n=>ai.getGenerativeModel(A,{model:n,generationConfig:{temperature:.3}}));AI_MOD_SIG=sig;AIP=null;return AIM})().catch(e=>{AIP=null;throw e}))}
+async function aiEdgeCall(parts,ms){const url=String((CFG&&CFG.aiEdgeUrl)||'').trim();if(!/^https:\/\//.test(url))return null;
+  const txt=typeof parts==='string'?parts:(Array.isArray(parts)?parts.map(p=>p&&p.text||'').filter(Boolean).join('\n'):'');if(!txt)return null;
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),Math.min(ms||20000,20000));
+  try{const hdr={'content-type':'application/json'};if(CFG&&CFG.aiEdgeKey)hdr.authorization='Bearer '+CFG.aiEdgeKey;
+    const r=await fetch(url,{method:'POST',headers:hdr,signal:ctl.signal,body:JSON.stringify({model:(CFG&&CFG.aiEdgeModel)||'@cf/qwen/qwen2.5-7b-instruct',messages:[{role:'user',content:txt}],temperature:.3,max_tokens:1024})});
+    clearTimeout(tm);if(!r.ok)return null;const j=await r.json();
+    const out=(j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||(j&&j.result&&j.result.response)||(j&&j.response)||'';
+    if(out){AI_STAT.edge++;AI_STAT.model=(CFG&&CFG.aiEdgeModel)||'Edge-7B';return{response:{text:()=>String(out)}}}return null}
+  catch(_){clearTimeout(tm);return null}}
 async function aiGen(parts,ms){if(!window.__aiMock&&cbOpen('ai'))throw new Error('unavailable: circuit open');try{const r=await aiGen0(parts,ms);cbOk('ai');return r}catch(e){console.warn('[Wafadah AI]',e&&e.code||'',e&&e.message||e);if(!isAppCheckErr(e)&&/timeout|unavailable|429|503|500|overloaded|network|fetch/i.test(String(e&&e.message)))cbFail('ai');throw e}}
 async function aiGen0(parts,ms){if(window.__aiMock){const t=await window.__aiMock(parts);return{response:{text:()=>t}}}
   const ck=typeof parts==='string'&&parts.length<3600?parts:(Array.isArray(parts)&&parts.length===1&&typeof parts[0]==='object'&&parts[0].text&&!parts[0].inlineData&&parts[0].text.length<3600?parts[0].text:'');
   const cached=aiCacheGet(ck);if(cached)return{response:{text:()=>cached}};
-  const ms0=await aiModel(),now=Date.now();
-  const base=AI_BEST>=0?[AI_BEST,...ms0.map((_,i)=>i).filter(i=>i!==AI_BEST)]:ms0.map((_,i)=>i);
+  const list=aiModelsList(),ms0=await aiModel(),now=Date.now();
+  const base=AI_BEST>=0&&AI_BEST<ms0.length?[AI_BEST,...ms0.map((_,i)=>i).filter(i=>i!==AI_BEST)]:ms0.map((_,i)=>i);
   const ready=base.filter(i=>!(AI_COOL[i]>now));const order=ready.length?ready:base;let err;
   for(let k=0;k<order.length;k++){const idx=order[k],m=ms0[idx],lim=k===0&&order.length>1?Math.min(ms||30000,12000):(ms||30000);
     try{const res=await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),lim))]);
-      AI_BEST=idx;AI_COOL[idx]=0;AI_STAT.cloud++;AI_STAT.model=AI_MODELS[idx];
+      AI_BEST=idx;AI_COOL[idx]=0;AI_STAT.cloud++;AI_STAT.model=list[idx]||'gemini';
       if(ck){try{const tv=res.response.text();if(tv)aiCacheSet(ck,tv)}catch(_){}}return res}
     catch(e){err=e;const msg=String(e&&(e.code||e.message||e)||'');
       if(idx===AI_BEST)AI_BEST=-1;
       if(/404|not found|no longer/i.test(msg))AI_COOL[idx]=Date.now()+1800000;
       else if(/429|503|500|overloaded|unavailable|timeout|resource.?exhausted/i.test(msg))AI_COOL[idx]=Date.now()+45000;
-      if(isAppCheckErr(e)||!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout|resource.?exhausted/i.test(msg))throw e}}
-  throw err}
+      if(isAppCheckErr(e)||!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout|resource.?exhausted/i.test(msg))break}}
+  const edgeRes=await aiEdgeCall(parts,ms);
+  if(edgeRes){if(ck){try{const tv=edgeRes.response.text();if(tv)aiCacheSet(ck,tv)}catch(_){}}return edgeRes}
+  throw err||new Error('unavailable')}
 function speakAr(txt,lang){try{if(!('speechSynthesis' in window)||!txt)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/[#*_`]/g,'').slice(0,360));u.lang=lang||(/[a-zA-Z]{6,}/.test(txt)&&!/[\u0600-\u06FF]/.test(txt)?'en-US':'ar-SA');u.rate=1.04;window.speechSynthesis.speak(u)}catch(_){}}
 async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
 async function aiText(prompt,ms=40000){const r=await aiGen(prompt,ms);return r.response.text().trim().replace(/\*\*/g,'').replace(/^["«“']+|["»”']+$/g,'').trim()}
@@ -3649,7 +3669,7 @@ function menuHTML(st,ctx){
       ${ord&&T.mode==='cart'&&!['cars','realty','furn'].includes(b.type)&&otList(st).length>1?(()=>{const ots=otList(st),u0=UIS[ctx]||{ot:0},brc=pro&&brList(st).length?curBr(st):null,bdm=brc&&u0.brDist&&u0.brDist[brc.id];return `<div class="mn-modebar"><div class="mn-mseg" role="group" aria-label="نوع الطلب">${ots.map((o,k)=>`<button type="button" data-a="mhot" data-k="${k}" class="${(u0.ot||0)===k?'on':''}">${esc(o)}</button>`).join('')}</div>${brc?`<button type="button" class="mn-mbr" data-a="br">${IC.pin}<span>${esc(brc.name)}${bdm?` · ${bdm.km} كم`:''}</span> ▾</button>`:''}</div>`})():''}
       <div class="mn-qrow">${vis.length?`<label class="mn-q">${IC.search}<input data-f="q" type="search" enterkeyhint="search" placeholder="${!['pub','live'].includes(ctx)?'ابحث...':({cars:'ابحث بالاسم أو السعر (مثال: تحت 150000)...',realty:'ابحث بالحي أو النوع أو السعر...',furn:'ابحث بالمقاس أو الغرفة...',hotel:'ابحث في الغرف والمرافق...',clinic:'ابحث بالخدمة أو الطبيب...',salon:'ابحث بالخدمة أو المختص...',store:'ابحث بالمنتج أو السعر...'}[st.biz.type]||'ابحث بالصنف أو السعر (مثال: تحت 30)...')}" aria-label="بحث"><button type="button" class="srch-mic" data-sx="srch-mic" aria-label="بحث صوتي" title="بحث صوتي"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button><button type="button" data-a="qx" aria-label="مسح البحث" hidden>×</button></label>`:''}${vis.length>2?`<div class="mn-vw" role="group" aria-label="${CURLANG==='ar'?'طريقة العرض':'View'}"><button type="button" data-a="view" data-v="list" aria-pressed="${!GV}" aria-label="${CURLANG==='ar'?'عرض قائمة':'List view'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="3" y="14" width="6" height="6" rx="1.5"/><path d="M13 6h8M13 9h5M13 16h8M13 19h5"/></svg></button><button type="button" data-a="view" data-v="grid" aria-pressed="${GV}" aria-label="${CURLANG==='ar'?'عرض شبكة':'Grid view'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button></div>`:''}</div>
     </div>
-    ${seasonOn(b)?`<div class="mn-season s-${esc(b.season)}"><span>${SEASONS[b.season][1]}</span><b>${SEASONS[b.season][2]}</b></div>`:''}${reorderHTML(st,ctx)}${tableBtns(st,ctx)}${grpBar(st,ctx)}${prayNote(st,ctx)}${storiesHTML(st,ctx)}${cgBtn(st,ctx)}${(pickOn(st,ctx)||giftOn(st,ctx)||(grpOn(st,ctx)&&!(UIS[ctx]||{}).grp))&&canOrder(P)?`<div class="mn-wow">${pickOn(st,ctx)?`<button data-sx="pick-open">✨ ${esc(pickLabel(st))}</button>`:''}${giftOn(st,ctx)?`<button data-sx="gift-open">🎁 ${CURLANG==='ar'?'أهدِ من تحب':'Send a gift'}</button>`:''}${grpOn(st,ctx)&&!(UIS[ctx]||{}).grp?`<button data-sx="grp-new"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acct,var(--acc));flex:none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${CURLANG==='ar'?'اطلب مع مجموعتك':'Group order'}</span></button>`:''}</div>`:''}${hhB}${ofHTML(st,ctx,pro)}${promo}${pwaCard(st,ctx)}${loy}${pro&&b.wl&&wlOk(st)?`<button class="mn-wlb" data-a="wl"><i>${IC.clock}</i><span><b>المكان زحمة؟</b><small>سجّل في قائمة الانتظار ونبلغك أول ما يجي دورك</small></span><em>سجّلني</em></button>`:''}${offH}${CINE&&shwH?shwH:featH}${isCars(st)?carBar(st,vis):isRe(st)?reBar(st,vis):isStore(st)?storeBar(st,vis,ctx):''}
+    ${seasonOn(b)?`<div class="mn-season s-${esc(b.season)}"><span>${SEASONS[b.season][1]}</span><b>${SEASONS[b.season][2]}</b></div>`:''}${reorderHTML(st,ctx)}${tableBtns(st,ctx)}${grpBar(st,ctx)}${prayNote(st,ctx)}${storiesHTML(st,ctx)}${cgBtn(st,ctx)}${(pickOn(st,ctx)||giftOn(st,ctx)||(grpOn(st,ctx)&&!(UIS[ctx]||{}).grp))&&canOrder(P)?`<div class="mn-wow">${pickOn(st,ctx)?`<button data-sx="pick-open">✨ ${esc(pickLabel(st))}</button>`:''}${giftOn(st,ctx)?`<button data-sx="gift-open">🎁 ${CURLANG==='ar'?'أهدِ من تحب':'Send a gift'}</button>`:''}${grpOn(st,ctx)&&!(UIS[ctx]||{}).grp?`<button data-sx="grp-new"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--acct,var(--acc));flex:none" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${CURLANG==='ar'?'اطلب مع مجموعتك':'Group order'}</span></button>`:''}</div>`:''}${dnaHTML(st,ctx)}${hhB}${ofHTML(st,ctx,pro)}${promo}${pwaCard(st,ctx)}${loy}${pro&&b.wl&&wlOk(st)?`<button class="mn-wlb" data-a="wl"><i>${IC.clock}</i><span><b>المكان زحمة؟</b><small>سجّل في قائمة الانتظار ونبلغك أول ما يجي دورك</small></span><em>سجّلني</em></button>`:''}${offH}${CINE&&shwH?shwH:featH}${isCars(st)?carBar(st,vis):isRe(st)?reBar(st,vis):isStore(st)?storeBar(st,vis,ctx):''}
     ${secs.length>1?`<nav class="mn-pills" aria-label="الأقسام">${secs.map((s,k)=>`<button data-a="sec" data-id="${s.id}" class="${k?'':'on'}"><i>${pill(s)}</i><span>${esc(N(s))}</span></button>`).join('')}</nav>`:''}${surgeBanner(st)}${passBar(st,ctx)}${qfHTML(st,ctx,vis)}
     ${secs.length?secs.map((s,k)=>{const sp=secSpecial(st,ctx,s,k);if(sp!==null)return sp;const its=s._its||vis.filter(i=>i.sec===s.id);let L=its.map(it=>isCars(st)?carCard(it,st):isRe(st)?reCard(it,st):isStore(st)?storeCard(it,st,ctx):itemCard(it,st)).join('');if(CINE&&HOT&&!isCars(st))L=L.replace('<span class="thw">','<span class="thw"><i class="stm" aria-hidden="true"><u></u><u></u><u></u></i>');return `<section class="mn-sec${s._auto?' sec-auto':''}${s.lay?' lay-'+s.lay:''}" data-sec="${s.id}"${CINE?` style="--sa:${cineAcc(st.look.acc,k,st.look.pal)}"`:''}>${CINE?`<span class="kk" aria-hidden="true">${String(k+1).padStart(2,'0')} <i></i><i></i><i></i></span>`:''}<${ctx==='pub'?'h2':'div'} class="sh">${esc(N(s))} <small>${its.length}</small></${ctx==='pub'?'h2':'div'}>${secHead(st,ctx,s)}<div class="mn-list ${secClass(st,ctx,s,GV)}${isCars(st)||isRe(st)?' cars':''}">${secClass(st,ctx,s,GV)==='compact'&&TYPES[st.biz.type].mode==='cart'?L.replace(/data-a="item"/g,'data-a="upadd"'):L}</div></section>`}).join(''):`<div class="mn-none"><b>القائمة قيد التجهيز</b>نضيف ${T.mode==='book'?'خدماتنا':'أصنافنا'} قريباً</div>`}
     <div class="mn-none" data-none hidden><b>ما لقينا نتائج مطابقة حرفياً</b><span>جرّب كلمة ثانية أو اسأل المضيف الذكي ليرشّح لك فوراً</span><br><button type="button" class="cg-fb" data-sx="cg-from-q">✨ اسأل المضيف الذكي</button></div>
@@ -3833,6 +3853,7 @@ function carSheet(ctx,st,it,gal,P,noOrd){const c=it.car||{},F=carFin(st),stt=c.s
 
 function itemSheet(ctx,id){
   setCur(CTX[ctx]);const st=CTX[ctx],it=st.items.find(i=>i.id===id),T=TYPES[st.biz.type];if(!it)return;
+  dnaTrack(st,it);
   if(ctx==='pub'&&PUBUID)trackItem(PUBUID,id);
   const book=T.mode==='book',P=PLANCTX[ctx]||'pro',OSx=OPENCTX[ctx]||{open:true},closed=!book&&!OSx.open,noOrd=!!st.biz.noOrder;CURPRO=isPro(P);CURLANG=curL(st,ctx);
   const msg=`السلام عليكم، أرغب في ${book?'حجز':'طلب'}: ${it.name}${it.price?` (${fmt(it.price)} ${SAR})`:''}\nالاسم:\nالموعد المناسب:`;
@@ -4445,9 +4466,9 @@ function demoDescT(ty,nm,sec){if(!['restaurant','cafe','store'].includes(ty))ret
   if(ty==='restaurant')return[`${nm} من مطبخنا اليومي بمكونات طازجة، بنكهة تخليك ترجع له كل مرة.`,`${nm} بتتبيلتنا الخاصة، طبق مشبع يكفيك ويزيد.`];
   return null}
 const PLANS=[
- {k:'basic',lim:['فرع واحد','بدون حسابات موظفين','15 طلباً يومياً للمساعد الذكي (مجاناً)','250 محادثة شهرياً للمضيف الصوتي الذكي (مجاناً)'],n:'الأساسية',m:49,y:490,om:69,oy:690,d:'للنشاط الذي يبدأ رحلته الرقمية',f:['منيو وأقسام غير محدودة بـ 4 خطوط فاخرة','✨ كل خنادق الذكاء الاصطناعي مجاناً (المضيف الصوتي + المطابق الذكي + مدير النمو + الأوامر الصوتية)','رابط وباركود للطاولات ومتوافق مع اشتراطات الغذاء والدواء (SFDA)','طلبات على واتساب + الاستلام من السيارة بتنبيه الوصول','خريطة توصيل تفاعلية ورسوم ومناطق وحد أدنى للطلب','كل الطوابع والألوان + ربط دومينك الخاص وإحصائيات الزيارات']},
- {k:'pro',lim:['حتى 5 فروع','5 موظفين','50 طلباً يومياً للمساعد الذكي','1,000 محادثة شهرياً للمضيف الصوتي الذكي'],n:'الاحترافية',m:89,y:890,om:129,oy:1290,d:'للأنشطة التي تستقبل طلبات يومياً',hot:1,f:['كل مزايا الأساسية','⚡ الطلب المباشر داخل الواجهة بدون تحويل للواتساب','💳 الدفع الإلكتروني المباشر (مدى / فيزا / Apple Pay) عبر ميسّر','📲 تطبيق خاص باسم مطعمك يثبّته زبائنك على جوالاتهم','📍 التحديد التلقائي لأقرب فرع وتتبع المندوب المباشر على الخريطة','🔔 وضع تابلت الطلبات (رنين مستمر + طباعة تذكرة المطبخ تلقائياً)','شاشة المطبخ KDS وشاشة عرض أرقام الطلبات وقائمة الانتظار','بطاقة ولاء رقمية بباركود + سلة الطاولة الجماعية وتقسيم الفاتورة','عروض بالوقت (Happy Hour) وسلايدر عروض وأكواد خصم','سقف ذكاء اصطناعي مضاعف (50/يوم + 1,000 محادثة للمضيف + 40 صورة استوديو)','حسابات موظفين بصلاحيات + إدارة الطاولات والتقييمات وإخفاء شعار وِفادة']},
- {k:'gold',lim:['حتى 15 فرعاً','25 موظفاً','200 طلب يومياً للمساعد الذكي','5,000 محادثة شهرياً للمضيف الصوتي الذكي'],n:'وِفادة الذهبية',m:0,y:3999,oy:0,d:'نجهزها عنك من الألف للياء',gold:1,f:['كل مزايا الاحترافية','كاشير احترافي بورديات وجرد صندوق ويشتغل بدون إنترنت','تعديل وإلغاء الأصناف برمز المدير وسجل لكل العمليات','تقسيم الفاتورة ونقل ودمج الطاولات','مخزون ووصفات وتكلفة كل صنف','مشتريات وموردين ومصروفات وقائمة أرباح وضريبة','تجهيز صور احترافية عالية الدقة بالذكاء الاصطناعي من صورك الموجودة','كتابة الأوصاف وإدخال القائمة بالكامل عنك','ربط الدومين عنك + حملة إعلانية أولى مدروسة']}];
+ {k:'basic',lim:['فرع واحد','بدون حسابات موظفين','10 طلبات يومياً للمساعد الذكي','100 محادثة شهرياً للمضيف الصوتي الذكي'],n:'الأساسية',m:49,y:490,om:69,oy:690,d:'للنشاط الذي يبدأ رحلته الرقمية',f:['منيو وأقسام غير محدودة بـ 4 خطوط فاخرة','✨ ذكاء أساسي مجاني (المضيف الصوتي + المطابق الذكي + ذاكرة ذوق الضيف + بحث صوتي)','قراءة المنيو بالذكاء (3/شهر) وكتابة أوصاف فاخرة (40/شهر)','رابط وباركود للطاولات ومتوافق مع اشتراطات الغذاء والدواء (SFDA)','طلبات على واتساب + الاستلام من السيارة + خريطة توصيل تفاعلية','كل الطوابع والألوان + ربط دومينك الخاص وإحصائيات الزيارات']},
+ {k:'pro',lim:['حتى 5 فروع','5 موظفين','50 طلباً يومياً للمساعد الذكي','1,000 محادثة شهرياً للمضيف الصوتي الذكي'],n:'الاحترافية',m:89,y:890,om:129,oy:1290,d:'للأنشطة التي تستقبل طلبات يومياً',hot:1,f:['كل مزايا الأساسية','🧠 حزمة النمو الذكي المتقدمة (مدير النمو + مهندس الكومبو + خطة 7 أيام + محرّك التسعير النفسي)','🎨 استوديو تحسين الصور بالذكاء (40 صورة/شهر) + مهندس الحملات الإعلانية (10/شهر)','⚡ الطلب المباشر داخل الواجهة + الدفع الإلكتروني (مدى / فيزا / Apple Pay)','📲 تطبيق خاص باسم نشاطك + تحديد أقرب فرع وتتبع المندوب المباشر','🔔 وضع تابلت الطلبات + شاشة المطبخ KDS وقائمة الانتظار الرقمية','بطاقة ولاء رقمية بباركود + سلة جماعية + عروض بالوقت وأكواد خصم','حسابات موظفين بصلاحيات + إدارة الطاولات والتقييمات وإخفاء شعار وِفادة']},
+ {k:'gold',lim:['حتى 15 فرعاً','25 موظفاً','200 طلب يومياً للمساعد الذكي','5,000 محادثة شهرياً للمضيف الذكي VIP'],n:'وِفادة الذهبية',m:0,y:3999,oy:0,d:'نجهزها عنك من الألف للياء',gold:1,f:['كل مزايا الاحترافية','👑 الذكاء الأشرس الكامل VIP (أوامر صوتية لتعديل قائمتك + مستشار الأرباح + التنبؤ الذكي بالمخزون)','🚀 سقوف ذكاء ضخمة وغير محدودة (قراءة منيو وحملات وأوصاف بلا حدود + 200 صورة استوديو)','كاشير احترافي بورديات وجرد صندوق ويعمل بدون إنترنت','مخزون ووصفات وتكلفة كل صنف + مشتريات وموردين وقائمة أرباح وضريبة','تجهيز صور احترافية عالية الدقة بالذكاء الاصطناعي من صورك الموجودة','كتابة الأوصاف وإدخال القائمة بالكامل عنك + ربط الدومين وحملة إعلانية أولى']}];
 const SECS=[['food','مطاعم وكافيهات'],['clinic','عيادات ومجمعات'],['salon','صالونات وتجميل'],['hotel','فنادق وشقق'],['store','متاجر'],['cars','معارض سيارات'],['furn','أثاث ومطابخ'],['realty','عقار']];
 const secOf=t=>({restaurant:'food',cafe:'food',clinic:'clinic',salon:'salon',hotel:'hotel',store:'store',cars:'cars',furn:'furn',realty:'realty'})[t]||'food';
 const PLANF={
@@ -4597,11 +4618,11 @@ function denSetup(){const db=document.getElementById('db');if(!db)return;db.clas
 
 /* ===================== Wafadah Suite (appendix 2): plans, AI, growth ===================== */
 const PLAN_V2=Date.parse('2026-12-19T00:00:00+03:00');
-const PL_BASIC={br:1,staff:0,ai:15,scan:5,desc:60,photo:10,cg:250,camp:2,stats:7,langs:2,themes:3,seasons:1,qr:1,crm:50,ups:2,gmaps:0,dropoff:0,radar:0,quiet:0,profit:1,restock:1,voice:1,a86:0,group:0,refer:0,picker:1,gift:0,story:10,stories:0,secret:0,bundle:1,spot:0,sbanner:0,autosec:0,filters:1,events:0,vis:0,weather:0,timesec:0,tv:0,nfc:0,winback:0,praise:0,sectools:1,cgHotel:1,fix:2};
+const PL_BASIC={br:1,staff:0,ai:10,scan:3,desc:40,photo:0,cg:100,camp:0,growth:0,taste:1,stats:7,langs:2,themes:3,seasons:1,qr:1,crm:50,ups:1,gmaps:0,dropoff:0,radar:0,quiet:0,profit:0,restock:0,voice:0,a86:0,group:0,refer:0,picker:1,gift:0,story:5,stories:0,secret:0,bundle:0,spot:0,sbanner:0,autosec:0,filters:1,events:0,vis:0,weather:0,timesec:0,tv:0,nfc:0,winback:0,praise:0,sectools:0,cgHotel:0,fix:1};
 const PLAN_LIMITS={
  basic:PL_BASIC,
- pro:{...PL_BASIC,br:5,staff:5,ai:50,scan:25,desc:300,photo:40,cg:1000,camp:10,stats:90,langs:7,themes:8,seasons:99,qr:5,crm:1e9,ups:2,gmaps:1,dropoff:1,radar:1,quiet:1,profit:1,restock:1,voice:1,group:1,refer:1,picker:1,story:30,stories:3,secret:1,bundle:2,spot:1,sbanner:1,autosec:1,filters:1,events:1,vis:1,timesec:1,tv:1,sectools:1,cgHotel:1,fix:2},
- gold:{...PL_BASIC,br:15,staff:25,ai:200,scan:1e9,desc:1e9,photo:200,cg:5000,camp:1e9,stats:3650,langs:7,themes:99,seasons:99,qr:99,crm:1e9,ups:3,gmaps:2,dropoff:1,radar:2,quiet:2,profit:1,restock:1,voice:1,a86:1,group:2,refer:1,picker:1,gift:1e9,story:1e9,stories:15,secret:1e9,bundle:1e9,spot:1,sbanner:2,autosec:1,filters:1,events:1,vis:2,weather:1,timesec:1,tv:2,nfc:1,winback:1,praise:1,sectools:2,cgHotel:1,fix:3}
+ pro:{...PL_BASIC,br:5,staff:5,ai:50,scan:25,desc:300,photo:40,cg:1000,camp:10,growth:1,taste:1,stats:90,langs:7,themes:8,seasons:99,qr:5,crm:1e9,ups:2,gmaps:1,dropoff:1,radar:1,quiet:1,profit:0,restock:0,voice:0,group:1,refer:1,picker:1,story:30,stories:3,secret:1,bundle:2,spot:1,sbanner:1,autosec:1,filters:1,events:1,vis:1,timesec:1,tv:1,sectools:1,cgHotel:0,fix:2},
+ gold:{...PL_BASIC,br:15,staff:25,ai:200,scan:1e9,desc:1e9,photo:200,cg:5000,camp:1e9,growth:2,taste:1,stats:3650,langs:7,themes:99,seasons:99,qr:99,crm:1e9,ups:3,gmaps:2,dropoff:1,radar:2,quiet:2,profit:1,restock:1,voice:1,a86:1,group:2,refer:1,picker:1,gift:1e9,story:1e9,stories:15,secret:1e9,bundle:1e9,spot:1,sbanner:2,autosec:1,filters:1,events:1,vis:2,weather:1,timesec:1,tv:2,nfc:1,winback:1,praise:1,sectools:2,cgHotel:1,fix:3}
 };
 PLAN_LIMITS.trial={...PLAN_LIMITS.gold,ai:20,scan:5,desc:80,photo:10,cg:150,camp:2};
 PLAN_LIMITS.expired=PL_BASIC;
@@ -4628,8 +4649,8 @@ const QN={scan:'قراءة المنيو بالصورة أو PDF',desc:'كتاب�
 function qGate(k){if(S.demo||qLeft(k)>0)return true;const p=planK(S);upg(QN[k]||'هذه الميزة',p==='gold'?'gold':p==='pro'?'gold':'pro',true);return false}
 const qMeter=(k,label)=>{const L=LIM(k);if(L>=1e8)return `<span class="qmt">${label||QN[k]}: غير محدود</span>`;const u=qUsed(k);return `<span class="qmt${u>=L?' full':''}">${label||QN[k]}: ${fmt(Math.max(0,L-u))} متبقٍّ من ${fmt(L)}${qLife(k)?'':' هذا الشهر'}</span>`};
 /* soft upgrade card */
-const UPG_B={pro:['5 فروع و5 موظفين بصلاحيات','كل اللغات السبع وثمانية ثيمات فاخرة','مضيف وِفادة الذكي لضيوفك','كاشف تسرب المبيعات ومهندس الحملات','الطلب الجماعي وتوجيه تقييمات قوقل','90 يوماً من الإحصائيات والتقارير'],
- gold:['سقف ضخم للذكاء الاصطناعي: 200 طلب يومياً و5,000 محادثة للمضيف الذكي','الإخفاء التلقائي عند نفاد المكوّنات والمخزون','كاشير بدون إنترنت ومحاسبة وموردين وجرد صندوق','تجهيز صور احترافية عالية الدقة وإدخال القائمة بالكامل عنك','ربط الدومين عنك + حملة إعلانية أولى مدروسة + دعم VIP']};
+const UPG_B={pro:['5 فروع و5 موظفين بصلاحيات','1,000 محادثة للمضيف الذكي + 50 طلباً يومياً للمساعد','مدير النمو + مهندس الكومبو + خطة 7 أيام + محرّك التسعير النفسي','استوديو تحسين الصور (40/شهر) + مهندس الحملات الإعلانية (10/شهر)','الطلب المباشر والدفع الإلكتروني + بطاقة الولاء وتقارير 90 يوماً'],
+ gold:['أوامر صوتية لتعديل قائمتك وأسعارك من الجوال + مستشار الأرباح والتنبؤ بالمخزون','سقف ذكاء ضخم VIP: 200 طلب يومياً و5,000 محادثة للمضيف وقراءة منيو وحملات بلا حدود','كاشير بدون إنترنت ومحاسبة وموردين وجرد صندوق وإخفاء تلقائي عند النفاد','تجهيز صور احترافية عالية الدقة وإدخال القائمة بالكامل عنك','ربط الدومين عنك + حملة إعلانية أولى مدروسة + دعم VIP']};
 function upg(feat,need,quota){need=need==='gold'?'gold':'pro';const P=PLANS.find(x=>x.k===need)||{};
   modal(`<div class="upg"><i>${ic('spark')}</i><h2 class="h3">${quota?'وصلت للحد المتاح في باقتك':esc(feat)+' في باقة '+esc(P.n||'')}</h2>
   <p>${quota?`استخدمت حصتك من «${esc(feat)}». رقِّ باقتك إلى «${esc(P.n||'')}» لتحصل على سقف أعلى ومزايا أكثر.`:`هذه الميزة متاحة في باقة «${esc(P.n||'')}». هذا ما تضيفه لك الترقية:`}</p>
@@ -4869,7 +4890,18 @@ function nfcHTML(){const has='NDEFReader' in window;return `<div class="pnl nfc"
   <div class="camu"><b>الرابط المكتوب على البطاقة</b><code dir="ltr">${esc(link())}</code><button class="btn sm gh" data-copytxt="${esc(link())}">نسخ</button></div>
   ${LIM('nfc')?`<div class="acts"><button class="btn sm gd" data-sx="nfc-w" ${has?'':'disabled'}>اكتب على بطاقة NFC الآن</button></div><p class="note">${has?'قرّب البطاقة من ظهر الجوال بعد الضغط على الزر.':'الكتابة المباشرة تعمل من متصفح Chrome على جوالات أندرويد. ومن الآيفون استخدم تطبيق NFC Tools واكتب الرابط أعلاه كسجل URL.'}</p>`:`<button class="btn sm gh" data-sx="upg" data-v="gold" data-f="تهيئة بطاقات NFC">اعرف أكثر</button>`}</div>`}
 SXA['nfc-w']=async a=>{try{const r=new NDEFReader();a.disabled=true;a.textContent='قرّب البطاقة الآن...';await r.write({records:[{recordType:'url',data:link()}]});toast('كُتب الرابط على البطاقة بنجاح')}catch(e){toast('تعذّرت الكتابة: '+(e&&e.name==='NotAllowedError'?'لم يُمنح الإذن':'جرّب مرة ثانية'))}a.disabled=false;a.textContent='اكتب على بطاقة NFC الآن'};
-/* ---------- [AI-7 · V5] Wafadah Agentic Voice & Action Concierge (All 9 Sectors · Zero-Fail) ---------- */
+/* ---------- [MOAT-7] Personal Taste DNA (On-Device Sovereign Guest Brain · 0ms · Forever Free) ---------- */
+function dnaKey(st){return 'wf-dna-'+(st&&st.biz&&(st.biz.slug||st.biz.type)||'x')}
+function dnaRead(st){try{const d=JSON.parse(localStorage.getItem(dnaKey(st))||'null');return d&&typeof d==='object'?d:{s:{},i:{},n:0}}catch(_){return{s:{},i:{},n:0}}}
+function dnaTrack(st,it){if(!st||!it||!it.id)return;try{const d=dnaRead(st);d.n=(+d.n||0)+1;if(it.sec)d.s[it.sec]=(+d.s[it.sec]||0)+1;d.i[it.id]=(+d.i[it.id]||0)+1;if(+it.price>0)d.avg=d.avg?Math.round(d.avg*.7+ +it.price*.3):+it.price;localStorage.setItem(dnaKey(st),JSON.stringify(d))}catch(_){}}
+function dnaPicks(st){if(!st||!(st.items||[]).length)return[];const d=dnaRead(st);if((+d.n||0)<2)return[];
+  const avail=st.items.filter(i=>i.on!==false&&!soldOut(i)&&!(isRe(st)&&reExp(i)));
+  const scored=avail.map(i=>{let sc=(+d.i[i.id]||0)*5+(+d.s[i.sec]||0)*3+((i.badges||[]).length);if(d.avg&&+i.price>0&&Math.abs(+i.price-d.avg)<=d.avg*.4)sc+=2;return{i,sc}}).filter(x=>x.sc>2).sort((a,b)=>b.sc-a.sc);
+  return scored.slice(0,3).map(x=>x.i)}
+function dnaHTML(st,ctx){if(!LIM('taste',st,ctx))return '';const picks=dnaPicks(st);if(!picks.length)return '';
+  const T=TYPES[st.biz.type],ar=CURLANG==='ar';
+  return `<section class="mn-dna" aria-label="${ar?'مختار على ذوقك الخاص':'Picked for your taste'}"><h5><span>✨ ${ar?'مختار على ذوقك الخاص':'Picked for your taste'}</span><small style="opacity:.75;font-weight:500">${ar?'بذاكرة وِفادة الذكية':'Smart Taste DNA'}</small></h5><div class="cgi">${picks.map(it=>{const cart=T.mode==='cart'&&canOrder(PLANCTX[ctx]||'pro')&&!soldOut(it);return `<button class="upc2" data-a="${cart?'upadd':'item'}" data-id="${it.id}"><span class="th">${thumb(it)}</span><span class="n">${esc(N(it))}</span><span class="p">${it.price>0?fmt(it.price)+' '+SAR:''}</span><i>${cart?'+':'›'}</i></button>`}).join('')}</div></section>`}
+/* ---------- [AI-7 · V6] Wafadah Agentic Voice & Action Concierge (All 9 Sectors · Zero-Fail) ---------- */
 const CG_MIC='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>';
 function cgOn(st,ctx){if(!['pub','live','demo-full'].includes(ctx)&&!String(ctx||'').startsWith('demo'))return false;if(st.biz.cg===false)return false;return LIM('cg',st,ctx)>0}
 const CG_SPARK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.1 6.1 6.1 2.1-6.1 2.1L12 19l-2.1-6.2-6.1-2.1 6.1-2.1z"/><path d="M19 15.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" opacity=".8"/></svg>';
@@ -4925,7 +4957,8 @@ function cgCtx(st){const b=st.biz,sec=id=>(st.secs.find(s=>s.id===id)||{}).name|
   const cpns=(b.cpns||[]).filter(c=>c.on!==false&&+c.v>0&&!c.gift).map(c=>`${c.c} (${c.k==='amt'?c.v+' ريال':c.v+'%'})`).join('، ');
   const hh=hhNow(st),fd=freeDel(st),brs=brList(st).map(x=>x.name+(x.addr?' - '+x.addr:'')).join('، ');
   const faqs=(b.faqs||[]).slice(0,5).map(x=>`س: ${x.q} ج: ${x.a}`).join('\n');
-  return `النشاط: ${b.name} (${(TYPES[b.type]||{}).label||''})${b.city?' في '+b.city:''}.\nأوقات العمل: ${b.hours||'غير محددة'}.\n${b.tag?'نبذة: '+b.tag+'\n':''}${b.fal?'رخصة فال: '+b.fal+'\n':''}${fd?'توصيل/شحن مجاني فوق: '+fd+' ريال.\n':''}${b.delTime?'مدة التوصيل: '+b.delTime+'.\n':''}${cpns?'أكواد الخصم الفعالة: '+cpns+'.\n':''}${hh?`عرض الوقت الحالي: ${hh.n||'خصم'} ${hh.v}% حتى ${hh12(hh.t)}.\n`:''}${brs?'الفروع: '+brs+'.\n':''}${b.cgInfo?'سياسات ومعلومات الإدارة:\n'+String(b.cgInfo).slice(0,1200)+'\n':''}${faqs?'الأسئلة الشائعة:\n'+faqs+'\n':''}العناصر:\n${items}`}
+  const dna=dnaPicks(st).map(x=>x.name).join('، ');
+  return `النشاط: ${b.name} (${(TYPES[b.type]||{}).label||''})${b.city?' في '+b.city:''}.\nأوقات العمل: ${b.hours||'غير محددة'}.\n${b.tag?'نبذة: '+b.tag+'\n':''}${b.fal?'رخصة فال: '+b.fal+'\n':''}${fd?'توصيل/شحن مجاني فوق: '+fd+' ريال.\n':''}${b.delTime?'مدة التوصيل: '+b.delTime+'.\n':''}${cpns?'أكواد الخصم الفعالة: '+cpns+'.\n':''}${hh?`عرض الوقت الحالي: ${hh.n||'خصم'} ${hh.v}% حتى ${hh12(hh.t)}.\n`:''}${brs?'الفروع: '+brs+'.\n':''}${dna?'تفضيلات الضيف السابقة (ذاكرة الذوق): '+dna+'.\n':''}${b.cgInfo?'سياسات ومعلومات الإدارة:\n'+String(b.cgInfo).slice(0,1200)+'\n':''}${faqs?'الأسئلة الشائعة:\n'+faqs+'\n':''}العناصر:\n${items}`}
 function cgLocalBrain(st,q){
   const en=!/[\u0600-\u06FF]/.test(q)&&/[a-zA-Z]{3,}/.test(q),nq=arNorm(q),b=st.biz,T=TYPES[b.type];
   const avail=st.items.filter(i=>i.on!==false&&!soldOut(i)&&!(isRe(st)&&reExp(i)));
@@ -5975,9 +6008,9 @@ document.addEventListener('change',e=>{if(e.target.id==='vip-type'){UI.vipT=e.ta
 document.addEventListener('input',e=>{if(e.target.id==='vip-part'){UI.vipP=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);const u=`https://wafadah.com/?type=${encodeURIComponent(UI.vipT||'restaurant')}${UI.vipP?'&partner='+encodeURIComponent(UI.vipP):''}#start`;const cd=$('#vip-url');if(cd)cd.textContent=u;const cp=cd&&cd.parentElement&&$('[data-copytxt]',cd.parentElement);if(cp)cp.dataset.copytxt=u;const wa=cd&&cd.parentElement&&$('a',cd.parentElement);if(wa)wa.href=`https://wa.me/?text=${encodeURIComponent('حياك الله 👋 جهّز واجهتك الإلكترونية على منصة وِفادة السعودية خلال دقائق بدون عمولة مع تجربة 14 يوم مجاناً:\n'+u)}`}});
 SXA['ai-preset']=a=>{
   const P={
-    bal:{trial:{ai:20,cg:150,scan:5,desc:80,photo:10,camp:2},basic:{ai:15,cg:250,scan:5,desc:60,photo:10,camp:2},pro:{ai:50,cg:1000,scan:25,desc:300,photo:40,camp:10},gold:{ai:200,cg:5000,scan:999999999,desc:999999999,photo:200,camp:999999999}},
-    grow:{trial:{ai:35,cg:300,scan:10,desc:150,photo:20,camp:4},basic:{ai:30,cg:600,scan:12,desc:150,photo:25,camp:5},pro:{ai:100,cg:2500,scan:60,desc:600,photo:80,camp:25},gold:{ai:400,cg:15000,scan:999999999,desc:999999999,photo:500,camp:999999999}},
-    eco:{trial:{ai:8,cg:60,scan:3,desc:30,photo:5,camp:1},basic:{ai:8,cg:120,scan:3,desc:30,photo:5,camp:1},pro:{ai:25,cg:500,scan:12,desc:150,photo:20,camp:4},gold:{ai:80,cg:2000,scan:100,desc:1000,photo:80,camp:30}}
+    bal:{trial:{ai:20,cg:150,scan:5,desc:80,photo:10,camp:2},basic:{ai:10,cg:100,scan:3,desc:40,photo:0,camp:0},pro:{ai:50,cg:1000,scan:25,desc:300,photo:40,camp:10},gold:{ai:200,cg:5000,scan:999999999,desc:999999999,photo:200,camp:999999999}},
+    grow:{trial:{ai:35,cg:300,scan:10,desc:150,photo:20,camp:4},basic:{ai:20,cg:250,scan:6,desc:80,photo:5,camp:2},pro:{ai:100,cg:2500,scan:60,desc:600,photo:80,camp:25},gold:{ai:400,cg:15000,scan:999999999,desc:999999999,photo:500,camp:999999999}},
+    eco:{trial:{ai:8,cg:60,scan:3,desc:30,photo:5,camp:1},basic:{ai:5,cg:50,scan:2,desc:20,photo:0,camp:0},pro:{ai:25,cg:500,scan:12,desc:150,photo:20,camp:4},gold:{ai:80,cg:2000,scan:100,desc:1000,photo:80,camp:30}}
   }[a.dataset.v];if(!P)return;
   const lim=JSON.parse(JSON.stringify(CFG.lim||{}));
   ['trial','basic','pro','gold'].forEach(k=>{lim[k]={...(lim[k]||{}),...P[k]}});
@@ -6010,19 +6043,33 @@ SXA['met-csv']=()=>{const rows=admRows();const L=[['الواجهة','الراب�
   const csv='\ufeff'+L.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='wafadah-subscribers.csv';a.click()};
 function admRows(){const A=ADM,now=Date.now();return A.stores.map(st=>{const sub=A.subs[st.uid],p=sub?planOf({},sub):'trial',left=sub?Math.ceil((sub.until-now)/DAY):null;return{...st,sub,p,left,comp:!!(sub&&sub.comp&&p!=='expired')}})}
 
-/* [OWNER-3] AI cost & usage guardrail + Unstoppable 6-Model Engine status */
-function aiCostHTML(rows){const m=qMon(),d=ymd(),cost=+(CFG.aiCost||0),cap=+(CFG.aiCap||0);
+/* [OWNER-3] AI cost & usage guardrail + [MOAT-9] 4-Layer Sovereign AI Engine Control Center */
+function aiCostHTML(rows){const m=qMon(),d=ymd(),cost=+(CFG.aiCost||0),cap=+(CFG.aiCap||0),mods=aiModelsList();
   const us=rows.map(r=>{const q=r.q&&r.q.m===m?r.q:{},day=r.aiu&&r.aiu.d===d?+r.aiu.n||0:0,mon=(+q.scan||0)*4+(+q.desc||0)/10+(+q.photo||0)*0+(+q.camp||0)+(+q.story||0)*0;return{r,day,mon,q}}).sort((a,b)=>(b.mon+b.day)-(a.mon+a.day));
   const tday=us.reduce((a,x)=>a+x.day,0),tmon=us.reduce((a,x)=>a+x.mon,0),est=(tmon+tday*new Date().getDate())*cost,pct=cap?est/cap*100:0;
-  return `<div class="pnl" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--gold) 50%,var(--line))"><div class="ph"><h2 class="h3">⚡ محرك وِفادة AI Ultra — مجاني ولا يتوقف أبداً</h2><span class="tagS s-ready">نشط · 0 $ تكلفة</span></div>
-  <p class="note" style="margin:0 0 8px">يعمل بـ <b>6 نماذج Gemini مجانية بالتتابع التلقائي</b> + ذاكرة كاش مزدوجة (توفّر 75% من الطلبات) + <b>عقل محلي سعودي</b> يتولى الرد فوراً عند أي ضغط أو بلوغ سقف التاجر. كل خنادق الذكاء مجانية للمشتركين بحدود تتحكم بها أنت.</p>
-  <div class="ai-eng-bar">${AI_MODELS.map((mn,i)=>`<span class="tagS ${AI_COOL[i]>Date.now()?'s-prep':'s-ready'}" dir="ltr">${esc(mn)}</span>`).join('')}<span class="tagS s-new">🧠 Local Brain: 100% Ready</span></div>
-  <div class="ai-eng-bar"><span class="note" style="font-weight:700">تغيير حدود كل الباقات بضغطة:</span><button type="button" class="btn sm gh" data-sx="ai-preset" data-v="bal">⚖️ متوازن</button><button type="button" class="btn sm gd" data-sx="ai-preset" data-v="grow">🚀 سخي للنمو</button><button type="button" class="btn sm gh" data-sx="ai-preset" data-v="eco">🛡️ اقتصادي</button></div></div>
-  <div class="kp"><div class="pnl"><span>طلبات المساعد اليوم</span><b>${fmt(tday)}</b></div><div class="pnl"><span>عمليات ذكاء ثقيلة هذا الشهر</span><b>${fmt(Math.round(tmon))}</b><em>قراءة منيو، أوصاف، حملات</em></div><div class="pnl"><span>التكلفة التقديرية هذا الشهر</span><b>${est.toFixed(2)} $</b><em>${cost===0?'باقة Google المجانية (0 $)':cap?`${pct.toFixed(0)}% من سقف ${cap}$`:'بدون سقف محدد'}</em></div></div>
+  return `<div class="pnl" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--gold) 50%,var(--line))"><div class="ph"><h2 class="h3">⚡ محرك وِفادة السيادي (4 طبقات ذكاء — مجاني مدى الحياة ولا يتوقف)</h2><span class="tagS s-ready">نشط · 0 $ تكلفة</span></div>
+  <p class="note" style="margin:0 0 8px"><b>الطبقة 1:</b> 6 نماذج Gemini مجانية بالتتابع (تتحدث تلقائياً لأحدث إصدار عبر <code>gemini-flash-latest</code>) · <b>الطبقة 2:</b> محرك مفتوح المصدر 7B–70B مجاني على Cloudflare Workers AI · <b>الطبقة 3:</b> كاش مزدوج (يوفّر 75%) · <b>الطبقة 4:</b> عقل وِفادة المحلي المملوك للمنصة مدى الحياة (0ms).</p>
+  <div class="ai-eng-bar">${mods.map((mn,i)=>`<span class="tagS ${AI_COOL[i]>Date.now()?'s-prep':'s-ready'}" dir="ltr">${esc(mn)}</span>`).join('')}${CFG.aiEdgeUrl?'<span class="tagS s-ready" dir="ltr">🌐 Edge 7B/8B Connected</span>':'<span class="tagS s-prep">🌐 Edge 7B: جاهز للربط</span>'}<span class="tagS s-new">🧠 Wafadah Local Core: 100%</span></div>
+  <div class="ai-eng-bar"><span class="note" style="font-weight:700">توزيع الحدود على الـ 3 باقات بضغطة:</span><button type="button" class="btn sm gh" data-sx="ai-preset" data-v="bal">⚖️ متوازن (موصى به)</button><button type="button" class="btn sm gd" data-sx="ai-preset" data-v="grow">🚀 سخي للنمو</button><button type="button" class="btn sm gh" data-sx="ai-preset" data-v="eco">🛡️ اقتصادي</button></div>
+  <hr><div class="form" style="gap:10px">
+    <h3 style="margin:0;font-size:15px">🔄 تحديث نماذج الذكاء وربط محرك 7B–70B مفتوح المصدر (بدون مطور)</h3>
+    <label class="f">قائمة نماذج Gemini النشطة (مفصولة بفاصلة — الأول هو الأسرع والأحدث)<input class="in" dir="ltr" id="ai-mods" value="${esc(mods.join(', '))}" placeholder="gemini-3.5-flash-lite, gemini-2.5-flash-lite, gemini-flash-latest"></label>
+    <div class="g2"><label class="f">رابط محرك Cloudflare Workers AI مفتوح المصدر (اختياري · مجاني 10,000 عملية/يوم)<input class="in" dir="ltr" id="ai-eurl" value="${esc(CFG.aiEdgeUrl||'')}" placeholder="https://ai.wafadah.com/v1/chat/completions"></label><label class="f">اسم النموذج المفتوح (7B / 8B / 12B / 70B)<input class="in" dir="ltr" id="ai-emod" value="${esc(CFG.aiEdgeModel||'@cf/qwen/qwen2.5-7b-instruct')}" placeholder="@cf/qwen/qwen2.5-7b-instruct"></label></div>
+    <label class="f">مفتاح الحماية للمحرك (اختياري)<input class="in" type="password" dir="ltr" id="ai-ekey" value="${esc(CFG.aiEdgeKey||'')}" placeholder="اختياري — اتركه فارغاً لو محمي بالدومين"></label>
+    <div class="acts"><button type="button" class="btn gd sm" data-sx="ai-sov-save">💾 احفظ وطبّق التحديث فوراً على كل المنصة</button></div>
+    <details class="gs"><summary>📦 كيف تشغّل نموذج Qwen 2.5 (7B) أو Llama 3 (8B) مجاناً مدى الحياة على حسابك في Cloudflare خلال دقيقتين؟</summary><p class="note" style="margin:6px 0">أنشئ Worker جديد في Cloudflare، أضف Binding باسم <code>AI</code> (Workers AI — مجاني 10,000 Neurons يومياً مدى الحياة)، والصق هذا الكود ثم ضع رابطه في الخانة أعلاه:</p><pre dir="ltr" style="background:var(--sand);padding:10px;border-radius:10px;font-size:11.5px;overflow:auto">export default { async fetch(req, env) {
+  if (req.method === 'OPTIONS') return new Response('', { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+  const { model, messages } = await req.json();
+  const r = await env.AI.run(model || '@cf/qwen/qwen2.5-7b-instruct', { messages });
+  return Response.json(r, { headers: { 'access-control-allow-origin': '*' } });
+}}</pre></details>
+  </div></div>
+  <div class="kp"><div class="pnl"><span>طلبات المساعد اليوم</span><b>${fmt(tday)}</b></div><div class="pnl"><span>عمليات ذكاء ثقيلة هذا الشهر</span><b>${fmt(Math.round(tmon))}</b><em>قراءة منيو، أوصاف، حملات</em></div><div class="pnl"><span>التكلفة التقديرية هذا الشهر</span><b>${est.toFixed(2)} $</b><em>${cost===0?'باقة Google + Cloudflare المجانية (0 $)':cap?`${pct.toFixed(0)}% من سقف ${cap}$`:'بدون سقف محدد'}</em></div></div>
   ${cap&&pct>=80?`<div class="pbn imp"><b>⚠ تجاوزت التكلفة التقديرية 80% من السقف الشهري المحدد.</b></div>`:''}
   <div class="two"><div class="pnl"><h2 class="h3">أعلى 10 متاجر استهلاكاً</h2><div class="rows">${us.slice(0,10).map(x=>`<div class="drp"><div><b>${esc(x.r.name||x.r.slug)}</b><span class="note">${esc(PLAN_N[x.r.p]||'')} · اليوم ${x.day} · قراءة منيو ${+x.q.scan||0} · أوصاف ${+x.q.desc||0} · حملات ${+x.q.camp||0}</span></div>${x.r.p!=='gold'&&x.mon+x.day>20&&x.r.whats?`<a class="btn sm gd" href="https://wa.me/${esc(waNum(x.r.whats))}?text=${encodeURIComponent(owTpl('gold',x.r))}" target="_blank" rel="noopener">اعرض الذهبية</a>`:''}</div>`).join('')||'<div class="empty">لا يوجد استهلاك بعد</div>'}</div></div>
   <div class="pnl form"><h2 class="h3">سقف الميزانية الشهري</h2><div class="g2"><label class="f">السقف الشهري ($)<input class="in" type="number" min="0" id="ai-cap" value="${esc(cap||'')}"></label><label class="f">التكلفة التقديرية لكل طلب ($)<input class="in" type="number" step="0.001" min="0" id="ai-cost" value="${esc(cost)}"></label></div><p class="note">تظهر لك تنبيهات عند بلوغ 80%. الأرقام تقديرية من سجلات الاستخدام في المنصة؛ الفاتورة الفعلية في لوحة Google Cloud.</p><button class="btn gd" data-sx="ai-cap-save" style="justify-self:start">احفظ</button></div></div>`}
-SXA['ai-cap-save']=()=>cfgSave({aiCap:+$('#ai-cap').value||0,aiCost:+$('#ai-cost').value||0.004});
+SXA['ai-cap-save']=()=>cfgSave({aiCap:+$('#ai-cap').value||0,aiCost:+$('#ai-cost').value||0});
+SXA['ai-sov-save']=()=>{const raw=($('#ai-mods').value||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,10);const eu=($('#ai-eurl').value||'').trim();if(eu&&!/^https:\/\//.test(eu)){toast('رابط المحرك يجب أن يبدأ بـ https://');return}AIM=null;AI_BEST=-1;cfgSave({aiModels:raw.length?raw:AI_MODELS_DEF,aiEdgeUrl:eu,aiEdgeModel:($('#ai-emod').value||'').trim()||'@cf/qwen/qwen2.5-7b-instruct',aiEdgeKey:($('#ai-ekey').value||'').trim()},'⚡ تم تحديث محرك الذكاء السيادي لجميع التجار فوراً ✓')};
 
 /* [OWNER-4] broadcast, targeted WhatsApp outreach & changelog */
 function bcAdmHTML(rows){const b=CFG.bc||{},cl=CFG.cl||[],R=Array.isArray(rows)?rows:[],bp=UI.bcp||b.plan||'all',bt=UI.bct||b.type||'all',be3=UI.bce3!==undefined?UI.bce3:!!b.end3;
@@ -7818,14 +7865,38 @@ function localWeekPlan(){
   ];
   return days.map(([day,plat,hook,body])=>({day,plat,hook,body}));
 }
+/* ---------- [MOAT-8] AI Price & Revenue Psychology Engine (Pro & Gold) ---------- */
+function aiPricePsyHTML(){
+  const its=S.items.filter(i=>i.on!==false&&+i.price>0),ty=S.biz.type||'restaurant';
+  if(its.length<2)return '';
+  const ps=its.map(i=>+i.price).sort((a,b)=>a-b),min=ps[0],max=ps[ps.length-1],avg=Math.round(ps.reduce((a,b)=>a+b,0)/ps.length);
+  const cards=[];let lift=0;
+  // 1. Price Anchoring Check
+  if(max<min*1.9&&its.length>=4){lift+=9;cards.push({t:'⚓ فجوة السعر المرساة (VIP Anchor)',b:`أسعارك متقاربة (${fmt(min)}–${fmt(max)} ${SAR}). إضافة باقة/خيار VIP بسعر ~${fmt(Math.round(max*1.45))} ${SAR} يجعل بقية أسعارك تبدو صفقة ذهبية ويرفع الطلب على الفئة الوسطى +14%.`,e:'رفع متوقع: +9% إلى +14%'})}
+  else{cards.push({t:'⚓ تدرّج الأسعار والمرساة ممتاز ✓',b:`تغطي قائمتك نطاقاً صحياً من ${fmt(min)} إلى ${fmt(max)} ${SAR} بمتوسط ${fmt(avg)} ${SAR}.`,e:'توازن تسعيري ممتاز'})}
+  // 2. Charm Pricing Check
+  const flat=its.filter(i=>+i.price>=20&&+i.price<=500&&(+i.price%10===0)).slice(0,3);
+  if(flat.length){lift+=7;cards.push({t:'🎯 فرصة التسعير النفسي (Charm Pricing)',b:`لديك أصناف بأسعار دائرية مثل «${flat[0].name}» (${fmt(flat[0].price)} ${SAR}). تحويلها إلى ${fmt(flat[0].price-1)} ${SAR} أو دمجها في باقة يرفع سرعة قرار الشراء.`,e:'رفع تحويل متوقع: +7%'})}
+  // 3. High-ticket weak description leak
+  const hiWeak=its.filter(i=>+i.price>=avg&&((i.desc||'').trim().length<18)).slice(0,2);
+  if(hiWeak.length){lift+=8;cards.push({t:'💎 تسرّب أرباح في الأصناف الأعلى سعراً',b:`«${hiWeak[0].name}» (${fmt(hiWeak[0].price)} ${SAR}) من أعلى منتجاتك دخلاً لكن وصفه قصير أو ناقص. إضافة وصف بيعي يوضح القيمة يضاعف مبيعاته.`,e:'فرصة ضائعة: +8% دخل شهري'})}
+  // 4. Free-delivery / Bundle AOV Booster
+  if(TYPES[ty].mode==='cart'){const fd=freeDel(S),optFd=Math.round(avg*1.55/5)*5||80;
+    if(!fd||fd<avg*1.1){lift+=11;cards.push({t:'🚚 مضاعف متوسط السلة (التوصيل المجاني)',b:`متوسط الصنف لديك ${fmt(avg)} ${SAR}. ضبط التوصيل المجاني عند ${fmt(optFd)} ${SAR} يجعل المضيف الذكي يقنع العميل تلقائياً بإضافة صنف إضافي (+22% متوسط فاتورة).`,e:'رفع متوسط الفاتورة: +11% إلى +22%'})}
+    else{cards.push({t:'🚚 حد التوصيل المجاني مثالي ✓',b:`الحد الحالي (${fmt(fd)} ${SAR}) متوافق مع متوسط أسعارك، والمضيف الذكي يستغله تلقائياً لزيادة السلة.`,e:'يعمل تلقائياً 24/7'})}}
+  return `<div class="pnl"><div class="ph"><h2 class="h3">🧠 محرّك التسعير النفسي واكتشاف فجوات المبيعات</h2><span class="tagS ${lift>0?'s-prep':'s-ready'}">${lift>0?`فرصة نمو فورية: +${Math.min(38,lift)}%`:'تسعيرك مثالي 🏆'}</span></div>
+    <p class="note" style="margin:0">تحليل رياضي-نفسي فوري لقائمة «${esc(S.biz.name)}» (${its.length} عنصر مسعّر · المتوسط ${fmt(avg)} ${SAR}) بدون أي تكلفة تشغيل.</p>
+    <div class="aig-psy">${cards.map(c=>`<div class="aig-pc"><b>${esc(c.t)}</b><span>${esc(c.b)}</span><em>${esc(c.e)}</em></div>`).join('')}</div></div>`;
+}
 function aiGrowthHTML(){
-  const d=aiGrowthDiag(),combos=UI.aiCombos||null,week=UI.aiWeek||null;
+  const d=aiGrowthDiag(),combos=UI.aiCombos||null,week=UI.aiWeek||null,hasG=LIM('growth')>0||S.demo;
   return `<div class="aig-dir">
     <div class="pnl">
       <div class="ph"><h2 class="h3">${ic('spark')} مدير النمو الذكي — تشخيص واجهتك الحي</h2><span class="tagS ${d.score>=80?'s-ready':d.score>=55?'s-prep':'s-new'}" style="font-size:14px;padding:6px 14px">النتيجة: ${d.score} / 100</span></div>
       <div class="aig-sc"><p class="note" style="margin:0;flex:1">فحص لحظي لـ 6 محاور ترفع مبيعات قطاع «${esc(T().label)}». ${d.score>=85?'واجهتك في أعلى 5% أداءً في السوق السعودي! 🏆':'أصلح المحاور البرتقالية أدناه بضغطة زر لمضاعفة تحويل الزوار.'}</p></div>
       <div class="aig-lev" style="margin-top:12px">${d.levers.map(l=>`<div class="aig-lv ${l.ok?'ok':'warn'}"><b><span>${esc(l.t)}</span><span>${l.ok?'✓':'⚡'}</span></b><span>${esc(l.h)}</span>${!l.ok&&l.act?`<button type="button" class="btn sm gh" style="margin-top:6px;justify-self:start" data-sx="${l.act}">${esc(l.actL)}</button>`:''}</div>`).join('')}</div>
     </div>
+    ${hasG?`${aiPricePsyHTML()}
     <div class="pnl">
       <div class="ph"><h2 class="h3">⚡ مهندس العروض والكومبو الذكي</h2><button type="button" class="btn sm gd" data-sx="ai-combos" ${UI.aiCombosBusy?'disabled':''}>${ic('spark')}${UI.aiCombosBusy?'يصمم العروض…':combos?'ابتكر عروض جديدة':'ابتكر 3 عروض ترفع مبيعاتي'}</button></div>
       <p class="note" style="margin:0 0 10px">يحلل أسعار قائمتك الحقيقية ويبتكر 3 باقات عالية الربح يمكنك تفعيل أي منها في واجهتك بضغطة زر واحدة.</p>
@@ -7835,7 +7906,7 @@ function aiGrowthHTML(){
       <div class="ph"><h2 class="h3">📅 خطة المحتوى الفيروسي لـ 7 أيام</h2><button type="button" class="btn sm gd" data-sx="ai-week" ${UI.aiWeekBusy?'disabled':''}>${ic('spark')}${UI.aiWeekBusy?'يبني الخطة…':week?'جدّد خطة الأسبوع':'اصنع خطة 7 أيام جاهزة'}</button></div>
       <p class="note" style="margin:0 0 10px">جدول أسبوعي كامل لتيك توك وسناب وإنستقرام وواتساب مبني على أصنافك الحقيقية ولهجة السوق السعودي.</p>
       ${week?`<div class="aig-wk">${week.map(w=>`<article class="aig-day"><header><b>${esc(w.day)}</b><small>${esc(w.plat)}</small></header><b style="color:var(--ink);font-size:13px">${esc(w.hook)}</b><p>${esc(w.body)}</p><div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn sm gh" data-sx="cp" data-v="${esc(w.hook+'\n\n'+w.body)}">📋 نسخ</button><a class="btn sm gh" href="https://wa.me/?text=${encUC(w.hook+'\n\n'+w.body)}" target="_blank" rel="noopener">💬 واتساب</a></div></article>`).join('')}</div>`:''}
-    </div>
+    </div>`:`<div class="pnl sxl"><div><b>⚡ مهندس الكومبو + محرّك التسعير النفسي + خطة الـ 7 أيام الفيروسية</b><span class="note">ترقية للباقة الاحترافية تفتح لك حزمة النمو الذكي الكاملة و1,000 محادثة للمضيف الصوتي واستوديو الصور الذكي.</span></div>${lockChip('growth')}<button class="btn sm gd" data-sx="upg" data-v="pro" data-f="حزمة النمو الذكي المتقدمة">ترقية للاحترافية</button></div>`}
   </div>`}
 SXA['ai-combos']=async()=>{
   if(UI.aiCombosBusy)return;

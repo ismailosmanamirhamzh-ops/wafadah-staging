@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261227j">
+<meta name="wf-build" content="20261227k">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -1857,6 +1857,7 @@ pre.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'IBM Plex Sans A
 .cch-log{display:grid;gap:10px;max-height:48vh;overflow:auto;padding:4px 2px;overscroll-behavior:contain;scrollbar-width:thin}
 .cch-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cch-acts .btn{min-height:36px;padding:6px 12px;font-size:12.5px}
+.coach .cgs .chip{white-space:normal;text-align:start;line-height:1.45;max-width:100%}
 .cgf{display:flex;gap:8px;align-items:center}.cgf .in{flex:1;min-width:0}
 .cgs{display:flex;gap:6px;flex-wrap:wrap}
 .cgm{display:grid;gap:8px;max-width:88%;justify-self:start}.cgm p{margin:0;padding:10px 13px;border-radius:16px;line-height:1.7;font-size:14px;background:var(--card);border:1px solid var(--line)}.cgm.u{justify-self:end}.cgm.u p{background:var(--plf);color:#f6eed8;border-color:transparent}
@@ -3446,8 +3447,57 @@ async function aiGen0(parts,ms){if(window.__aiMock){const t=await window.__aiMoc
   const edgeRes=await aiEdgeCall(parts,ms);
   if(edgeRes){if(ck){try{const tv=edgeRes.response.text();if(tv)aiCacheSet(ck,tv)}catch(_){}}return edgeRes}
   throw err||new Error('unavailable')}
-function speakAr(txt,lang){try{if(!('speechSynthesis' in window)||!txt)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(txt).replace(/[#*_`]/g,'').slice(0,360));u.lang=lang||(/[a-zA-Z]{6,}/.test(txt)&&!/[\u0600-\u06FF]/.test(txt)?'en-US':'ar-SA');u.rate=1.04;window.speechSynthesis.speak(u)}catch(_){}}
-async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');return JSON.parse(t)}
+let TTS_VOICES=[];
+function ttsLoadVoices(){try{if('speechSynthesis' in window)TTS_VOICES=window.speechSynthesis.getVoices()||[]}catch(_){}}
+if('speechSynthesis' in window){ttsLoadVoices();try{window.speechSynthesis.addEventListener('voiceschanged',ttsLoadVoices)}catch(_){}}
+function ttsPickVoice(isEn){
+  const list=(TTS_VOICES&&TTS_VOICES.length)?TTS_VOICES:(('speechSynthesis' in window&&window.speechSynthesis.getVoices())||[]);
+  if(!list.length)return null;
+  if(isEn)return list.find(v=>/^en/i.test(v.lang)&&/natural|neural|google|samantha|daniel/i.test(v.name))||list.find(v=>/^en/i.test(v.lang))||null;
+  const ar=list.filter(v=>/^ar/i.test(v.lang));
+  if(!ar.length)return null;
+  return ar.find(v=>/zariyah|hamed/i.test(v.name)&&/natural|online|neural/i.test(v.name))
+    ||ar.find(v=>/natural|neural|online/i.test(v.name))
+    ||ar.find(v=>/google/i.test(v.name))
+    ||ar.find(v=>/maged|majed|tarik|laila|noura|naayf/i.test(v.name))
+    ||ar.find(v=>/^ar-SA/i.test(v.lang))
+    ||ar[0];
+}
+function ttsCleanAr(txt){
+  return String(txt||'')
+    .replace(/https?:\/\/\S+/gi,' الرابط ')
+    .replace(/\u20C1|ر\.س\.?|\bSAR\b/gi,' ريال ')
+    .replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g,'$1 من $2')
+    .replace(/(\d+(?:\.\d+)?)\s*%/g,'$1 بالمئة')
+    .replace(/\bV6\b/gi,' الجيل السادس ')
+    .replace(/\bVIP\b/gi,' في آي بي ')
+    .replace(/\bAI\b/gi,' الذكاء الاصطناعي ')
+    .replace(/\bSFDA\b/gi,' هيئة الغذاء والدواء ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,' ')
+    .replace(/[#*_~`•·|«»"()\[\]<>←→↑↓✓✗⚠]/g,' ')
+    .replace(/[:؛]/g,'، ')
+    .replace(/\s+/g,' ').trim();
+}
+function speakAr(txt,lang){try{if(!('speechSynthesis' in window)||!txt)return;window.speechSynthesis.cancel();
+  const isEn=lang?/^en/i.test(lang):(/[a-zA-Z]{8,}/.test(txt)&&!/[\u0600-\u06FF]/.test(txt));
+  const clean=isEn?String(txt).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,' ').replace(/[#*_`•·|]/g,' ').replace(/\s+/g,' ').trim().slice(0,480):ttsCleanAr(txt).slice(0,520);
+  if(!clean)return;
+  const v=ttsPickVoice(isEn);
+  const parts=clean.split(/(?<=[.!؟?\n])\s+|(?<=،)\s+(?=.{40,})/).map(s=>s.trim()).filter(Boolean).slice(0,6);
+  (parts.length?parts:[clean]).forEach(seg=>{
+    const u=new SpeechSynthesisUtterance(seg);
+    u.lang=isEn?'en-US':(v&&v.lang||'ar-SA');
+    if(v)u.voice=v;
+    u.rate=isEn?1.0:0.95;u.pitch=1.0;u.volume=1.0;
+    window.speechSynthesis.speak(u);
+  });
+}catch(_){}}
+async function aiJSON(parts,ms=90000){const r=await aiGen(parts,ms);let t=r.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
+  try{return JSON.parse(t)}catch(_){
+    const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(__){}}
+    const c=t.indexOf('['),d=t.lastIndexOf(']');if(c>=0&&d>c){try{return JSON.parse(t.slice(c,d+1))}catch(__){}}
+    throw new Error('json_parse');
+  }}
 async function aiText(prompt,ms=40000){const r=await aiGen(prompt,ms);return r.response.text().trim().replace(/\*\*/g,'').replace(/^["«“']+|["»”']+$/g,'').trim()}
 function fileB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
 let AIVM=null,AIIM=null;
@@ -5285,6 +5335,28 @@ function coachLocalBrain(q){
     const top=(its[0]||{}).name||'أبرز أصنافنا';
     return{t:`🔥 خطة مضاعفة مبيعات «${S.biz.name}» اليوم (3 خطوات فورية):\n1) فعّل عرض بارز في واجهتك على «${top}» مع كود خصم VIP15.\n2) شارك رابط واجهتك مع خطة الـ 7 أيام في سناب وتيك توك وواتساب.\n3) فعّل حد التوصيل المجاني ليرفع المضيف V6 متوسط سلة كل عميل تلقائياً.`,acts:[{type:'promo',lbl:'🔥 فعّل العرض الآن',data:{title:`عرض اليوم المميز على ${top}`,text:`لا تفوّت «${top}» اليوم — اطلب مباشرة من واجهتنا بدون انتظار!`}},{type:'coupon',lbl:'🏷️ أنشئ كود VIP15',data:{c:'VIP15',v:15,k:'pct'}},{type:'week',lbl:'📅 اصنع خطة 7 أيام'}]};
   }
+  // 6b. Price Psychology & Revenue Gaps (MOAT #8 inside Copilot V6)
+  if(/(?:تسعير|نفسي|فجوات|اسعار|ارباح|ربح|سعر مرسا)/.test(nq)){
+    const min=ps.length?Math.min(...ps):0,max=ps.length?Math.max(...ps):0,flat=its.filter(i=>+i.price>=20&&+i.price<=500&&+i.price%10===0).slice(0,2);
+    const tips=[];
+    if(max<min*1.9&&its.length>=4)tips.push(`أضف باقة VIP بسعر ~${fmt(Math.round(max*1.45))} ${SAR} كسعر مرساة يرفع الطلب على الفئة الوسطى +14%`);
+    if(flat.length)tips.push(`حوّل الأسعار الدائرية مثل «${flat[0].name}» (${fmt(flat[0].price)} ← ${fmt(flat[0].price-1)} ${SAR}) لتسريع قرار الشراء +7%`);
+    if(!freeDel(S)&&T().mode==='cart')tips.push(`اضبط التوصيل المجاني عند ${fmt(Math.round(avgP*1.55/5)*5||100)} ${SAR} لرفع متوسط الفاتورة +22%`);
+    return{t:`🧠 تحليل التسعير النفسي لـ «${S.biz.name}» (متوسط السعر ${fmt(avgP)} ${SAR}):\n${tips.length?'• '+tips.join('\n• '):'• تدرّج أسعارك متوازن وممتاز! يمكنك مضاعفة الأرباح عبر الكومبو الذكي.'}`,acts:[{type:'combos',lbl:'⚡ ابتكر 3 عروض كومبو'},{type:'freedel',lbl:`🚚 فعّل التوصيل المجاني (${fmt(Math.round(avgP*1.55/5)*5||100)} ${SAR})`,data:{v:Math.round(avgP*1.55/5)*5||100}}]};
+  }
+  // 6c. Reputation Shield & Angry Customer Recovery (MOAT #10 inside Copilot V6)
+  if(/(?:تقييم|تقييمات|ريفيو|غاضب|سلبي|سمعه|سمعة|اعتذار)/.test(nq)){
+    const revs=revList().filter(r=>!r.h),low=revs.filter(r=>r.r<=3),avgR=revs.length?(revs.reduce((a,r)=>a+r.r,0)/revs.length).toFixed(1):'—';
+    return{t:`🛡️ درع السمعة V6 لـ «${S.biz.name}»:\n• متوسط تقييمك: ${avgR} نجوم من ${revs.length} تقييم${low.length?` · رصدت ${low.length} تقييم منخفض يحتاج احتواء سريع بكود اعتذار VIP (SORRY15)!`:' · سمعتك ممتازة ولا توجد تقييمات سلبية 🎉'}`,acts:[{type:'coupon',lbl:'🎁 فعّل كود الاعتذار SORRY15 (15%)',data:{c:'SORRY15',v:15,k:'pct'}},{type:'go',lbl:'افتح درع السمعة والتقييمات ←',data:{page:'dash-reviews'}}]};
+  }
+  // 6d. Inactive Customer Winback (WhatsApp)
+  if(/(?:خامل|ما طلب|استرجاع|عملاء قدام|عملائي|واتساب للعملاء)/.test(nq)){
+    const old=customers().filter(c=>c.ph&&Date.now()-c.last>30*DAY);
+    return{t:`💬 رادار استرجاع العملاء في «${S.biz.name}»:\n• لديك ${old.length?nAr(old.length,'عميل واحد','عميلان','عملاء','عميلاً')+' لم يطلبوا منذ 30 يوماً — أرسل لهم رسالة اشتياق بكود BACK15 (15%) لاسترجاعهم فوراً!':'كل عملائك نشطون أو لم تتجمع قائمة خاملين بعد؛ تقدر تجهّز حملة واتساب لكل عملائك من صفحة العملاء.'}`,acts:[{type:'coupon',lbl:'🏷️ فعّل كود الاسترجاع BACK15',data:{c:'BACK15',v:15,k:'pct'}},{type:'go',lbl:'افتح حملات العملاء ←',data:{page:'dash-customers'}}]};
+  }
+  // 6e. Direct Combos / 7-Day Calendar shortcuts
+  if(/(?:كومبو|باقات|3 عروض)/.test(nq))return{t:'جاهز! سأفتح لك مهندس العروض والكومبو الذكي V6 ليبتكر 3 باقات من أسعارك الحقيقية فوراً.',acts:[{type:'combos',lbl:'⚡ ابتكر 3 عروض كومبو الآن'}]};
+  if(/(?:7 ايام|سبع ايام|اسبوع|تيك توك|سناب|خطة محتوى)/.test(nq))return{t:'جاهز! سأصنع لك خطة محتوى فيروسي كاملة لـ 7 أيام لتيك توك وسناب وإنستقرام وواتساب.',acts:[{type:'week',lbl:'📅 اصنع خطة الـ 7 أيام الآن'}]};
   // 7. KB operational questions
   const kb=kbFind(q);
   if(kb.length){const nm=h=>{let n='';NAVG().forEach(([g,xs])=>xs.forEach(([x,t])=>{if(x===h)n=t}));return n||'افتح القسم'};
@@ -5295,7 +5367,7 @@ function coachLocalBrain(q){
 function coachRender(){
   const H=UI.cch||(UI.cch=[]),rdy=rdyScan(),its=(S.items||[]).filter(i=>i.on!==false),os=ordersIn(30).length;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const chips=['📊 حلّل متجري وش ناقصني أصلحه الآن؟','🔥 كيف أضاعف مبيعاتي اليوم بخطة فورية؟','🏷️ أنشئ لي كود خصم 15% وفعّله الآن','✨ أكمل الأوصاف الناقصة لكل أصنافي','💳 كيف أفعّل الدفع الإلكتروني والدومين؟'];
+  const chips=['📊 حلّل متجري وش ناقصني أصلحه الآن؟','🧠 تحليل التسعير النفسي وفجوات الأرباح','🔥 كيف أضاعف مبيعاتي اليوم بخطة فورية؟','🏷️ أنشئ لي كود خصم 15% وفعّله الآن','✨ أكمل الأوصاف الناقصة لكل أصنافي','🛡️ فحص التقييمات واسترجاع العملاء'];
   modal(`<div class="coach">
     <div class="cch-hd"><h2 class="h3">${ic('spark')} الوكيل التنفيذي الذكي · V6</h2>
       <div class="cch-ctl">${'speechSynthesis' in window?`<button type="button" class="cg-spk" data-sx="cch-spk" aria-pressed="${!!UI.cchSpk}">🔊 ${UI.cchSpk?'شغّال':'صوت'}</button>`:''}${H.length?`<button type="button" class="btn sm gh" data-sx="cch-clr">مسح</button>`:''}</div>
@@ -5458,12 +5530,14 @@ function tmpRevert(st,persist){let ch=0;(st&&st.items||[]).forEach(it=>{if(it.tm
 function arNorm(s){return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[ً-ْٰ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim()}
 function startDictation(btn,onText,onDone){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('المتصفح لا يدعم التسجيل الصوتي — استخدم Chrome أو Safari');return null}
   if(btn._sr){try{btn._sr.stop()}catch(e){}return null}
-  const r=new SR();r.lang='ar-SA';r.interimResults=true;r.continuous=false;let fin='',last='';
-  btn._sr=r;btn.classList.add('on');const sp=btn.querySelector('span');const oldTxt=sp?sp.textContent:btn.textContent;if(sp)sp.textContent='أستمع… اضغط للإيقاف';else btn.textContent='🔴 أستمع…';
+  try{if('speechSynthesis' in window)window.speechSynthesis.cancel()}catch(_){}
+  const r=new SR();r.lang=(CURLANG==='en'&&!/^#dash/.test(location.hash))?'en-US':'ar-SA';r.interimResults=true;r.continuous=false;let fin='',last='';
+  btn._sr=r;btn.classList.add('on');const sp=btn.querySelector('span'),hasSvg=!!btn.querySelector('svg'),oldTxt=sp?sp.textContent:btn.innerHTML;
+  if(sp)sp.textContent='أستمع… اضغط للإيقاف';else if(!hasSvg)btn.textContent='🔴 أستمع…';
   r.onresult=e=>{let f='',im='';for(let i=0;i<e.results.length;i++){const tr=String(e.results[i][0].transcript||'').trim();if(e.results[i].isFinal)f+=(f?' ':'')+tr;else im=tr}fin=f||fin;last=(f+(f&&im?' ':'')+im).trim();if(last&&onText)onText(last)};
   r.onerror=e=>{const c=e&&e.error;toast(c==='not-allowed'||c==='service-not-allowed'?'اسمح للمتصفح بالوصول للميكروفون من إعدادات الموقع':c==='no-speech'?'لم نسمع صوتاً، قرّب الميكروفون وجرّب مرة ثانية':'تعذّر التسجيل الصوتي، جرّب مرة ثانية أو اكتب النص')};
-  r.onend=()=>{btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else btn.textContent=oldTxt;if(onDone)onDone(last||fin)};
-  try{r.start()}catch(e){btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else btn.textContent=oldTxt;toast('تعذّر تشغيل الميكروفون')}return r}
+  r.onend=()=>{btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else if(!hasSvg)btn.innerHTML=oldTxt;if(onDone)onDone(last||fin)};
+  try{r.start()}catch(e){btn._sr=null;btn.classList.remove('on');if(sp)sp.textContent=oldTxt;else if(!hasSvg)btn.innerHTML=oldTxt;toast('تعذّر تشغيل الميكروفون')}return r}
 function voiceLocalParse(raw){const full=String(raw||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const parts=full.split(/[،,\n]+|\s+و(?=(?:ارفع|زود|زد|نزل|خفض|اخف|أخف|اظهر|أظهر|خصم|سعر|اضف|أضف|ضيف|غير|غيّر|وصف|احذف|نفد|خلص|متوفر))/i).map(s=>s.trim()).filter(Boolean);
   const findIt=seg=>{const ns=arNorm(seg);let best=null,sc=0;S.items.forEach(it=>{const ni=arNorm(it.name);if(!ni)return;if(ns.includes(ni)&&ni.length>sc){best=it;sc=ni.length+20}else{const ws=ni.split(/\s+/).filter(w=>w.length>=3);const hits=ws.filter(w=>ns.includes(w)).length;if(hits&&hits/ws.length>=.5&&hits*5>sc){best=it;sc=hits*5}}});return best};
   const ops=[];

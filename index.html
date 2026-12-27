@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228d">
+<meta name="wf-build" content="20261228e">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -5390,7 +5390,7 @@ function coachRender(){
     <p class="note" style="margin:0;font-size:11.5px;text-align:center">يعمل بمحرك وِفادة السيادي V6 (Gemini 3.8 + Llama 70B + العقل الفوري) · دعم بشري: <a href="https://wa.me/${SALES_WA}" target="_blank" rel="noopener">واتساب وِفادة</a></p>
   </div>`);
   $('#mbox').classList.add('wide');
-  const log=$('#cchLog');if(log)log.scrollTop=log.scrollHeight;
+  const log=$('#cchLog');if(log)log.scrollTop=H.length?log.scrollHeight:0;
   const f=$('#coachF');if(f)f.addEventListener('submit',e=>{e.preventDefault();coachAsk($('#coachQ').value)});
   const mb=$('#cchMic');if(mb)mb.addEventListener('click',()=>startDictation(mb,txt=>{$('#coachQ').value=txt},fin=>{if(fin)coachAsk(fin)}));
 }
@@ -9982,6 +9982,15 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .sxd .upl .th{width:56px!important;height:56px!important;border-radius:10px!important;flex:none!important}
 .sxd .g2{gap:12px!important;align-items:end!important}
 .sxd .ckl{margin:4px 0!important;display:flex!important;align-items:center!important;gap:8px!important}
+.coach{display:flex!important;flex-direction:column!important;max-height:min(82dvh,650px)!important;gap:10px!important;overflow:hidden!important}
+.coach .cch-hd,.coach .cch-stat,.coach .cgf{flex-shrink:0!important}
+.coach .cch-log{flex:1 1 auto!important;min-height:110px!important;max-height:none!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:4px 2px!important}
+.coach .cgf{padding-top:8px!important;border-top:1px solid var(--line)!important;background:var(--bg)!important;position:sticky!important;bottom:0!important;z-index:4}
+.cgb{display:flex!important;flex-direction:column!important;max-height:min(84dvh,660px)!important;gap:10px!important;overflow:hidden!important}
+.cgb .cg-hd,.cgb .cgf{flex-shrink:0!important}
+.cgb .cgl{flex:1 1 auto!important;min-height:110px!important;max-height:none!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:4px 2px!important}
+.cgb .cgf{padding-top:8px!important;border-top:1px solid var(--m-line,var(--line))!important;position:sticky!important;bottom:0!important;z-index:4}
+@media(max-width:760px){.coach{max-height:78dvh!important;gap:8px!important}.cch-hd{padding:9px 12px!important;padding-inline-end:48px!important}.cch-hd h2{font-size:16px!important;line-height:1.3!important}.cch-stat{padding:6px 10px!important;font-size:11.5px!important}.coach .cgs .chip{font-size:12.5px!important;padding:6px 10px!important}.cgb{max-height:80dvh!important}}
 </style>
 </body>
 </html>

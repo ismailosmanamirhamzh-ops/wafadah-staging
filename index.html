@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228x">
+<meta name="wf-build" content="20261228y">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -3367,7 +3367,7 @@ const FB_CFG=IS_STAGING?{apiKey:"AIzaSyCfshBY4voWcfXgsROL3EbvpZqoIQTnFNM",authDo
 if(IS_STAGING){document.title='[تجريبي] '+document.title;const mr=document.createElement('meta');mr.name='robots';mr.content='noindex,nofollow';document.head.appendChild(mr);document.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.className='stgbar';b.textContent='نسخة تجريبية للاختبار · البيانات هنا منفصلة عن المنصة الأصلية';document.body.prepend(b)})}
 const FBV='10.14.1';
 let FB=null,UID=null,SRC='local',PUB=null,PUBUID=null;
-const IMG={};
+const IMG={},IMG_DIRTY=new Set();
 const safeImg=u=>{u=String(u||'');return /^(data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$|img\/(s\/)?[\w-]+\.(jpg|webp)$|https:\/\/[^\s"'<>]+$)/i.test(u)?u:''};
 function hex2hsl(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return [Math.round(H),Math.round(S*100),Math.round(l*100)]}
 const hsl=(h,s,l)=>`hsl(${h} ${Math.max(0,Math.min(100,s))}% ${Math.max(0,Math.min(100,l))}%)`;
@@ -3580,9 +3580,10 @@ function save(){
 async function cloudSave(){
   if(SRC!=='fb'||!UID||!S)return;
   const ups=[];
-  const take=v=>{if(v&&String(v).startsWith('data:')){const id=uid()+uid();IMG[id]=v;ups.push(FB.fs.setDoc(fsd('stores',UID,'imgs',id),{d:v}));return 'fs:'+id}return v};
+  const upOne=id=>{const d=IMG[id];if(!d)return;IMG_DIRTY.add(id);ups.push(FB.fs.setDoc(fsd('stores',UID,'imgs',id),{d}).then(()=>IMG_DIRTY.delete(id)))};
+  const take=v=>{if(v&&String(v).startsWith('data:')){const id=uid()+uid();IMG[id]=v;upOne(id);return 'fs:'+id}if(v&&String(v).startsWith('fs:')){const id=String(v).slice(3);if(IMG_DIRTY.has(id)&&IMG[id])upOne(id)}return v};
   S.items.forEach(i=>{i.img=take(i.img);if(i.imgs)i.imgs=i.imgs.map(take)});S.biz.logo=take(S.biz.logo);S.biz.cover=take(S.biz.cover);S.biz.slides=(S.biz.slides||[]).map(take);(S.biz.offers||[]).forEach(o=>{o.img=take(o.img)});S.biz.promoImg=take(S.biz.promoImg);S.biz.aboutImg=take(S.biz.aboutImg);S.secs.forEach(x=>{if(x.ban)x.ban=take(x.ban)});S.items.forEach(i=>{if(i.img2)i.img2=take(i.img2)});
-  if(S.biz.video&&String(S.biz.video).startsWith('data:video/')){const d=S.biz.video,id=uid()+uid(),CH=800000,n=Math.ceil(d.length/CH);for(let k=0;k<n;k++){const c=d.slice(k*CH,(k+1)*CH);IMG[id+'_'+k]=c;ups.push(FB.fs.setDoc(fsd('stores',UID,'imgs',id+'_'+k),{d:c}))}S.biz.video='vid:'+id+':'+n}
+  if(S.biz.video&&String(S.biz.video).startsWith('data:video/')){const d=S.biz.video,id=uid()+uid(),CH=700000,n=Math.ceil(d.length/CH);for(let k=0;k<n;k++){const c=d.slice(k*CH,(k+1)*CH);IMG[id+'_'+k]=c;upOne(id+'_'+k)}S.biz.video='vid:'+id+':'+n}
   await Promise.all(ups);
   const {orders,_staff,audit,_mpin,_pd,...rest0}=S,pv={};let rest={};Object.keys(rest0).forEach(k=>{(PRIVK.includes(k)?pv:rest)[k]=rest0[k]});try{await FB.fs.setDoc(fsd('stores',UID,'priv','data'),{d:JSON.parse(JSON.stringify(pv)),updated:Date.now()})}catch(e){rest=rest0}if(S._pd){S._pd=0;FB.fs.setDoc(fsd('stores',UID,'priv','main'),{audit:(S.audit||[]).slice(0,400),mpin:S._mpin||''}).catch(()=>{})}
   await FB.fs.setDoc(fsd('stores',UID),{state:JSON.parse(JSON.stringify(rest)),slug:S.biz.slug||'',updated:Date.now()},{mergeFields:['state','slug','updated']});
@@ -7382,7 +7383,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261228x';
+const NEWS_VER='20261228y';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -10078,7 +10079,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228x) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228y) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10100,7 +10101,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn-qf .chip[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#fff)!important;border-color:var(--acc)!important;font-weight:700!important}
 .mnb-tag{color:var(--acc-ink,#fff)!important}
 .cgb .cgm.u p{color:var(--acc-ink,#fff)!important}
-/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228x) */
+/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228y) */
 #v-home .nav,.hsec-bar,.mn-cb,.mcta,.mn.th-cine .mn-pills,#v-home .hero .sfda,#v-home .float,.stp-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-home .nav{background:rgba(250,246,238,.97)!important;will-change:transform;contain:layout style}
 .hsec-bar{background:rgba(8,36,28,.92)!important}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228u">
+<meta name="wf-build" content="20261228v">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -4077,13 +4077,17 @@ async function bkRelease(o){if(!o||!o.bk)return;const b=o.bk,ids=b.n?Array.from(
 function gcalUrl(title,bk,details,loc){let dates;if(bk.n)dates=`${bk.d}/${addDays(bk.d,bk.n)}`;else{const m0=tmin(hm(bk.t))||0,m1=m0+(bk.m||30),f=v=>String(Math.floor(v/60)%24).padStart(2,'0')+String(v%60).padStart(2,'0')+'00',d1=m1>=1440?addDays(bk.d,1):bk.d;dates=`${bk.d}T${f(m0)}/${d1}T${f(m1)}`}
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encUC(title)}&dates=${dates}&ctz=Asia/Riyadh&details=${encUC(details||'')}${loc?'&location='+encUC(loc):''}`}
 const bkTxt=o=>{const b=o.bk;if(!b)return '';return b.n?`${dayLbl(b.d,1)} ← ${dayLbl(addDays(b.d,b.n),1)} · ${nAr(b.n,'ليلة','ليلتين','ليالٍ','ليلة')}`:`${dayLbl(b.d,1)} · ${fmt12(hm(b.t))}`};
-async function saveOrder(ctx,st,od){const target=bkTarget(ctx);
+async function saveOrder(ctx,st,od){
+  if(ctx==='pub'&&!FB){try{await fbInit()}catch(e){}}
+  if(ctx==='pub'&&!PUBUID&&FB){try{const sl=(st&&st.biz&&st.biz.slug)||window.__WF_SLUG||new URLSearchParams(location.search).get('m')||'';if(sl){const su=localStorage.getItem('wf-su-'+sl.toLowerCase())||'';if(su)PUBUID=su;else{const sd=await FB.fs.getDoc(fsd('slugs',sl.toLowerCase()));if(sd.exists())PUBUID=sd.data().uid}}}catch(e){}}
+  const target=bkTarget(ctx);
   if(target&&FB){
     try{od.no=await nextNo(target,st)}catch(er){}
     const mkSafe=o=>{const pmTag=o.payMethod&&o.payMethod!=='cash'?payMethodLbl(o.payMethod):'';const dirTag=o.direct?'طلب مباشر':'';const who2=String([o.who,pmTag,dirTag].filter(Boolean).join(' · ')).slice(0,80)||'زبون';return{no:+o.no||(1000+Math.floor(Math.random()*9000)),st:'new',at:+o.at||Date.now(),type:String(o.type||'استلام').slice(0,30),who:who2,nm:String(o.nm||'').slice(0,40),ph:String(o.ph||'').slice(0,15),total:+o.total||0,lines:Array.isArray(o.lines)?o.lines:[],...(o.bk?{bk:o.bk}:{})}};
     let r=null;
-    try{r=await FB.fs.addDoc(fsc('stores',target,'orders'),od)}
-    catch(e1){try{const safeOd=mkSafe(od);r=await FB.fs.addDoc(fsc('stores',target,'orders'),safeOd);od.who=safeOd.who}catch(e2){console.error('saveOrder failed:',e1,e2)}}
+    const safeOd=mkSafe(od);
+    try{r=await FB.fs.addDoc(fsc('stores',target,'orders'),safeOd);od.who=safeOd.who}
+    catch(e1){console.error('saveOrder failed:',e1);toast('تعذر حفظ الطلب في السحابة ('+(e1&&e1.code||'err')+') — أرسل الطلب عبر واتساب')}
     if(r&&r.id){od.id=r.id;if(ctx==='pub')utmOrder(target);if(ctx==='live')S.orders.unshift({...od});if(!od.bk){const baseTrk={no:od.no,st:'new',at:od.at,k:String(od.type||'').slice(0,20)};FB.fs.setDoc(fsd('stores',target,'track',r.id),od.loc?{...baseTrk,loc:od.loc}:baseTrk).catch(()=>FB.fs.setDoc(fsd('stores',target,'track',r.id),baseTrk).catch(()=>{}))}}
   }
   else if(ctx==='live'){const dd=ymd();S.seq=S.seq&&(!S.biz.seqDaily||S.seq.d===dd)?{n:S.seq.n+1,d:dd}:{n:1,d:dd};od.no=S.seq.n;od.id=uid();S.orders.unshift({...od});save()}
@@ -7351,7 +7355,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261228u';
+const NEWS_VER='20261228v';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -9892,6 +9896,7 @@ async function bootPublic(slug){
   const box=$('#fullM'),bEl=$('#wf-boot'),qp0=new URLSearchParams(location.search);
   let earlyHit=false;
   if(!qp0.get('drv')&&!qp0.get('sup')&&!qp0.get('tv')){
+    try{const su=(window.__WF_BOOT&&window.__WF_BOOT.slug===slug&&window.__WF_BOOT.uid)||localStorage.getItem('wf-su-'+slug)||'';if(su)PUBUID=su}catch(e){}
     try{const raw=localStorage.getItem('wf-pub-'+slug);if(raw){const cc=JSON.parse(raw);if(cc&&cc.st&&cc.st.biz&&Date.now()-(+cc.ts||0)<24*36e5){PUB=cc.st;PUB.orders=[];PUBSUB=cc.sub||null;UIS.pub={ot:0,promo:true,intro:1};CART.pub={};mountMenu(box,PUB,'pub');bootDone();earlyHit=true}}}catch(e){}
   }
   if(!earlyHit&&bEl&&!bEl.classList.contains('wfb-biz')){try{const cm=JSON.parse(localStorage.getItem('wf-sb-'+slug)||'null');if(cm&&cm.name)brandBootSplash(cm)}catch(e){}}
@@ -9902,6 +9907,7 @@ async function bootPublic(slug){
     let uid=(window.__WF_BOOT&&window.__WF_BOOT.slug===slug&&window.__WF_BOOT.uid)||'';
     if(!uid){try{uid=localStorage.getItem('wf-su-'+slug)||''}catch(e){}}
     if(!uid){const sd=await FB.fs.getDoc(fsd('slugs',slug));if(!sd.exists())throw new Error('nf');uid=sd.data().uid}
+    PUBUID=uid;
     let [st,,subDoc]=await Promise.all([FB.fs.getDoc(fsd('stores',uid)),loadImgs(uid),FB.fs.getDoc(fsd('subs',uid)).catch(()=>null)]);
     if(!st||!st.exists()||((st.data().state&&st.data().state.biz&&st.data().state.biz.slug||'').toLowerCase()!==slug&&!window.__WF_HOST)){
       const sd=await FB.fs.getDoc(fsd('slugs',slug));if(!sd.exists())throw new Error('nf');uid=sd.data().uid;
@@ -10043,7 +10049,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228u) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228v) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10065,7 +10071,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn-qf .chip[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#fff)!important;border-color:var(--acc)!important;font-weight:700!important}
 .mnb-tag{color:var(--acc-ink,#fff)!important}
 .cgb .cgm.u p{color:var(--acc-ink,#fff)!important}
-/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228u) */
+/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228v) */
 #v-home .nav,.hsec-bar,.mn-cb,.mcta,.mn.th-cine .mn-pills,#v-home .hero .sfda,#v-home .float,.stp-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-home .nav{background:rgba(250,246,238,.97)!important;will-change:transform;contain:layout style}
 .hsec-bar{background:rgba(8,36,28,.92)!important}

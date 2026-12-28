@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228w">
+<meta name="wf-build" content="20261228x">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -3534,12 +3534,39 @@ async function aiMenuFromImage(f){const kind=T().mode==='book'?'قائمة خد�
   const ms=await aiVisionModels();const ord=AIV_BEST>=0?[AIV_BEST,...ms.map((_,i)=>i).filter(i=>i!==AIV_BEST)]:ms.map((_,i)=>i);let err;
   for(const idx of ord){const m=ms[idx];try{const r=await Promise.race([m.generateContent(parts),new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),120000))]);const its=aiParseItems(r.response.text());cbOk('ai');if(its.length){AIV_BEST=idx;return{items:its}}err=new Error('empty')}catch(e){err=e;if(idx===AIV_BEST)AIV_BEST=-1;if(!/404|429|503|500|overloaded|not found|no longer|unavailable|timeout|empty|JSON/i.test(String(e&&e.message)))throw e}}
   throw err}
-async function loadImgs(uid){try{const q=await FB.fs.getDocs(fsc('stores',uid,'imgs'));q.forEach(d=>{IMG[d.id]=d.data().d})}catch(e){}}
+function imgIdsOf(st){
+  if(!st)return [];
+  const b=st.biz||{},raw=[b.logo,b.cover,...(b.slides||[]),...(b.offers||[]).map(o=>o&&o.img),b.promoImg,b.aboutImg,...(st.secs||[]).map(x=>x&&x.ban),...(st.items||[]).flatMap(i=>i?[i.img,i.img2,...(i.imgs||[])]:[])];
+  return [...new Set(raw.filter(v=>v&&String(v).startsWith('fs:')).map(v=>String(v).slice(3)))];
+}
+async function loadImgs(uid,st){
+  const ids=st?imgIdsOf(st):[];
+  if(ids.length){
+    const miss=ids.filter(id=>!IMG[id]);
+    for(let k=0;k<miss.length;k+=12){
+      await Promise.allSettled(miss.slice(k,k+12).map(id=>FB.fs.getDoc(fsd('stores',uid,'imgs',id)).then(d=>{if(d.exists()&&d.data().d)IMG[id]=d.data().d})));
+    }
+    return;
+  }
+  try{const q=await FB.fs.getDocs(fsc('stores',uid,'imgs'));q.forEach(d=>{if(!/_d+$/.test(d.id))IMG[d.id]=d.data().d})}catch(e){}
+}
+async function loadVidBg(uid,st,onReady){
+  const v=String(st&&st.biz&&st.biz.video||'');if(!v.startsWith('vid:'))return;
+  const [,id,n]=v.split(':'),cnt=+n||0;if(!id||!cnt||VIDURL[id])return;
+  try{
+    for(let k=0;k<cnt;k+=3){
+      const batch=[];for(let j=k;j<Math.min(cnt,k+3);j++)if(!IMG[id+'_'+j])batch.push(j);
+      if(batch.length)await Promise.all(batch.map(j=>FB.fs.getDoc(fsd('stores',uid,'imgs',id+'_'+j)).then(d=>{if(d.exists()&&d.data().d)IMG[id+'_'+j]=d.data().d})));
+    }
+    if(vidSrc(v)&&typeof onReady==='function')onReady();
+  }catch(e){}
+}
 async function loadStore(uid){
   const snap=await FB.fs.getDoc(fsd('stores',uid));
   if(!snap.exists())return null;
-  await loadImgs(uid);
-  const st=sanitizeStore(snap.data().state);st.orders=[];st._staff=snap.data().staff||{};st._vf=!!snap.data().vf;try{tmpRevert(st);(st.items||[]).forEach(i=>{if(i.hideU&&Date.now()>i.hideU)i.on=true})}catch(e){}
+  const st=sanitizeStore(snap.data().state);
+  await loadImgs(uid,st);
+  loadVidBg(uid,st,()=>{if(typeof curPage!=='undefined'&&curPage==='dash-look')rerender()});st.orders=[];st._staff=snap.data().staff||{};st._vf=!!snap.data().vf;try{tmpRevert(st);(st.items||[]).forEach(i=>{if(i.hideU&&Date.now()>i.hideU)i.on=true})}catch(e){}
   try{const q=await FB.fs.getDocs(FB.fs.query(fsc('stores',uid,'orders'),FB.fs.orderBy('at','desc'),FB.fs.limit(300)));q.forEach(d=>st.orders.push({id:d.id,...d.data()}))}catch(e){}
   return st;
 }
@@ -7355,7 +7382,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261228w';
+const NEWS_VER='20261228x';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -9354,7 +9381,7 @@ function itemForm(it,secId){
     if(isNew)S.items.push({id:uid(),on:true,cr:Date.now(),art:it.art,bg:it.bg,...d});else Object.assign(S.items.find(x=>x.id===it.id),d);
     syncStock();save();closeM();rerender();toast(isNew?'انضاف العنصر':'انحفظت التعديلات')});
 }
-function shrink(file,max,q){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const hiMax=Math.max(max||1800,max<=450?900:1800);const k=Math.min(1,hiMax/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const isPng=/image\/png/i.test(file&&file.type||'');let out='';if(isPng&&hiMax<=900){out=c.toDataURL('image/png')}else{out=c.toDataURL('image/webp',q||.92);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',q||.92)}res(out)};im.onerror=()=>{toast('تعذّرت قراءة هذه الصورة، جرّب صورة بصيغة JPG أو PNG');res('')};im.src=r.result};r.onerror=()=>{toast('تعذر قراءة الصورة');res('')};r.readAsDataURL(file)})}
+function shrink(file,max,q){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const hiMax=Math.max(max||1800,max<=450?900:1800);const k=Math.min(1,hiMax/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const isPng=/image\/png/i.test(file&&file.type||'');let out='';if(isPng&&hiMax<=900){out=c.toDataURL('image/png')}if(!out||out.length>750000){for(const qq of [q||.9,0.82,0.72,0.6]){out=c.toDataURL('image/webp',qq);if(!out.startsWith('data:image/webp'))out=c.toDataURL('image/jpeg',qq);if(out.length<=750000)break}}res(out)};im.onerror=()=>{toast('تعذّرت قراءة هذه الصورة، جرّب صورة بصيغة JPG أو PNG');res('')};im.src=r.result};r.onerror=()=>{toast('تعذر قراءة الصورة');res('')};r.readAsDataURL(file)})}
 function secForm(s){modal(`<h2 class="h3">${s?'تعديل القسم':'قسم جديد'}</h2><form id="sf" class="form"><label class="f">اسم القسم<input class="in" id="sf-n" value="${esc(s?s.name:'')}" required maxlength="30"></label>${hasEn(S)?`<label class="f">اسم القسم بالإنجليزي<input class="in" dir="ltr" id="sf-ne" value="${esc(s&&s.name_en||'')}" maxlength="30"></label>`:''}${secExtForm(s)}<div class="acts"><button class="btn">حفظ</button><button class="btn gh" type="button" data-close>إلغاء</button></div></form>`);
   UI.sfBan=null;secExtBind();$('#mbox').classList.add('wide');
   $('#sf').addEventListener('submit',e=>{e.preventDefault();const n=$('#sf-n').value.trim(),ne=($('#sf-ne')||{value:''}).value.trim();if(!n)return;let x=s;if(s){s.name=n;s.name_en=ne}else{x={id:uid(),name:n,name_en:ne};S.secs.push(x)}secExtRead(x);save();closeM();rerender()})}
@@ -9908,13 +9935,15 @@ async function bootPublic(slug){
     if(!uid){try{uid=localStorage.getItem('wf-su-'+slug)||''}catch(e){}}
     if(!uid){const sd=await FB.fs.getDoc(fsd('slugs',slug));if(!sd.exists())throw new Error('nf');uid=sd.data().uid}
     PUBUID=uid;
-    let [st,,subDoc]=await Promise.all([FB.fs.getDoc(fsd('stores',uid)),loadImgs(uid),FB.fs.getDoc(fsd('subs',uid)).catch(()=>null)]);
+    let [st,subDoc]=await Promise.all([FB.fs.getDoc(fsd('stores',uid)),FB.fs.getDoc(fsd('subs',uid)).catch(()=>null)]);
     if(!st||!st.exists()||((st.data().state&&st.data().state.biz&&st.data().state.biz.slug||'').toLowerCase()!==slug&&!window.__WF_HOST)){
       const sd=await FB.fs.getDoc(fsd('slugs',slug));if(!sd.exists())throw new Error('nf');uid=sd.data().uid;
-      [st,,subDoc]=await Promise.all([FB.fs.getDoc(fsd('stores',uid)),loadImgs(uid),FB.fs.getDoc(fsd('subs',uid)).catch(()=>null)]);
+      [st,subDoc]=await Promise.all([FB.fs.getDoc(fsd('stores',uid)),FB.fs.getDoc(fsd('subs',uid)).catch(()=>null)]);
       if(!st||!st.exists())throw new Error('nf');
     }
     PUBUID=uid;PUB=st.data().state;PUB.orders=[];PUB._payOff=!!st.data().payOff;
+    await loadImgs(uid,PUB);
+    loadVidBg(uid,PUB,()=>{if(PUB&&PUBUID===uid&&$('#fullM'))mountMenu($('#fullM'),PUB,'pub')});
     try{PUBSUB=subDoc&&subDoc.exists()?{plan:subDoc.data().plan,until:tsMs(subDoc.data().until)}:null}catch(e){PUBSUB=null}
     try{localStorage.setItem('wf-su-'+slug,PUBUID);const lg0=imgSrc(PUB.biz.logo);localStorage.setItem('wf-sb-'+slug,JSON.stringify({name:PUB.biz.name||'',tag:PUB.biz.tag||'',acc:(PUB.look||{}).acc||'',logo:lg0&&lg0.length<120000?lg0:''}));const snap=JSON.stringify({st:PUB,sub:PUBSUB,ts:Date.now()});if(snap.length<320000)localStorage.setItem('wf-pub-'+slug,snap)}catch(e){}
     document.title=PUB.biz.seoT||(PUB.biz.name+' | وِفادة');try{const md=document.querySelector('meta[name=description]');const dv=PUB.biz.seoD||PUB.biz.tag;if(md&&dv)md.setAttribute('content',dv)}catch(e){}try{if(isPro(planOf(PUB,PUBSUB)))injectApps(PUB.biz.apps||{})}catch(e){}try{const d=[PUB.biz.tag,PUB.biz.city,T0(PUB)].filter(Boolean).join(' · ');const sm=(n,c,a='name')=>{let m=document.querySelector(`meta[${a}="${n}"]`);if(m)m.setAttribute('content',c)};sm('description',PUB.biz.name+' — '+d);sm('og:title',PUB.biz.name,'property');sm('og:description',d,'property');sm('og:url',pubURL(slug),'property');const cl=document.querySelector('link[rel=canonical]');if(cl)cl.href=pubURL(slug)}catch(e){}if(!earlyHit)CART.pub={};const qp=qp0;if(qp.get('drv')){bootDone();bootDriver(box,PUBUID,String(qp.get('drv')));return}if(qp.get('sup')){bootDone();bootSupplier(box,PUBUID,String(qp.get('sup')));return}if(qp.get('tv')){bootDone();if(!isPro(planOf(PUB,PUBSUB))){box.innerHTML='<div class="pubmsg"><b>شاشة عرض الطلبات غير مفعّلة</b><p>متاحة في الباقة الاحترافية.</p></div>';return}document.title='شاشة الطلبات · '+PUB.biz.name;bootTV(box,PUB,PUBUID);return}const tq=String(qp.get('t')||'').trim().slice(0,20);const qi=String(qp.get('item')||'').trim().slice(0,64);const qit=qi?PUB.items.find(i=>i.id===qi&&i.on!==false):null;UIS.pub=earlyHit?{...(UIS.pub||{}),intro:1}:{ot:0,promo:true};if(qit){UIS.pub.intro=1;document.title=`${qit.name} | ${PUB.biz.name}`}if(tq)Object.assign(UIS.pub,{tb:tq,where:tq});{const ql=qp.get('lang'),nl=String(navigator.language||'').slice(0,2).toLowerCase(),ML=mLangs(PUB);if(ql&&ML.includes(ql))UIS.pub.lang=ql;else if(!ql&&nl!=='ar'&&ML.includes(nl))UIS.pub.lang=nl}refInit(PUB,'pub');mountMenu(box,PUB,'pub');bootDone();payReturnCheck('pub',PUB);trackView(PUBUID);utmTrack(PUBUID);giftView(PUB,'pub');grpJoin('pub');trkFromUrl('pub');if(PUB.biz.cg!==false&&isPro(planOf(PUB,PUBSUB)))setTimeout(()=>{try{aiWarm()}catch(e){}},1500);if(isPro(planOf(PUB,PUBSUB))&&!PUB.biz.appOff)pwaSetup({st:PUB,id:'/'+slug,name:PUB.biz.name,short:PUB.biz.name,start:window.__WF_HOST?location.origin+'/':pubURL(slug),color:safeCol((PUB.look||{}).acc)||'#0f3d30'});if(qit)setTimeout(()=>{try{itemSheet('pub',qit.id)}catch(e){}},120);else if(qp.get('loy')&&loyOf(PUB).on)setTimeout(()=>{try{loyOpen('pub')}catch(e){}},200);else if(qp.get('w')&&PUB.biz.wl&&!UIS.pub.wl)setTimeout(()=>wlSheet('pub'),400);
@@ -10049,7 +10078,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228w) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228x) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10071,7 +10100,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn-qf .chip[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#fff)!important;border-color:var(--acc)!important;font-weight:700!important}
 .mnb-tag{color:var(--acc-ink,#fff)!important}
 .cgb .cgm.u p{color:var(--acc-ink,#fff)!important}
-/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228w) */
+/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228x) */
 #v-home .nav,.hsec-bar,.mn-cb,.mcta,.mn.th-cine .mn-pills,#v-home .hero .sfda,#v-home .float,.stp-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-home .nav{background:rgba(250,246,238,.97)!important;will-change:transform;contain:layout style}
 .hsec-bar{background:rgba(8,36,28,.92)!important}

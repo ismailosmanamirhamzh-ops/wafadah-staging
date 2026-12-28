@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228z">
+<meta name="wf-build" content="20261229a">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -7383,7 +7383,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261228z';
+const NEWS_VER='20261229a';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -8417,6 +8417,7 @@ function trkGet(st){try{const t=JSON.parse(localStorage.getItem(trkKey(st))||'nu
 let TRK_UNSUB=null;
 function trkListen(ctx){const st=CTX[ctx],t=UIS[ctx].trk;if(!t)return;if(TRK_UNSUB){try{TRK_UNSUB()}catch(e){}TRK_UNSUB=null}
   const apply=(nst,no,x)=>{const prev=t.st,pNo=t.no,pDl=JSON.stringify(t.dloc||null);t.st=nst;if(no)t.no=no;if(x&&x.drv)t.drv=x.drv;if(x&&x.dloc!==undefined)t.dloc=x.dloc;if(x&&x.loc)t.loc=x.loc;trkSave(st,t);if(prev!==nst&&nst==='ready'){beep();setTimeout(beep,700);try{navigator.vibrate&&navigator.vibrate([300,120,300,120,600])}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification(t.dl?'طلبك في الطريق 🚗':'طلبك جاهز ✅',{body:`${st.biz.name} · طلب #${t.no}`,tag:'wf-trk'})}catch(e){}}
+    if(prev!==nst&&nst==='cancel'){beep();try{navigator.vibrate&&navigator.vibrate([220,100,220])}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('تم إلغاء طلبك ❌',{body:`${st.biz.name} · طلب #${t.no}`,tag:'wf-trk'})}catch(e){}toast('❌ تم إلغاء طلبك من قِبل المحل');trackSheet(ctx)}
     const chg=prev!==t.st||pNo!==t.no||pDl!==JSON.stringify(t.dloc||null);
     const m=mnEl(ctx),s=m&&$('.mn-sheet',m);if(chg&&s&&!s.hidden&&$('[data-trk]',s))trackSheet(ctx);trkChip(ctx)};
   const target=bkTarget(ctx);
@@ -8427,8 +8428,7 @@ function trackSheet(ctx){const st=CTX[ctx],t=UIS[ctx].trk;if(!t)return;const S0=
   const hasDloc=t.dl&&t.st==='ready'&&t.dloc&&t.dloc.lat,dkm=hasDloc&&t.loc&&t.loc.lat?kmDist(t.dloc.lat,t.dloc.lng,t.loc.lat,t.loc.lng):null,deta=dkm!=null?Math.max(2,Math.round(dkm*2.5)):0;
   sheet(ctx,`<div class="bdy trk ${ready?'rdy':''}" data-trk><div class="row" style="justify-content:space-between"><h4>تتبّع طلبك</h4><button class="x" style="position:static" data-a="close" aria-label="إغلاق">×</button></div>
   <div class="trn"><span>رقم طلبك</span><b>${t.no?'#'+t.no:'…'}</b></div>
-  <div class="trm"><b>${S0[0]}</b><span>${S0[1]}</span></div>
-  ${t.st==='cancel'?'':trkSteps(t)}${trkShare(st,ctx)}${refCard(st,ctx)}
+  ${t.st==='cancel'?`<div class="tr-cx"><div class="tr-cxi">✕</div><b>تم إلغاء الطلب من قِبل المحل</b><span>نعتذر لك، تم إلغاء طلبك${t.no?' رقم #'+t.no:''} من قِبل «${esc(st.biz.name)}». يمكنك التواصل معهم مباشرة أو تقديم طلب جديد.</span><div class="tr-cxa">${st.biz.whats?`<a class="btn sm" href="${esc(waLink(st,'السلام عليكم، أستفسر عن إلغاء طلبي'+(t.no?' رقم #'+t.no:'')))}" target="_blank" rel="noopener">تواصل عبر واتساب</a>`:''}<button type="button" class="btn sm gh" data-a="trkend">إغلاق وبدء طلب جديد</button></div></div>`:`<div class="trm"><b>${S0[0]}</b><span>${S0[1]}</span></div>${trkSteps(t)}`}${trkShare(st,ctx)}${refCard(st,ctx)}
   ${t.drv&&t.dl&&!['done','cancel'].includes(t.st)?`<div class="trd"><div><span>المندوب</span><b>${esc(t.drv.n)}</b></div><a href="tel:+${esc(t.drv.ph)}">${IC.phone||''}اتصال</a></div>`:''}
   ${hasDloc?`<div class="tr-live"><div class="tr-lh"><span><i></i>موقع المندوب المباشر</span><b>${dkm!=null?`يبعد ~${dkm} كم (${deta} د تقريباً)`:'في طريقه إليك'}</b></div><div id="wfDrvMap" class="wf-map sm"></div><a class="tr-gm" href="https://www.google.com/maps?q=${t.dloc.lat},${t.dloc.lng}" target="_blank" rel="noopener">فتح موقع المندوب في خرائط قوقل ↗</a></div>`:''}
   ${t.car&&!['done','cancel'].includes(t.st)?t.ar?`<div class="tra on">🚗 بلّغنا المحل إنك وصلت، بيطلعون لك طلبك</div>`:`<button class="mn-add tra" style="justify-content:center" data-a="trkarr">🚗 وصلت عند المحل</button>`:''}
@@ -10079,7 +10079,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228z) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261229a) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10101,7 +10101,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn-qf .chip[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#fff)!important;border-color:var(--acc)!important;font-weight:700!important}
 .mnb-tag{color:var(--acc-ink,#fff)!important}
 .cgb .cgm.u p{color:var(--acc-ink,#fff)!important}
-/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261228z) */
+/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261229a) */
 #v-home .nav,.hsec-bar,.mn-cb,.mcta,.mn.th-cine .mn-pills,#v-home .hero .sfda,#v-home .float,.stp-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-home .nav{background:rgba(250,246,238,.97)!important;will-change:transform;contain:layout style}
 .hsec-bar{background:rgba(8,36,28,.92)!important}
@@ -10111,6 +10111,11 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .v6-card,.pl,.bx,.pnl,.mi,.pr-card{contain:layout style}
 html.mo .end svg,html.mo .btn.gd::after{animation:none!important}
 @media(max-width:760px){.mn-amb{display:none!important}}
+.tr-cx{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px 14px;border-radius:16px;background:rgba(180,35,24,.09);border:1.5px solid rgba(180,35,24,.38);margin:8px 0}
+.tr-cxi{width:46px;height:46px;border-radius:50%;background:#b42318;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;box-shadow:0 10px 22px -10px rgba(180,35,24,.7)}
+.tr-cx b{font-size:17px;color:#b42318}
+.tr-cx span{font-size:13.5px;line-height:1.7;color:var(--m-ink)}
+.tr-cxa{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 </style>
 </body>
 </html>

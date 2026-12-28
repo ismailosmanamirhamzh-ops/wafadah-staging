@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261228i">
+<meta name="wf-build" content="20261228j">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -3801,13 +3801,13 @@ function qkHTML(st,pro){const b=st.biz,br=pro&&brList(st).length?curBr(st):null,
   if(mp)L.push([mp,'الموقع',sv('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>'),1]);
   const ig=handle(b.insta),sn=handle(b.snap),tk=handle(b.tiktok),xa=handle(b.xacc);
   if(ig)L.push(['https://instagram.com/'+ig,'إنستقرام',sv('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'),1]);
-  if(sn)L.push(['https://snapchat.com/add/'+sn,'سناب شات',sv('<path d="M12 3c3 0 5 2.2 5 5v3l2 1-2 1c-.5 2-2 3-2 3l2 1.5c-1 .5-2 .5-3 .5-.7.8-1.2 1-2 1s-1.3-.2-2-1c-1 0-2 0-3-.5L9 16s-1.5-1-2-3l-2-1 2-1V8c0-2.8 2-5 5-5z"/>'),1]);
+  if(sn)L.push(['https://snapchat.com/add/'+sn,'سناب شات',sv('<path d="M12.2 3c-2.9 0-5.1 2-5.1 5.1v2.1c-.4-.1-.8-.2-1.1-.2-.6 0-1 .3-1 .8 0 .5.5.8 1.2 1 .4.1.7.3.7.6 0 .4-.5 1.3-1.4 2.1-.9.8-2 1.2-2.7 1.3-.4.1-.6.3-.6.6 0 .4.5.7 1.5.9.5.1.8.2.9.6.1.3.2.6.6.6.4 0 .9-.2 1.6-.2.5 0 1 .1 1.6.4.8.4 1.7 1.1 3.6 1.1 1.9 0 2.8-.7 3.6-1.1.6-.3 1.1-.4 1.6-.4.7 0 1.2.2 1.6.2.4 0 .5-.3.6-.6.1-.4.4-.5.9-.6 1-.2 1.5-.5 1.5-.9 0-.3-.2-.5-.6-.6-.7-.1-1.8-.5-2.7-1.3-.9-.8-1.4-1.7-1.4-2.1 0-.3.3-.5.7-.6.7-.2 1.2-.5 1.2-1 0-.5-.4-.8-1-.8-.3 0-.7.1-1.1.2V8.1C17.3 5 15.1 3 12.2 3z"/>'),1]);
   if(tk)L.push(['https://www.tiktok.com/@'+tk,'تيك توك',sv('<path d="M14 3v11a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4 5 4"/>'),1]);
   if(xa)L.push(['https://x.com/'+xa,'إكس',sv('<path d="M4 4l16 16M20 4L4 20"/>'),1]);
   return L.length?`<nav class="mn-qk" aria-label="تواصل معنا">${L.map(([u,n,i,nw])=>`<a href="${esc(u)}" ${nw?'target="_blank" rel="noopener nofollow"':''} aria-label="${n}" title="${n}">${i}<span>${n}</span></a>`).join('')}</nav>`:''}
 function socHTML(b){const L=[];const ig=handle(b.insta),sn=handle(b.snap),tk=handle(b.tiktok),mp=safeUrl(b.maps);
   if(ig)L.push(['https://instagram.com/'+ig,'إنستقرام','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>']);
-  if(sn)L.push(['https://snapchat.com/add/'+sn,'سناب شات','<path d="M12 3c3 0 5 2.2 5 5v3l2 1-2 1c-.5 2-2 3-2 3l2 1.5c-1 .5-2 .5-3 .5-.7.8-1.2 1-2 1s-1.3-.2-2-1c-1 0-2 0-3-.5L9 16s-1.5-1-2-3l-2-1 2-1V8c0-2.8 2-5 5-5z"/>']);
+  if(sn)L.push(['https://snapchat.com/add/'+sn,'سناب شات','<path d="M12.2 3c-2.9 0-5.1 2-5.1 5.1v2.1c-.4-.1-.8-.2-1.1-.2-.6 0-1 .3-1 .8 0 .5.5.8 1.2 1 .4.1.7.3.7.6 0 .4-.5 1.3-1.4 2.1-.9.8-2 1.2-2.7 1.3-.4.1-.6.3-.6.6 0 .4.5.7 1.5.9.5.1.8.2.9.6.1.3.2.6.6.6.4 0 .9-.2 1.6-.2.5 0 1 .1 1.6.4.8.4 1.7 1.1 3.6 1.1 1.9 0 2.8-.7 3.6-1.1.6-.3 1.1-.4 1.6-.4.7 0 1.2.2 1.6.2.4 0 .5-.3.6-.6.1-.4.4-.5.9-.6 1-.2 1.5-.5 1.5-.9 0-.3-.2-.5-.6-.6-.7-.1-1.8-.5-2.7-1.3-.9-.8-1.4-1.7-1.4-2.1 0-.3.3-.5.7-.6.7-.2 1.2-.5 1.2-1 0-.5-.4-.8-1-.8-.3 0-.7.1-1.1.2V8.1C17.3 5 15.1 3 12.2 3z"/>']);
   if(tk)L.push(['https://www.tiktok.com/@'+tk,'تيك توك','<path d="M14 3v11a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4 5 4"/>']);
   const xa=handle(b.xacc),fb=safeUrl(/^https?:/.test(b.fbk||'')?b.fbk:(b.fbk?'https://facebook.com/'+handle(b.fbk):'')),yt=safeUrl(/^https?:/.test(b.yt||'')?b.yt:(b.yt?'https://youtube.com/@'+handle(b.yt):''));
   if(xa)L.push(['https://x.com/'+xa,'إكس','<path d="M4 4l16 16M20 4L4 20"/>']);
@@ -7343,7 +7343,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261228i';
+const NEWS_VER='20261228j';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -10031,7 +10031,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228i) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261228j) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10048,6 +10048,8 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
   .ost .chip{flex:0 1 auto!important;font-size:12px!important;padding:6px 10px!important}
   #v-dash .db>main,#v-dash main{padding-bottom:114px!important}
 }
+#wf-boot.wfb-biz .wfb-bl{width:108px!important;height:108px!important;border-radius:18px!important;border:1.5px solid rgba(255,255,255,.22)!important;box-shadow:0 20px 44px -16px rgba(0,0,0,.65),0 0 0 6px rgba(255,255,255,.04)!important}
+.mn-intro .cnl{width:88px!important;height:88px!important;border-radius:16px!important;border:1.5px solid rgba(255,255,255,.26)!important;box-shadow:0 18px 40px -14px rgba(0,0,0,.62),0 0 0 5px rgba(255,255,255,.05)!important}
 </style>
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="wf-build" content="20261229b">
+<meta name="wf-build" content="20261229c">
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
@@ -3614,7 +3614,7 @@ async function claimSlug(slug,old){
   if(old&&old!==slug){FB.fs.getDoc(fsd('slugs',old)).then(o=>{if(o.exists()&&o.data().uid===UID)FB.fs.deleteDoc(fsd('slugs',old))}).catch(()=>{})}
   return true;
 }
-function orderUpdate(o){if(SRC==='fb'&&UID&&o.id){FB.fs.updateDoc(fsd('stores',UID,'orders',o.id),{st:o.st,pay:o.pay||''}).catch(()=>{});if(!o.bk)FB.fs.setDoc(fsd('stores',UID,'track',o.id),{no:o.no,st:o.st,at:oAt(o),k:String(o.type||'').slice(0,20)},{merge:true}).catch(()=>{})}fireHook(S,'order.updated',o,'dash')}
+function orderUpdate(o){if(SRC==='fb'&&UID&&o.id){FB.fs.updateDoc(fsd('stores',UID,'orders',o.id),{st:o.st,pay:o.pay||''}).catch(()=>{});if(!o.bk){const tr=fsd('stores',UID,'track',o.id);FB.fs.setDoc(tr,{no:o.no,st:o.st,at:oAt(o),k:String(o.type||'').slice(0,20)},{merge:true}).catch(()=>FB.fs.updateDoc(tr,{st:o.st}).catch(()=>{}))}}fireHook(S,'order.updated',o,'dash')}
 const AUTH_ERR={'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/wrong-password':'البريد أو كلمة المرور غير صحيحة','auth/user-not-found':'لا يوجد حساب بهذا البريد','auth/email-already-in-use':'هذا البريد مسجّل من قبل، سجّل دخولك','auth/weak-password':'كلمة المرور ضعيفة، خلها 6 أحرف أو أكثر','auth/invalid-email':'يُرجى إدخال بريد إلكتروني صحيح','auth/too-many-requests':'محاولات كثيرة، جرّب بعد دقائق','auth/popup-closed-by-user':'انقفلت نافذة Google قبل ما يكتمل الدخول','auth/popup-blocked':'المتصفح منع نافذة Google، اسمح بالنوافذ المنبثقة','auth/network-request-failed':'تأكد من اتصالك بالإنترنت','auth/unauthorized-domain':'هذا الرابط غير مضاف في إعدادات الدخول'};
 const authMsg=e=>AUTH_ERR[e&&e.code]||'صار خطأ غير متوقع، جرّب مرة ثانية';
 
@@ -7393,7 +7393,7 @@ function attn(){if(!S||S.demo&&!S.biz)return[];const a=[],b=S.biz,p=myPlan(),d=d
 function alertsHTML(){const a=attn();if(!a.length)return '';const open=UI.alo;return `<div class="alw ${open?'open':''}"><button class="alh" data-d="alo" aria-expanded="${!!open}"><i>${a.length}</i><span>${esc(a[0][0])}</span>${ic('down')}</button>${open?`<div class="all">${a.map(([t,h,c])=>`<div><span>${esc(t)}</span><a class="btn sm gh" href="#${h}">${c}</a></div>`).join('')}</div>`:''}</div>`}
 function acctMenu(){const a0=ACT(),nm=a0?(a0.dev?a0.name+' · ':'')+ROLE_N[a0.role]:(S.demo?'حساب تجريبي':'مدير النظام');return `<div class="acm"><button class="btn gh sm" data-d="acm" aria-haspopup="menu" aria-expanded="${!!UI.acm}">${ic('users')}<span class="tl">${nm}</span>${ic('down')}</button>${UI.acm?`<div class="acd" role="menu">
   ${isAdmin()||isTeamUser()?`<a role="menuitem" href="#dash-admin" style="color:var(--pl);font-weight:700">${ic('crown')}إدارة المنصة</a>`:''}${a0&&a0.dev?'':`<a role="menuitem" href="#dash-account">${ic('users')}المعلومات الشخصية</a>`}<button role="menuitem" data-d="whatsnew">${ic('spark')}ما الجديد${newsUnread()?'<i class="nr-dot">جديد</i>':''}</button><button role="menuitem" data-d="dlang">${ic('eye')}${DLANG==='en'?'لغة اللوحة: العربية':'اللغة: English'}</button>${ACT()?'':`<a role="menuitem" href="#dash-plan">${ic('plan')}اشتراكي</a>`}${STAFF?'':`<button role="menuitem" data-d="simple">${ic('eye')}${S.simple?'عرض كل المزايا':'الوضع المبسّط'}</button>`}<a role="menuitem" href="#dash-help">${ic('info')}مركز المساعدة</a><a role="menuitem" href="https://wa.me/${SALES_WA}?text=${encUC('السلام عليكم، أحتاج مساعدة في وِفادة')}" target="_blank" rel="noopener">${ic('info')}تواصل مع الدعم</a><hr>${DEV&&DEV.on?`<button role="menuitem" data-d="dev-lock">${ic('logout')}قفل الشاشة</button>`:`<button role="menuitem" class="out" data-d="logout">${ic('logout')}تسجيل خروج</button>`}</div>`:''}</div>`}
-const NEWS_VER='20261229b';
+const NEWS_VER='20261229c';
 const newsUnread=()=>{try{return localStorage.getItem('wf-news-seen')!==NEWS_VER}catch(e){return false}};
 const newsMark=()=>{try{localStorage.setItem('wf-news-seen',NEWS_VER)}catch(e){}};
 const NEWS=[
@@ -7787,7 +7787,7 @@ function pStaff(){
   <div class="pnl"><div class="lr"><div><h2 class="h3">جهاز الكاشير المشترك</h2><span>شغّل الآيباد أو جهاز الكاشير في الفرع مرة وحدة بحسابك، وبعدها كل موظف يدخل برمزه السريع (4 أرقام) بدون بريد وكلمة مرور. كل بيع ووردية تنسجل باسمه.</span></div></div>
   ${ops.length?`<div class="rows">${ops.map(o=>`<div class="rw opw"><div class="n"><b>${esc(o.name)}</b><span>${ROLE_N[o.role]||''}${o.br?' · '+esc(o.br):''}</span></div><button class="btn sm gh" data-d="op-edit" data-id="${o.id}">تعديل</button><button class="btn sm dn" data-d="op-del" data-id="${o.id}">حذف</button></div>`).join('')}</div>`:'<p class="note">لم تُضف مستخدمين للجهاز بعد.</p>'}
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm gh" data-d="op-edit">${ic('plus')}أضف مستخدم برمز</button><button class="btn sm" data-d="dev-on" ${ops.length?'':'disabled'}>${ic('pos')}حوّل هذا الجهاز لجهاز كاشير</button></div>
-  ${S._mpin?'':'<p class="note" style="color:var(--bad)">يجب تحديد «رمز المدير» أولاً من صفحة الكاشير، لتتمكن من الخروج من وضع الجهاز واعتماد العمليات الحساسة.</p>'}</div></div>
+  ${S._mpin?'':'<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><p class="note" style="color:var(--bad);margin:0;flex:1">حدّد «رمز المدير» أولاً لتشغيل وضع جهاز الكاشير بالرموز السريعة (4 أرقام).</p><button type="button" class="btn sm gd" data-d="pos-mpin">تحديد رمز المدير الآن</button></div>'}</div></div>
   <div class="pnl"><h2 class="h3">فريقك</h2>${L.length?`<div class="rows">${L.map(x=>`<div class="rw strw"><div class="n"><b dir="ltr" style="text-align:right">${esc(x.e)}</b></div><select class="in stro" data-strole="${esc(x.e)}" aria-label="صلاحية ${esc(x.e)}">${roleOpts(x.r)}</select>${BR.length>1?`<select class="in stro" data-stbr="${esc(x.e)}" aria-label="فرع ${esc(x.e)}">${brOpts((S.staffBr||{})[x.e]||'')}</select>`:''}<button class="btn sm dn" data-d="st-del" data-id="${esc(x.e)}">إزالة</button></div>`).join('')}</div>`:'<div class="empty">لم تُضف موظفين بعد.</div>'}
   <div class="howto"><b>كيف يدخل الموظف؟</b><ol><li>يفتح رابط المنصة ويضغط «تسجيل الدخول».</li><li>يختار «المتابعة بحساب Google» بالبريد نفسه الذي أضفته هنا.</li><li>تفتح له شاشة قسمه مباشرة، ومربوطة بفرعه لو حددته.</li></ol></div></div></div><div class="sxg">${praiseHTML()}</div>`;
 }
@@ -8431,7 +8431,16 @@ function trkListen(ctx){const st=CTX[ctx],t=UIS[ctx].trk;if(!t)return;if(TRK_UNS
     const chg=prev!==t.st||pNo!==t.no||pDl!==JSON.stringify(t.dloc||null);
     const m=mnEl(ctx),s=m&&$('.mn-sheet',m);if(chg&&s&&!s.hidden&&$('[data-trk]',s))trackSheet(ctx);trkChip(ctx)};
   const target=bkTarget(ctx);
-  if(target&&FB&&FB.fs.onSnapshot&&t.id){try{TRK_UNSUB=FB.fs.onSnapshot(fsd('stores',target,'track',t.id),d=>{if(d.exists()){const x=d.data();apply(x.st,x.no,x)}},()=>{})}catch(e){}}
+  if(target&&FB&&t.id){
+    const ref=fsd('stores',target,'track',t.id);
+    const pull=()=>{if(UIS[ctx].trk!==t||['done','cancel'].includes(t.st))return;FB.fs.getDoc(ref).then(d=>{if(d.exists()){const x=d.data();apply(x.st,x.no,x)}}).catch(()=>{})};
+    let unsub=null,iv=0;const onVis=()=>{if(!document.hidden)pull()};
+    if(FB.fs.onSnapshot){try{unsub=FB.fs.onSnapshot(ref,d=>{if(d.exists()){const x=d.data();apply(x.st,x.no,x)}},()=>{})}catch(e){}}
+    document.addEventListener('visibilitychange',onVis);
+    iv=setInterval(()=>{if(UIS[ctx].trk!==t||['done','cancel'].includes(t.st)){clearInterval(iv);document.removeEventListener('visibilitychange',onVis);return}if(!document.hidden)pull()},6000);
+    TRK_UNSUB=()=>{clearInterval(iv);document.removeEventListener('visibilitychange',onVis);if(unsub)try{unsub()}catch(e){}};
+    pull();
+  }
   else if(ctx==='live'){const tick=()=>{const o=S&&S.orders.find(x=>x.id===t.id);if(o)apply(o.st,o.no,o);if(UIS[ctx].trk===t&&!['done','cancel'].includes(t.st))setTimeout(tick,2000)};tick()}}
 function trkSteps(t){const order=['new','prep','ready','done'],k=order.indexOf(t.st);return `<ol class="trs">${order.map((x,i)=>`<li class="${i<k?'ok':i===k?'on':''}"><i>${i<k?IC.ok:i+1}</i><span>${x==='ready'&&t.dl?'في الطريق':['استلمنا','يتجهز','جاهز','تم'][i]}</span></li>`).join('')}</ol>`}
 function trackSheet(ctx){const st=CTX[ctx],t=UIS[ctx].trk;if(!t)return;const S0=TRK_ST[t.st==='ready'&&t.dl?'readyD':t.st]||TRK_ST.new,ready=t.st==='ready';
@@ -10089,7 +10098,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mnb-it{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}.mnb-it::-webkit-scrollbar{display:none}
 .mnb-p{flex:none;border:1px solid var(--m-line,rgba(0,0,0,.1));background:var(--m-card,#fff);color:var(--m-ink,#18201c);border-radius:99px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .14s ease}.mnb-p:hover{transform:translateY(-1px);border-color:var(--acc,#C8A258)}
 .mnb-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--m-mut,#666);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261229b) */
+/* Professor-Level UI, Icon & Mobile Zero-Overlap Fixes (Build 20261229c) */
 .mn-tb .lgb .flag,.mn-tb .lgb img.flag,.lgb .flag,.lgb img.flag{width:22px!important;height:15px!important;min-width:22px!important;max-height:15px!important;object-fit:cover!important;border-radius:3px!important;flex:none!important}
 .mn-srch input,.mn-s input{padding-inline-end:46px!important}
 .mnb-it{-webkit-mask-image:linear-gradient(to left,#000 84%,transparent 100%);mask-image:linear-gradient(to left,#000 84%,transparent 100%);padding-inline-end:10px}
@@ -10111,7 +10120,7 @@ function dashEnter(page){if(!MO)return;const m=$('#mainD');if(!m)return;if(ENT_P
 .mn-qf .chip[aria-pressed=true]{background:var(--acc)!important;color:var(--acc-ink,#fff)!important;border-color:var(--acc)!important;font-weight:700!important}
 .mnb-tag{color:var(--acc-ink,#fff)!important}
 .cgb .cgm.u p{color:var(--acc-ink,#fff)!important}
-/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261229b) */
+/* 120Hz-144Hz ProMotion Zero-Jank Compositor Layer (Build 20261229c) */
 #v-home .nav,.hsec-bar,.mn-cb,.mcta,.mn.th-cine .mn-pills,#v-home .hero .sfda,#v-home .float,.stp-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #v-home .nav{background:rgba(250,246,238,.97)!important;will-change:transform;contain:layout style}
 .hsec-bar{background:rgba(8,36,28,.92)!important}

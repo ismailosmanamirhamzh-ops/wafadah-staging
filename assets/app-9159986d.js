@@ -1282,7 +1282,7 @@ DEMO.store.promo.on=true;DEMO.store.promo.title='خصم 15% على كل العط
 let heroType='restaurant',_heroInit=0;
 function heroRender(){
   $('#heroTabs').innerHTML=Object.keys(TYPES).map(k=>`<button class="tab" role="tab" data-ht="${k}" aria-selected="${k===heroType}">${TYPES[k].label}</button>`).join('');
-  if(!_heroInit){_heroInit=1;requestAnimationFrame(()=>setTimeout(()=>mountMenu($('#phC'),DEMO[heroType],'demo-c'),40))}else{mountMenu($('#phC'),DEMO[heroType],'demo-c')}
+  if(!_heroInit){_heroInit=1;{const go=()=>mountMenu($('#phC'),DEMO[heroType],'demo-c');requestAnimationFrame(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:900}):setTimeout(go,60))}}else{mountMenu($('#phC'),DEMO[heroType],'demo-c')}
   {const F={restaurant:['طلب جديد · طاولة 7','3 أصناف · 118 '],cafe:['طلب جديد · استلام','لاتيه + كرواسون · 34 '],clinic:['حجز موعد جديد','كشف واستشارة · 150 '],hotel:['حجز إقامة جديد','جناح ديلوكس · ليلتان'],salon:['حجز جديد','قص وتحديد · 60 '],store:['طلب جديد · توصيل','عطر ليالي مكة · 320 '],cars:['طلب تجربة قيادة','تويوتا لاندكروزر GXR'],furn:['طلب قياس جديد','مطبخ أكريليك · حي النرجس'],realty:['طلب معاينة','فيلا دوبلكس · حي الشاطئ']}[heroType];const f=$('#hf1 div');if(F&&f)f.innerHTML=`<b>${F[0]}</b>${F[1]}${/ $/.test(F[1])?SAR:''}`}
   const others=Object.keys(TYPES).filter(k=>k!==heroType);
   const side={restaurant:['clinic','hotel'],cafe:['salon','store'],clinic:['restaurant','hotel'],hotel:['cafe','clinic'],salon:['store','cafe'],store:['restaurant','salon'],cars:['restaurant','store'],furn:['store','realty'],realty:['furn','hotel']}[heroType]||others;
@@ -6782,7 +6782,7 @@ if(MO)document.documentElement.classList.add('mo');
 const RV_SEL='#v-home .wrap>.sh,#v-home .bx,#v-home .tyw,#v-home .opc,#v-home .st,#v-home .pl,#v-home .faq>*,#v-home .lt,#v-home .lf,#v-home .end,#v-home .show,#v-home .cmp,#v-home .steps';
 let RVO=null;
 function motionScan(){if(!MO)return;const sweep=()=>{const vh=innerHeight||900;document.querySelectorAll('.wfr:not(.wfri)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<vh+420){el.classList.add('wfri');RVO&&RVO.unobserve(el)}})};
-  if(!RVO){RVO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('wfri');RVO.unobserve(e.target)}}),{rootMargin:'420px 0px 420px 0px',threshold:0});addEventListener('hashchange',()=>setTimeout(sweep,80));setTimeout(sweep,1200);setTimeout(()=>{document.querySelectorAll('#v-home .wfr:not(.wfri)').forEach(el=>{if(el.getBoundingClientRect().top<(innerHeight||900)*1.8)el.classList.add('wfri')})},1800)}
+  if(!RVO){RVO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('wfri');RVO.unobserve(e.target)}}),{rootMargin:'420px 0px 420px 0px',threshold:0});addEventListener('hashchange',()=>setTimeout(sweep,80));}
   const els=[...document.querySelectorAll(RV_SEL)].filter(el=>!el.classList.contains('wfr'));
   const grp=new Map();els.forEach(el=>{const p=el.parentElement,n=grp.get(p)||0;grp.set(p,n+1);el.style.setProperty('--rd',Math.min(n,4)*55+'ms');el.classList.add('wfr');RVO.observe(el)});
   if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.querySelectorAll('#v-home .bx,#v-home .pl').forEach(el=>{if(el._tl)return;el._tl=1;el.classList.add('wftilt');

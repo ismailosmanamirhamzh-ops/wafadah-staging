@@ -1,11 +1,12 @@
 /* وِفادة service worker: instant static + Google Font cache & fresh network-first HTML shell */
-const C='wf-shell-v71',A='wf-assets-v71';
-self.addEventListener('install',()=>self.skipWaiting());
+const C='wf-shell-v72',A='wf-assets-v72';
+const APP='/assets/app-5e08a768.js';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(A).then(c=>c.add(APP)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
-  if((u.origin===location.origin&&/^\/(fonts|img)\//.test(u.pathname))||u.hostname==='fonts.gstatic.com'){
+  if((u.origin===location.origin&&/^\/(fonts|img|assets)\//.test(u.pathname))||u.hostname==='fonts.gstatic.com'){
     e.respondWith(caches.open(A).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}))));
     return;
   }

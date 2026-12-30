@@ -1,12 +1,12 @@
 /* وِفادة service worker: instant static + Google Font cache & fresh network-first HTML shell */
-const C='wf-shell-v76',A='wf-assets-v76';
-const APP=['/assets/app-0ecfc644.js','/assets/full-53c28545.css'];
+const C='wf-shell-v77',A='wf-assets-v77';
+const APP=["/assets/app-8ea9b09e.js", "/assets/full-1ba094c3.css", "/assets/sf-005c9a7d.js", "/assets/sf-d623dad3.css", "/assets/tr-03f3f48e.js"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(A).then(c=>c.addAll(APP)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
-  if((u.origin===location.origin&&/^\/(fonts|img|assets)\//.test(u.pathname))||u.hostname==='fonts.gstatic.com'){
+  if((u.origin===location.origin&&/^\/(fonts|img|assets|__wf\/i)\//.test(u.pathname))||u.hostname==='fonts.gstatic.com'){
     e.respondWith(caches.open(A).then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}))));
     return;
   }

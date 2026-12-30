@@ -89,7 +89,7 @@ async def run_type(b,typ,w,h):
     ok(f'{tag} plan page shows real trial days','باقي 14' in t,t[:120])
     await click(pg,'[data-plan=pro]');await pg.wait_for_timeout(200)
     href=await pg.evaluate("(document.querySelector('#subGo')||{}).href||''")
-    ok(f'{tag} subscribe opens WhatsApp request','wa.me/966574395924' in href and 'الاحترافية' in __import__('urllib.parse').parse.unquote(href),href[:80])
+    ok(f'{tag} subscribe opens WhatsApp request','wa.me/966595500027' in href and 'الاحترافية' in __import__('urllib.parse').parse.unquote(href),href[:80])
     await pg.evaluate("document.querySelector('#subGo').addEventListener('click',e=>e.preventDefault());document.querySelector('#subGo').click()");await pg.wait_for_timeout(500)
     # menu as customer
     await go(pg,'menu',700)

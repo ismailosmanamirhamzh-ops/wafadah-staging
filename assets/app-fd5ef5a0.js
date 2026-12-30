@@ -4628,7 +4628,7 @@ function planBanner(){if(!S)return '';const p=myPlan();if(S.demo)return '';const
   if(p==='trial'&&d<=5)return `<div class="pbn"><b>⏰ ${d<=0?'تنتهي تجربتك المجانية اليوم — بادر بالدفع والاشتراك':`باقٍ ${nAr(d,'يوم واحد','يومان','أيام','يوماً')} على انتهاء التجربة المجانية (14 يوماً)`}</b><span>عند انتهاء التجربة المجانية يلزم الدفع والاشتراك السنوي في إحدى الباقات لاستمرار استقبال طلبات وحجوزات ضيوفك بدون انقطاع.</span><a class="btn sm gd" href="#dash-plan">ادفع واشترك الآن</a></div>`;
   if(p==='trial'&&curPage==='dash')return `<div class="pbn"><b>🎁 تجربتك المجانية (14 يوماً) فعّالة · باقٍ ${nAr(d,'يوم واحد','يومان','أيام','يوماً')}</b><span>بعد انتهاء الـ 14 يوماً يلزم الدفع والاشتراك في إحدى الباقات السنوية لاستمرار استقبال الطلبات والحجوزات.</span><a class="btn sm" href="#dash-plan">الباقات والاشتراك</a></div>`;
   return ''}
-const BANK={qr:'img/bank-qr.png',n:'إسماعيل عثمان',bank:'مصرف الراجحي',iban:'SA33 8000 0991 6080 1627 1109',acc:'991000010006086271109'};
+const BANK={qr:"",n:'منصة وِفادة',bank:'الاشتراك عبر واتساب',iban:'راسلنا على واتساب 0595500027',acc:'—'};
 let MYREQ=null,SUBRC='';
 function subReqModal(k){const pl0=PLANS.find(x=>x.k===k);if(!pl0)return;const pl=planPrice(pl0,secOf(S.biz.type),S.biz.type);const yr=true,price=pl.y;SUBRC='';
   const cp=(v,l)=>`<div class="bkr"><span>${l}</span><b dir="ltr">${v}</b><button type="button" class="btn sm gh" data-cp="${v.replace(/\s/g,'')}">نسخ</button></div>`;

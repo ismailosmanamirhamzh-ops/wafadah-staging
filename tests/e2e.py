@@ -1,16 +1,16 @@
 import asyncio,sys,json,time
 from playwright.async_api import async_playwright
-URL='file:///home/claude/wafadah/index.html'
+URL='http://127.0.0.1:8766/index.html?now=1'
 RES=[];ERRS=[]
 def ok(name,cond,info=''):
     RES.append((name,bool(cond),info));print(('PASS ' if cond else 'FAIL ')+name+(' — '+str(info) if info and not cond else ''),flush=True)
 TYPES=['restaurant','cafe','clinic','hotel','salon','store']
 async def V(pg,sel):  # visible element
-    return await pg.evaluate_handle(f"[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.offsetParent)")
+    return await pg.evaluate_handle(f"[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.getClientRects().length)")
 async def click(pg,sel):
-    await pg.evaluate(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.offsetParent);if(!e)throw new Error('no '+{json.dumps(sel)});e.click()}})()")
+    await pg.evaluate(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.getClientRects().length);if(!e)throw new Error('no '+{json.dumps(sel)});e.click()}})()")
 async def setv(pg,sel,val,ev='input'):
-    await pg.evaluate(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.offsetParent)||document.querySelector({json.dumps(sel)});e.value={json.dumps(val)};e.dispatchEvent(new Event('{ev}',{{bubbles:true}}));e.dispatchEvent(new Event('change',{{bubbles:true}}))}})()")
+    await pg.evaluate(f"(()=>{{const e=[...document.querySelectorAll({json.dumps(sel)})].find(x=>x.getClientRects().length)||document.querySelector({json.dumps(sel)});e.value={json.dumps(val)};e.dispatchEvent(new Event('{ev}',{{bubbles:true}}));e.dispatchEvent(new Event('change',{{bubbles:true}}))}})()")
 async def go(pg,h,w=450):
     await pg.evaluate(f"location.hash='{h}'");await pg.wait_for_timeout(w)
 async def txt(pg,sel='#mainD'):
@@ -19,7 +19,7 @@ async def run_type(b,typ,w,h):
     ctx=await b.new_context(viewport={'width':w,'height':h})
     pg=await ctx.new_page()
     pg.on('pageerror',lambda e:ERRS.append(f'{typ}@{w}: {e}'))
-    await pg.route('**/*',lambda r:r.abort() if not r.request.url.startswith('file') else r.continue_())
+    await pg.route('**/*',lambda r:r.abort() if not r.request.url.startswith(('file','http://127')) else r.continue_())
     tag=f'[{typ} {w}px]'
     await pg.goto(URL);await pg.wait_for_timeout(500)
     # signup
@@ -49,7 +49,7 @@ async def run_type(b,typ,w,h):
     await pg.evaluate("const c=document.querySelector('#itf .ckb input:not(.alg)');if(c)c.checked=true")
     await pg.evaluate("document.querySelector('#itf').requestSubmit()");await pg.wait_for_timeout(400)
     it=await pg.evaluate("__wf.S.items[0]")
-    ok(f'{tag} add item with price/old/meta/badge/image',it and it['price']==50 and it['old']==60 and it['img'].startswith('data:image/jpeg') and len(it['badges'])==1,str(it)[:160] if it else 'none')
+    ok(f'{tag} add item with price/old/meta/badge/image',it and it['price']==50 and it['old']==60 and it['img'].startswith(('data:image/jpeg','data:image/webp')) and len(it['badges'])==1,str(it)[:160] if it else 'none')
     if hasx: ok(f'{tag} item extras saved',it and it.get('opts')==[{'n':'جبن إضافي','p':3},{'n':'صوص','p':0}],str(it.get('opts') if it else None))
     # import
     await click(pg,'[data-d=import]');await setv(pg,'#im-t','صنف ثاني - 20\nصنف ثالث - 15.5')
@@ -82,15 +82,15 @@ async def run_type(b,typ,w,h):
     ok(f'{tag} tables nav only for dine-in types',('#dash-tables' in nav)==bool(tb),nav)
     # domain request (window.open stub)
     await pg.evaluate("window.open=()=>null")
-    await go(pg,'dash-domain');await setv(pg,'#dm','menu.myshop.sa');await click(pg,'[data-d=dm-save]');await pg.wait_for_timeout(200)
-    ok(f'{tag} domain request recorded',await pg.evaluate("__wf.S.domain.state==='req'"))
+    await go(pg,'dash-domain');await setv(pg,'#dm','menu.myshop.sa');await click(pg,'[data-d=dm-connect]');await pg.wait_for_timeout(300)
+    ok(f'{tag} domain request recorded',await pg.evaluate("__wf.S.domain.host==='menu.myshop.sa'&&__wf.S.domain.state==='dns'"))
     # plan page + subscribe modal
     await go(pg,'dash-plan');t=await txt(pg)
     ok(f'{tag} plan page shows real trial days','باقي 14' in t,t[:120])
     await click(pg,'[data-plan=pro]');await pg.wait_for_timeout(200)
-    href=await pg.evaluate("(document.querySelector('#subGo')||{}).href||''")
-    ok(f'{tag} subscribe opens WhatsApp request','wa.me/966595500027' in href and 'الاحترافية' in __import__('urllib.parse').parse.unquote(href),href[:80])
-    await pg.evaluate("document.querySelector('#subGo').addEventListener('click',e=>e.preventDefault());document.querySelector('#subGo').click()");await pg.wait_for_timeout(500)
+    mt=await pg.evaluate("(document.querySelector('#mbox')||{}).innerText||''")
+    ok(f'{tag} subscribe goes through WhatsApp, no bank details','الدفع والتفعيل عبر واتساب' in mt and '0595500027' in mt and 'الاحترافية' in mt and 'SA33' not in mt and await pg.evaluate("!!document.querySelector('#subF #subGo')&&!document.querySelector('.bkq,#rcIn')"),mt[:80])
+    await pg.evaluate("closeM()");await pg.wait_for_timeout(200)
     # menu as customer
     await go(pg,'menu',700)
     mtxt=await txt(pg,'#fullM')
@@ -101,17 +101,20 @@ async def run_type(b,typ,w,h):
     book=await pg.evaluate("__wf.S&&({restaurant:0,cafe:0,store:0}[__wf.S.biz.type]===undefined)")
     await pg.evaluate("[...document.querySelectorAll('#fullM .mi')].find(x=>x.dataset.n.includes('تجريبي')).click()");await pg.wait_for_timeout(300)
     if book:
-        href=await pg.evaluate("([...document.querySelectorAll('.mn-sheet [data-a=book]')].find(x=>x.offsetParent)||{}).href||''")
-        ok(f'{tag} booking goes to WhatsApp of store','wa.me/966500000001' in href,href[:60])
+        await pg.evaluate("([...document.querySelectorAll('.mn-sheet [data-a=bk]')].find(x=>x.getClientRects().length)||{click(){}}).click()");await pg.wait_for_timeout(400)
+        await pg.evaluate("(()=>{const sh=[...document.querySelectorAll('.mn-sheet')].find(x=>!x.hidden);const t=sh.querySelector('.bkts button:not(:disabled)');if(t)t.click()})()");await pg.wait_for_timeout(200)
+        await pg.evaluate("(()=>{const sh=[...document.querySelectorAll('.mn-sheet')].find(x=>!x.hidden);for(const[f,v]of[['nm','سعد'],['ph','0551234567']]){const i=sh.querySelector('[data-f='+f+']');i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}sh.querySelector('[data-a=bkgo]').click()})()");await pg.wait_for_timeout(500)
+        href=await pg.evaluate("(()=>{const sh=[...document.querySelectorAll('.mn-sheet')].find(x=>!x.hidden);const a=sh&&[...sh.querySelectorAll('a.mn-add')].find(x=>x.getClientRects().length);return a?a.href:(sh?sh.innerText.slice(0,80):'')})()")
+        ok(f'{tag} booking confirmed then goes to WhatsApp of store','wa.me/966500000001' in href,href[:80])
         await click(pg,'.mn [data-a=close]')
     else:
-        await pg.evaluate("const o=[...document.querySelectorAll('.mn-sheet [data-opt]')].find(x=>x.offsetParent);if(o){o.checked=true;o.dispatchEvent(new Event('change',{bubbles:true}))}")
+        await pg.evaluate("const o=[...document.querySelectorAll('.mn-sheet [data-opt]')].find(x=>x.getClientRects().length);if(o){o.checked=true;o.dispatchEvent(new Event('change',{bubbles:true}))}")
         await click(pg,'.mn [data-a=\"q+\"]');await click(pg,'.mn [data-a=add]');await pg.wait_for_timeout(300)
         bar=await txt(pg,'#fullM .mn-bar')
         ok(f'{tag} cart total with extra (2×(55+3)=116)','116' in bar,bar)
         await click(pg,'#fullM .mn-bar');await pg.wait_for_timeout(300)
         await setv(pg,'.mn-sheet:not([hidden]) [data-f=nm]','عميل');await setv(pg,'.mn-sheet:not([hidden]) [data-f=ph]','0551112222')
-        await pg.evaluate("const s=[...document.querySelectorAll('.mn [data-a=send]')].find(x=>x.offsetParent);s.addEventListener('click',e=>e.preventDefault());s.click()");await pg.wait_for_timeout(400)
+        await pg.evaluate("const s=[...document.querySelectorAll('.mn [data-a=send]')].find(x=>x.getClientRects().length);s.addEventListener('click',e=>e.preventDefault());s.click()");await pg.wait_for_timeout(400)
         ok(f'{tag} order saved to dashboard',await pg.evaluate("__wf.S.orders.length===1&&__wf.S.orders[0].ph==='966551112222'&&__wf.S.orders[0].total===116"),await pg.evaluate("JSON.stringify(__wf.S.orders[0]||null).slice(0,160)"))
     # rating
     await click(pg,'#fullM .mn-rate');await click(pg,'.mn [data-a=star][data-k=\"5\"]');await click(pg,'.mn [data-a=rv-send]');await pg.wait_for_timeout(300)
@@ -128,7 +131,7 @@ async def run_type(b,typ,w,h):
     # ---- plans ----
     async def gate(label,plan,days,expect_pro,expect_order):
         await pg.evaluate(f"__wf.setSub({json.dumps(plan)},{days})");await go(pg,'dash-loyalty');t=await txt(pg)
-        locked=('من مزايا الباقة الاحترافية' in t) or ('لين تجدّد اشتراكك' in t)
+        locked=('من مزايا الباقة الاحترافية' in t) or ('لين تجدّد اشتراكك' in t) or ('حتى تجديد اشتراكك' in t)
         ok(f'{tag} plan {label}: dashboard pro features {"open" if expect_pro else "locked"}',locked!=expect_pro,t[:90])
         await go(pg,'menu',600);m=await txt(pg,'#fullM')
         ok(f'{tag} plan {label}: menu loyalty {"shown" if expect_pro else "hidden"}',('اجمع' in m)==expect_pro)
@@ -168,4 +171,4 @@ async def main():
     f=[r for r in RES if not r[1]]
     print('\n==== TOTAL',len(RES),'PASS',len(RES)-len(f),'FAIL',len(f),'JS ERRORS',len(ERRS))
     for e in ERRS[:20]: print('JSERR',e)
-asyncio.run(main())
+if __name__=='__main__':asyncio.run(main())

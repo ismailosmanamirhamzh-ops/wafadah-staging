@@ -1,6 +1,6 @@
 /* وِفادة service worker: instant static + Google Font cache & fresh network-first HTML shell */
-const C='wf-shell-v91',A='wf-assets-v91';
-const APP=["/assets/app-9f901356.js", "/assets/full-f9a1e632.css", "/assets/sf-93c36918.js", "/assets/sf-9169e62c.css", "/assets/tr-03f3f48e.js"];
+const C='wf-shell-v92',A='wf-assets-v92';
+const APP=["/assets/app-d5290edc.js", "/assets/full-9a7aa9bf.css", "/assets/sf-93c36918.js", "/assets/sf-9169e62c.css", "/assets/tr-03f3f48e.js"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(A).then(c=>c.addAll(APP)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==A).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

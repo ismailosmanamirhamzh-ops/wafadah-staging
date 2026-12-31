@@ -41,5 +41,14 @@ fetch('https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/
 var ty=[];L.forEach(function(x){if(ty.indexOf(x.t)<0)ty.push(x.t)});if(ty.length>1)f.innerHTML='<button aria-pressed="true" data-t="">الكل</button>'+ty.map(function(t){return '<button aria-pressed="false" data-t="'+e(t)+'">'+e((T[t]||[t])[0])+'</button>'}).join('');draw()}).catch(function(){L=[];draw()});
 f.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;cur=b.dataset.t;[].forEach.call(f.children,function(x){x.setAttribute('aria-pressed',x===b)});draw()})})();
 </script>
+<script>(function(){try{var w=window,L=location,S=localStorage;if(!/^(www\.)?wafadah\.com$/.test(L.hostname)||w.__WF_SLUG||w.__WF_HOST||/[?&](m|now|preview)=/.test(L.search)||navigator.webdriver||/bot|crawl|spider|lighthouse|headless|preview|facebookexternalhit/i.test(navigator.userAgent)||S.getItem('wf-auth')||S.getItem('wf-me'))return;
+var d=new Date(),k=d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);
+function send(F){var n='projects/wafadah/databases/(default)/documents';fetch('https://firestore.googleapis.com/v1/'+n+':commit',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({writes:[{update:{name:n+'/site/'+k,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:F.map(function(f){return{fieldPath:f,increment:{integerValue:'1'}}})}]})}).catch(function(){})}
+function src(){var q=L.search+'&',r='',u=(q.match(/[?&]utm_source=([^&]*)/i)||[])[1]||'';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(/[?&](gclid|gbraid|wbraid)=/.test(q))return'rg';if(/[?&]ttclid=/.test(q))return'rt';if(/[?&]sccid=/i.test(q))return'rs';if(/[?&]fbclid=/.test(q)&&!u)return/instagram/.test(r)?'ri':'rf';
+var x=(u||r).toLowerCase();return!x||/wafadah\.com$/.test(x)?'rd':/google/.test(x)?'rg':/tiktok/.test(x)?'rt':/snap/.test(x)?'rs':/insta|^ig$/.test(x)?'ri':/facebook|^fb/.test(x)?'rf':/twitter|^x$|^t\.co$|x\.com$/.test(x)?'rx':/whatsapp|wa\.me/.test(x)?'rw':/youtu/.test(x)?'ry':'ro'}
+var P=['menu-electronic','restaurant-management','cafe-menu','cashier-system','appointment-booking','hotel-system','online-store','car-dealer-website','furniture-website','real-estate-website','showcase'],pg=P.indexOf(L.pathname.replace(/\//g,''))+1;
+function st(){if(/^#start/.test(L.hash)&&S.getItem('wf-ss')!==k){S.setItem('wf-ss',k);send(['s'])}}
+function go(){if(S.getItem('wf-sv')!==k){var F=['v',src(),'p'+pg];if(!S.getItem('wf-sv'))F.push('n');if(/Mobi|Android|iPhone/i.test(navigator.userAgent))F.push('m');S.setItem('wf-sv',k);send(F)}st();addEventListener('hashchange',st)}
+if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500)})}catch(e){}})();</script>
 </body>
 </html>

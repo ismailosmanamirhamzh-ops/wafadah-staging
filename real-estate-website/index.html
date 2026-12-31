@@ -76,7 +76,7 @@ function src(){var q=L.search+'&',r='',u=(q.match(/[?&]utm_source=([^&]*)/i)||[]
 var x=(u||r).toLowerCase();return!x||/wafadah\.com$/.test(x)?'rd':/google/.test(x)?'rg':/tiktok/.test(x)?'rt':/snap/.test(x)?'rs':/insta|^ig$/.test(x)?'ri':/facebook|^fb/.test(x)?'rf':/twitter|^x$|^t\.co$|x\.com$/.test(x)?'rx':/whatsapp|wa\.me/.test(x)?'rw':/youtu/.test(x)?'ry':'ro'}
 var P=['menu-electronic','restaurant-management','cafe-menu','cashier-system','appointment-booking','hotel-system','online-store','car-dealer-website','furniture-website','real-estate-website','showcase'],pg=P.indexOf(L.pathname.replace(/\//g,''))+1;
 function st(){if(/^#start/.test(L.hash)&&S.getItem('wf-ss')!==k){S.setItem('wf-ss',k);send(['s'])}}
-function go(){if(S.getItem('wf-sv')!==k){var F=['v',src(),'p'+pg];if(!S.getItem('wf-sv'))F.push('n');if(/Mobi|Android|iPhone/i.test(navigator.userAgent))F.push('m');S.setItem('wf-sv',k);send(F)}st();addEventListener('hashchange',st)}
+function go(){if(S.getItem('wf-sv')!==k){var F=['v',src(),'p'+pg];if(!S.getItem('wf-sv'))F.push('n');if(/Mobi|Android|iPhone/i.test(navigator.userAgent))F.push('m');S.setItem('wf-sv',k);if(!S.getItem('wf-src'))S.setItem('wf-src',F[1]);send(F)}st();addEventListener('hashchange',st)}
 if(document.readyState==='complete')setTimeout(go,1500);else addEventListener('load',function(){setTimeout(go,1500)})}catch(e){}})();</script>
 </body>
 </html>
